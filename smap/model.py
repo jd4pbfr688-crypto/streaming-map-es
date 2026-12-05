@@ -53,8 +53,9 @@ def predict(films, rules, this_year):
             dist[f["group"]][p] += 1
     for f in films:
         g, ps, home = f["group"], f["platforms"], rules.home(f["group"])
+        year = f.get("year") or ""
         recent_only = (len(ps) == 1 and ps[0] in rules.commissioning
-                       and (f.get("year") or "0").isdigit() and int(f["year"]) >= this_year - 1)
+                       and year.isdigit() and int(year) >= this_year - 1)
         if home and home in ps:
             f["status"] = "original" if g in rules.originals else "home"
             f["next"], f["conf"] = home, "high"

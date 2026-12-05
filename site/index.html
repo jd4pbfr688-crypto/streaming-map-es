@@ -85,7 +85,7 @@ a{color:inherit}
 #load{padding:30px 0;color:var(--mute)}
 pre,.scroll{overflow-x:auto}
 @media(max-width:980px){.webgrid{grid-template-columns:1fr}.card{position:static}.two{grid-template-columns:1fr}}
-@media(max-width:700px){.film>button{grid-template-columns:1fr;gap:6px}.row{grid-template-columns:96px minmax(0,1fr) 48px;gap:8px}.rn{font-size:14px}.netbox{height:72vh}}
+@media(max-width:700px){.tools select{flex:1 1 140px}.film>button{grid-template-columns:1fr;gap:6px}.row{grid-template-columns:96px minmax(0,1fr) 48px;gap:8px}.rn{font-size:14px}.netbox{height:72vh}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -231,18 +231,18 @@ const SRC=['studio credit on TMDB','Wikidata ownership chain','no owner match','
 const box=$('#netbox'),cb=$('#base'),co=$('#over'),xb=cb.getContext('2d'),xo=co.getContext('2d');
 const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
 const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
-let C={},W=0,H=0,s0=1,tf=d3.zoomIdentity,qt=null,narrow=false,raf=0;
+let C={},W=0,H=0,s0=1,tf=d3.zoomIdentity,qt=null,narrow=false,raf=0,EX={cx:0,cy:0,w:1,h:1};
 const readColors=()=>{C={ink:col('--ink'),mute:col('--mute'),bg:col('--soft'),hot:col('--hot'),k:['--s1','--s2','--s3','--s0'].map(col)}};
-const SX=x=>tf.applyX(W/2+s0*x),SY=y=>tf.applyY(H/2+s0*y);
-const hubR=h=>(h.type==='p'?6+Math.sqrt(h.n)*0.32:4+Math.sqrt(h.n)*0.22)*(narrow?0.8:1);
-const dotR=()=>Math.min(7,Math.max(1.3,1.5*Math.pow(tf.k,0.62)));
+const SX=x=>tf.applyX(W/2+s0*(x-EX.cx)),SY=y=>tf.applyY(H/2+s0*(y-EX.cy));
+const hubR=h=>(h.type==='p'?5+Math.sqrt(h.n)*0.16:4+Math.sqrt(h.n)*0.09)*(narrow?0.8:1);
+const dotR=()=>Math.min(7,Math.max(1.1,Math.min(0.42*D.spacing*s0*tf.k,1.3*Math.pow(tf.k,0.62))));
 const shortName=n=>narrow?n.replace(' Plus+','+').replace('Warner Bros. Discovery','Warner').replace('Comcast / NBCUniversal','Universal').replace('Paramount Skydance','Paramount').replace('Independent / other','Indies'):n;
 
 function resize(){
   const dpr=devicePixelRatio||1;W=box.clientWidth;H=box.clientHeight;narrow=W<560;
   for(const c of [cb,co]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
   xb.setTransform(dpr,0,0,dpr,0,0);xo.setTransform(dpr,0,0,dpr,0,0);
-  s0=Math.min(W,H)/2/(D.ring*(narrow?1.3:1.2));
+  const pad=narrow?70:110;s0=Math.min((W-2*pad)/EX.w,(H-2*pad)/EX.h);
   drawBase();drawOver();
 }
 const schedule=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;drawBase();drawOver()})};
@@ -270,7 +270,7 @@ function drawBase(){
     for(const p of f.p)if(hp['p'+p])L0.push([fp,hp['p'+p]]);
     if(showOwn&&hp['g'+f.g])L2.push([fp,hp['g'+f.g]]);
     if(showNext&&f.st==='licensed'&&f.n>=0&&!f.p.includes(f.n)&&hp['p'+f.n])L1.push([fp,hp['p'+f.n]])}
-  const a0=Math.min(0.12,6/Math.sqrt(films.length))*dim;
+  const a0=Math.min(0.12,3.5/Math.sqrt(films.length))*dim;
   if(showOwn)strokeLinks(xb,L2,C.mute,a0*0.6,0.5);
   strokeLinks(xb,L0,C.ink,a0,0.5);
   if(showNext)strokeLinks(xb,L1,C.hot,Math.min(0.4,a0*3),0.7,[3,3]);
@@ -287,7 +287,7 @@ function drawBase(){
 
 // Titles appear once films are far enough apart; most-voted first, no overlaps.
 function drawLabels(r){
-  const sep=tf.k*s0*9;if(sep<9)return;
+  const sep=tf.k*s0*D.spacing;if(sep<11)return;
   const fs=narrow?11:12;xb.font=`500 ${fs}px Archivo, sans-serif`;xb.textBaseline='middle';xb.textAlign='left';
   const cell=fs+4,grid=new Set(),vis=[];
   const pool=focus?[...focus]:films;
@@ -297,22 +297,24 @@ function drawLabels(r){
   xb.lineWidth=3;xb.strokeStyle=C.bg;xb.fillStyle=C.ink;
   for(const [f,x,y] of vis){if(n>=max)break;
     const w=Math.min(xb.measureText(f.t).width,160),c0=Math.floor((x+r+3)/cell),c1=Math.floor((x+r+3+w)/cell),row=Math.floor(y/cell);
-    let free=true;for(let c=c0;c<=c1&&free;c++)if(grid.has(c+','+row))free=false;
+    if(f===sel||f===hov)continue;
+    let free=true;for(let c=c0;c<=c1&&free;c++)for(const rr of [row-1,row,row+1])if(grid.has(c+','+rr))free=false;
     if(!free)continue;for(let c=c0;c<=c1;c++)grid.add(c+','+row);
     const t=xb.measureText(f.t).width>160?f.t.slice(0,Math.floor(f.t.length*160/xb.measureText(f.t).width)-1)+'…':f.t;
     xb.strokeText(t,x+r+3,y);xb.fillText(t,x+r+3,y);n++}
 }
 
 function drawHubs(cx){
-  const fs=narrow?12:14;
-  hubs.forEach(h=>{const x=SX(h.x),y=SY(h.y),r=hubR(h),hot=(hov===h||sel===h);
+  const fs=narrow?12:14,boxes=[];
+  const fits=(x,y,w,h)=>{if(boxes.some(b=>x<b[0]+b[2]&&b[0]<x+w&&y<b[1]+b[3]&&b[1]<y+h))return false;boxes.push([x,y,w,h]);return true};
+  [...hubs].sort((a,b)=>(a.type===b.type?b.n-a.n:a.type==='p'?-1:1)).forEach(h=>{const x=SX(h.x),y=SY(h.y),r=hubR(h),hot=(hov===h||sel===h);
     cx.beginPath();cx.arc(x,y,r,0,7);
     if(h.type==='p'){cx.fillStyle=hot?C.hot:C.ink;cx.fill()}else{cx.fillStyle=C.bg;cx.fill();cx.lineWidth=2;cx.strokeStyle=hot?C.hot:C.ink;cx.stroke()}
     const name=shortName(h.name);
     cx.font=`${h.type==='p'?600:500} ${h.type==='p'?fs:fs-1}px Archivo, sans-serif`;cx.lineWidth=4;cx.strokeStyle=C.bg;cx.fillStyle=h.type==='p'?C.ink:C.mute;
     if(h.type==='p'){const c=Math.cos(h.a),s=Math.sin(h.a);cx.textAlign=Math.abs(c)<0.3?'center':c>0?'left':'right';cx.textBaseline=Math.abs(c)<0.3?(s>0?'top':'bottom'):'middle';
-      const lx=x+c*(r+7),ly=y+s*(r+7);cx.strokeText(name,lx,ly);cx.fillText(name,lx,ly)}
-    else{cx.textAlign='center';cx.textBaseline='top';cx.strokeText(name,x,y+r+4);cx.fillText(name,x,y+r+4)}});
+      const lx=x+c*(r+7),ly=y+s*(r+7),w=cx.measureText(name).width;fits(cx.textAlign==='left'?lx:cx.textAlign==='right'?lx-w:lx-w/2,ly-fs,w,fs*2);cx.strokeText(name,lx,ly);cx.fillText(name,lx,ly)}
+    else{const w=cx.measureText(name).width;if(!(hot||fits(x-w/2,y+r+4,w,fs+2)))return;cx.textAlign='center';cx.textBaseline='top';cx.strokeText(name,x,y+r+4);cx.fillText(name,x,y+r+4)}});
 }
 
 function drawOver(){
@@ -330,7 +332,7 @@ function drawOver(){
 function pick(e){
   const rc=cb.getBoundingClientRect(),X=e.clientX-rc.left,Y=e.clientY-rc.top;
   for(const h of hubs)if(Math.hypot(SX(h.x)-X,SY(h.y)-Y)<=hubR(h)+6)return h;
-  const sx=(tf.invertX(X)-W/2)/s0,sy=(tf.invertY(Y)-H/2)/s0,rad=Math.max(10,dotR()+4)/(s0*tf.k);
+  const sx=(tf.invertX(X)-W/2)/s0+EX.cx,sy=(tf.invertY(Y)-H/2)/s0+EX.cy,rad=Math.max(10,dotR()+4)/(s0*tf.k);
   return qt.find(sx,sy,rad)||null;
 }
 cb.addEventListener('mousemove',e=>{if(!films.length)return;const h=pick(e);if(h!==hov){hov=h;drawOver()}
@@ -347,10 +349,10 @@ const zsel=d3.select(cb).call(zoom);cb.style.touchAction='pan-y';
 $('#zin').addEventListener('click',()=>zsel.transition().duration(250).call(zoom.scaleBy,1.8));
 $('#zout').addEventListener('click',()=>zsel.transition().duration(250).call(zoom.scaleBy,1/1.8));
 $('#zre').addEventListener('click',()=>zsel.transition().duration(350).call(zoom.transform,d3.zoomIdentity));
-const flyTo=(x,y,k)=>zsel.transition().duration(matchMedia('(prefers-reduced-motion: reduce)').matches?0:700).call(zoom.transform,d3.zoomIdentity.translate(W/2-k*(W/2+s0*x),H/2-k*(H/2+s0*y)).scale(k));
+const flyTo=(x,y,k)=>zsel.transition().duration(matchMedia('(prefers-reduced-motion: reduce)').matches?0:700).call(zoom.transform,d3.zoomIdentity.translate(W/2-k*(W/2+s0*(x-EX.cx)),H/2-k*(H/2+s0*(y-EX.cy))).scale(k));
 
 // ---------- card ----------
-function selectFilm(f,fly){sel=f;renderCard();drawOver();if(fly)flyTo(f.x,f.yy,Math.max(tf.k,14/(s0*9)*1.1))}
+function selectFilm(f,fly){sel=f;renderCard();drawBase();drawOver();if(fly)flyTo(f.x,f.yy,Math.max(tf.k,16/(s0*D.spacing)))}
 function selectHub(h){sel=h;
   if(h.type==='p'){$('#hp').value=h.i;$('#hg').value=''}else{$('#hg').value=h.i;$('#hp').value=''}
   applyFocus();renderCard();drawOver()}
@@ -512,6 +514,8 @@ async function load(){
   $('#hg').innerHTML='<option value="">Highlight an owner</option>'+GK.map((_,i)=>i).filter(i=>gc[i]).sort((a,b)=>gc[b]-gc[a]).map(i=>`<option value="${i}">${esc(GN[i])} (${fmt(gc[i])})</option>`).join('');
   $('#hs').innerHTML='<option value="">Highlight a status</option>'+STLABEL.map((s,i)=>`<option value="${i}">${esc(s)}</option>`).join('');
   qt=d3.quadtree(films,f=>f.x,f=>f.yy);
+  {const xs=[...films.map(f=>f.x),...hubs.map(h=>h.x)],ys=[...films.map(f=>f.yy),...hubs.map(h=>h.y)];
+   const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);EX={cx:(x0+x1)/2,cy:(y0+y1)/2,w:x1-x0,h:y1-y0}}
   readColors();
   kpis();renderCard();renderMoves();renderScore();buildFlows();drawFlow();rows();board();
   const netRO=new ResizeObserver(resize);netRO.observe(box);

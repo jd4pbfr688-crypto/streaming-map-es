@@ -60,7 +60,7 @@ def build_site(day, log=print):
         "region": REGION, "date": day, "first": dates[0], "snapshots": len(dates),
         "platforms": [[k, PLATFORMS[k][0]] for k in pkeys],
         "groups": [[k, rules.name(k), rules.home(k)] for k in gkeys],
-        "hubs": pos["hubs"], "ring": pos["ring"],
+        "hubs": pos["hubs"], "ring": pos["ring"], "spacing": pos["spacing"],
         "statuses": STATUSES, "confs": CONFS, "studios": studios,
         "cols": ["id", "title", "year", "studio", "group", "platforms", "status", "next", "conf", "lead",
                  "x", "y", "votes", "src"],

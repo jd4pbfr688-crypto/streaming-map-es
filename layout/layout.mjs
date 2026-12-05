@@ -9,6 +9,8 @@ const D = JSON.parse(readFileSync(inPath, "utf8"));
 const N = D.films.length;
 const S = Math.max(1, Math.sqrt(N / 1300)); // grow the rings with the number of films
 const RP = 1000 * S, RG = 540 * S;
+// Each film keeps a personal space of FILM_R so the films fill the ring as a fabric of separate dots.
+const FILM_R = 14;
 
 // Deterministic jitter so a rebuild gives the same picture.
 const rand = (seed) => { let x = Math.sin(seed * 9301 + 49297) * 233280; return x - Math.floor(x); };
@@ -64,7 +66,7 @@ const sim = forceSimulation([...hubs, ...fnodes])
   .alpha(warm ? 0.25 : 1)
   .force("link", forceLink(links).distance((l) => (l.kind === 2 ? 300 * S : 80 * S)).strength((l) => (l.kind === 2 ? 0.04 : 0.4 / l.w)))
   .force("charge", forceManyBody().strength((n) => (n.type ? 0 : -4)).distanceMax(110 * Math.sqrt(S)).theta(1.2))
-  .force("collide", forceCollide((n) => (n.type ? 36 * Math.sqrt(S) : 4.2)).iterations(1))
+  .force("collide", forceCollide((n) => (n.type ? 60 * Math.sqrt(S) : FILM_R)).iterations(2))
   .stop();
 const ticks = warm ? 120 : 320;
 for (let i = 0; i < ticks; i++) sim.tick();
@@ -74,6 +76,6 @@ for (const n of fnodes) films[n.id] = [Math.round(n.x), Math.round(n.y)];
 writeFileSync(outPath, JSON.stringify({
   films,
   hubs: hubs.map((h) => ({ type: h.type, id: h.id, n: h.n, a: +h.a.toFixed(4), x: Math.round(h.fx), y: Math.round(h.fy) })),
-  ring: Math.round(RP),
+  ring: Math.round(RP), spacing: FILM_R * 2,
 }));
 console.log(`layout: ${fnodes.length} films, ${hubs.length} hubs, ${ticks} ticks${warm ? " (seeded)" : ""}`);

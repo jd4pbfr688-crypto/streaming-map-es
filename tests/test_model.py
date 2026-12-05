@@ -71,6 +71,10 @@ class PredictTest(unittest.TestCase):
         f = self.run_one(film(5, ["Indie Co"], ["netflix"], year="2026"))
         self.assertEqual((f["status"], f["next"]), ("exclusive", "netflix"))
 
+    def test_missing_year_is_not_recent(self):
+        f = self.run_one(film(8, ["Indie Co"], ["netflix"], year=""))
+        self.assertEqual((f["status"], f["next"]), ("indie", None))
+
     def test_old_indie_has_no_prediction(self):
         f = self.run_one(film(6, ["Indie Co"], ["filmin"], year="1990"))
         self.assertEqual((f["status"], f["next"]), ("indie", None))
