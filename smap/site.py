@@ -103,6 +103,8 @@ def write_sheets(films, meta, log):
             m.get("runtime") or 0, m.get("countries") or [], m.get("directors") or [], m.get("cast") or [],
             m.get("genres") or [], m.get("rating") or 0, m.get("votes") or 0,
             [index[f["id"]] // PER_SHEET, index[f["id"]] % PER_SHEET] if f["id"] in index else None]
+        if m.get("seasons"):
+            shards[f["id"] % SHARDS][f["id"]].append(m["seasons"])
     SHEETS.mkdir(parents=True, exist_ok=True)
     for i, sh in enumerate(shards):
         (SHEETS / f"{i:02d}.json").write_text(json.dumps(sh, ensure_ascii=False, separators=(",", ":")))

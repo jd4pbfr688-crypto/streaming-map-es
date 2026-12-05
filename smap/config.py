@@ -67,5 +67,13 @@ OVERRIDES = RULES / f"overrides{_suffix}.json"
 
 PROVIDER_TO_PLATFORM = {pid: key for key, (_, pids) in PLATFORMS.items() for pid in pids}
 
+# Films and series share one id space: a series is stored as TV_OFFSET + its TMDB id (TMDB numbers them separately).
+TV_OFFSET = 100_000_000
+
+
+def is_tv(i):
+    return i >= TV_OFFSET
+
+
 # Subscription, free and ad-supported count as "on" a service; rent/buy does not.
 MONETIZATION = "flatrate|free|ads"
