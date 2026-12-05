@@ -13,7 +13,7 @@ if "--country" in sys.argv[:-1]:  # config is read at import, so set the country
     os.environ["SMAP_COUNTRY"] = sys.argv[sys.argv.index("--country") + 1]
 
 from . import history, store, tmdb, wikidata
-from .config import COUNTRY_NAME, PLATFORMS
+from .config import COUNTRY_NAME, PLATFORMS, is_tv
 from .site import build_site
 
 MAX_DROP = 0.30  # a service losing more than this share in one week is treated as a data glitch
@@ -51,6 +51,9 @@ def update(day, allow_drop=False):
             if before[p] and after[p] < (1 - MAX_DROP) * before[p] and not allow_drop:
                 sys.exit(f"{PLATFORMS[p][0]} fell from {before[p]} to {after[p]} films in a week: "
                          "probably a data glitch, so nothing was saved. Re-run later, or pass --allow-drop.")
+        if not any(map(is_tv, prev)):
+            # the first week with series: they were there before we looked, so they are not arrivals
+            prev = {**prev, **{i: ps for i, ps in by_film.items() if is_tv(i)}}
         arrivals, departures = history.diff(prev, by_film)
         log(f"Moves since {prev_days[-1]}: {len(arrivals)} arrivals, {len(departures)} departures")
         history.append_moves(day, arrivals, departures)

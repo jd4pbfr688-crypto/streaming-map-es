@@ -1,6 +1,6 @@
 # Streaming Map (Spain and France)
 
-Every film on the main streaming services of Spain (13 services) and France (14), who owns it,
+Every film and series on the main streaming services of Spain (13 services) and France (14), who owns it,
 where it is likely to move next, and a weekly record of the moves that actually happen.
 
 ## Countries
@@ -32,6 +32,7 @@ film is a node wired to the services it is on, its owner group and its likely ne
 film or hub for its card (status, owner, why, recorded moves). Navigation: drag with momentum,
 scroll or pinch to zoom, an overview minimap, keyboard (arrows, + −, 0 to fit, F full screen,
 / to search), and smooth flights to a film or to all films of a service or owner.
+Series are rounded squares, films round dots; the All / Films / Series switch shows either or both.
 Films are drawn with WebGL, each with its own gentle wobble (still when the system asks for reduced
 motion; plain canvas drawing if WebGL is unavailable). Services are shown with their logos, which
 the build downloads once from TMDB into `site/logos/`.
@@ -49,7 +50,7 @@ python -m unittest discover -s tests -t .
 
 Needs Python 3.11+ and Node 18+ (`npm install` once, for the layout).
 
-1. **Availability** (`smap/tmdb.py`): every film TMDB lists for each service in the country
+1. **Availability** (`smap/tmdb.py`): every film and series TMDB lists for each service in the country
    (subscription, free or ad-supported; rent and buy don't count). Listings are split by release
    date to get past TMDB's 10,000-result cap. Data comes from JustWatch via TMDB.
    TMDB's listing does not tie the subscription filter to the service asked for (a film streaming
@@ -66,6 +67,8 @@ Needs Python 3.11+ and Node 18+ (`npm install` once, for the layout).
    - on its owner's own service → stays;
    - licensed from a group with its own service in Spain → returns there ("Likely" if the group is
      the lead producer, "Possible" if only a co-producer);
+   - for a series, the channels that made it (HBO, AMC, Antena 3, TF1 …) count as studios, so the
+     group behind the channel is its owner;
    - group with no service in Spain → most common service for its other films ("Possible");
    - recent film only on Netflix / Prime Video / Apple TV+ → platform original or acquisition, stays;
    - independent or local → no prediction.
@@ -86,7 +89,7 @@ secret, so nothing is stored here. Elsewhere, set `TMDB_TOKEN`. Never commit it.
 
 ## Data
 
-`data/films.jsonl` (TMDB metadata cache), `data/ownership.jsonl` (Wikidata cache),
+`data/films.jsonl` (TMDB metadata cache; a series is stored as its TMDB id + 100,000,000, so films and series share one id space), `data/ownership.jsonl` (Wikidata cache),
 `data/snapshots/`, `data/moves.csv`, `data/predictions/`, `data/layout.json`.
 
 Streaming data by JustWatch. This product uses the TMDB API but is not endorsed or certified by TMDB.
