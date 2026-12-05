@@ -96,7 +96,7 @@ def _crawl_undated(pids, pool):
 
 
 def details(mid):
-    d = get(f"/movie/{mid}", language="es-ES", append_to_response="external_ids")
+    d = get(f"/movie/{mid}", language="es-ES", append_to_response="external_ids,credits")
     if not d:
         return None
     ext = d.get("external_ids") or {}
@@ -112,6 +112,12 @@ def details(mid):
         "imdb": ext.get("imdb_id"),
         "votes": d.get("vote_count", 0),
         "popularity": round(d.get("popularity") or 0, 2),
+        "rating": round(d.get("vote_average") or 0, 1),
+        "runtime": d.get("runtime") or 0,
+        "genres": [g["name"] for g in d.get("genres", [])],
+        "directors": [c["name"] for c in (d.get("credits") or {}).get("crew", []) if c.get("job") == "Director"][:3],
+        "cast": [c["name"] for c in (d.get("credits") or {}).get("cast", [])[:4]],
+        "poster": d.get("poster_path"),
     }
 
 

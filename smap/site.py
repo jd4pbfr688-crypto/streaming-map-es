@@ -2,7 +2,7 @@
 import json, subprocess, urllib.request
 from collections import defaultdict
 
-from . import history, store, tmdb
+from . import history, ring, store, tmdb
 from .config import DATA, PLATFORMS, ROOT, SITE, REGION
 from .model import Rules, predict
 
@@ -34,7 +34,7 @@ def build_site(day, log=print):
     gkeys = [g["key"] for g in rules.groups] + ["indie"]
     pi, gi = {k: i for i, k in enumerate(pkeys)}, {k: i for i, k in enumerate(gkeys)}
 
-    pos = layout(films, pkeys, gkeys, rules, log)
+    pos = layout(films, pkeys, log)
     logos = ensure_logos(log)
 
     studios, si = [], {}
@@ -70,9 +70,72 @@ def build_site(day, log=print):
         "score": {k: v for k, v in sc.items() if k != "outcomes"},
         "outcomes": sc["outcomes"][-300:],
     }
+    write_sheets(films, meta, log)
     SITE.mkdir(exist_ok=True)
     (SITE / "data.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
     log(f"Wrote site/data.json ({(SITE / 'data.json').stat().st_size // 1024} KB, {len(rows)} films)")
+
+
+SHEETS, SHARDS = SITE / "sheet", 64
+POSTERS, POSTER_INDEX, POSTER_MAX = SITE / "posters", DATA / "posters.json", 6000
+PW, PH, PER_ROW, PER_SHEET = 80, 120, 10, 100
+
+
+def write_sheets(films, meta, log):
+    """Film sheets for the card, in 64 shards fetched on demand (id % 64), plus poster sprite sheets.
+
+    Posters: the page can only show images it ships itself, so the most-voted films' posters are packed
+    100 to a JPEG (80x120 each). Slots are append-only, so a week's new posters only touch the last sheet."""
+    index = {int(k): v for k, v in json.loads(POSTER_INDEX.read_text()).items()} if POSTER_INDEX.exists() else {}
+    want = sorted((f for f in films if meta.get(f["id"], {}).get("poster")), key=lambda f: -(f.get("votes") or 0))[:POSTER_MAX]
+    new = [f["id"] for f in want if f["id"] not in index]
+    if new:
+        add_posters(index, new, meta, log)
+    shards = [{} for _ in range(SHARDS)]
+    for f in films:
+        m = meta.get(f["id"], {})
+        shards[f["id"] % SHARDS][f["id"]] = [
+            m.get("original_title") if m.get("original_title") != m.get("title") else "",
+            m.get("runtime") or 0, m.get("countries") or [], m.get("directors") or [], m.get("cast") or [],
+            m.get("genres") or [], m.get("rating") or 0, m.get("votes") or 0,
+            [index[f["id"]] // PER_SHEET, index[f["id"]] % PER_SHEET] if f["id"] in index else None]
+    SHEETS.mkdir(parents=True, exist_ok=True)
+    for i, sh in enumerate(shards):
+        (SHEETS / f"{i:02d}.json").write_text(json.dumps(sh, ensure_ascii=False, separators=(",", ":")))
+    log(f"Wrote film sheets ({len(films)} films, {len(index)} posters)")
+
+
+def add_posters(index, ids, meta, log):
+    from concurrent.futures import ThreadPoolExecutor
+    from io import BytesIO
+    from PIL import Image
+
+    def fetch(fid):
+        try:
+            with urllib.request.urlopen("https://image.tmdb.org/t/p/w92" + meta[fid]["poster"], timeout=30) as r:
+                return fid, Image.open(BytesIO(r.read())).convert("RGB").resize((PW, PH), Image.LANCZOS)
+        except Exception:
+            return fid, None
+
+    POSTERS.mkdir(parents=True, exist_ok=True)
+    nxt = max(index.values(), default=-1) + 1
+    with ThreadPoolExecutor(16) as ex:
+        got = [(fid, im) for fid, im in ex.map(fetch, ids) if im is not None]
+    sheets = {}
+    for fid, im in got:
+        slot, nxt = nxt, nxt + 1
+        n = slot // PER_SHEET
+        if n not in sheets:
+            path = POSTERS / f"{n:02d}.jpg"
+            sheets[n] = Image.open(path).convert("RGB") if path.exists() else \
+                Image.new("RGB", (PW * PER_ROW, PH * (PER_SHEET // PER_ROW)), (200, 200, 200))
+        c = slot % PER_SHEET
+        sheets[n].paste(im, ((c % PER_ROW) * PW, (c // PER_ROW) * PH))
+        index[fid] = slot
+    for n, im in sheets.items():
+        im.save(POSTERS / f"{n:02d}.jpg", quality=78, optimize=True, progressive=True)
+    POSTER_INDEX.write_text(json.dumps({str(k): v for k, v in sorted(index.items())}, separators=(",", ":")))
+    log(f"Added {len(got)} posters ({len(ids) - len(got)} could not be fetched)")
 
 
 LOGOS = SITE / "logos"
@@ -97,23 +160,32 @@ def ensure_logos(log):
     return {p.stem: f"logos/{p.name}" for p in sorted(LOGOS.glob("*.png"))}
 
 
-def layout(films, pkeys, gkeys, rules, log):
-    """Run d3-force in Node (layout/layout.mjs). Previous positions seed the run so films stay put week to week."""
+def dot_size(votes):
+    """Dot size from popularity (TMDB vote count): 0.75x for unknown films up to 2x for the most voted.
+    The page uses the same formula; the layout gives bigger dots more room."""
+    import math
+    return round(min(2.0, max(0.75, 0.75 + 0.28 * math.log10(1 + votes))), 3)
+
+
+def layout(films, pkeys, log):
+    """Run d3-force in Node (layout/layout.mjs). Services go round a ring in the order that keeps services
+    sharing films close (smap/ring.py). Last week's positions seed the run so films stay put, unless the
+    ring order changed, which needs a fresh layout."""
     prev = json.loads(LAYOUT_CACHE.read_text()) if LAYOUT_CACHE.exists() else {"films": {}}
-    used = {g for g in (f["group"] for f in films)}
+    active = [k for k in pkeys if any(k in f["platforms"] for f in films)]
+    order = ring.choose(active, films, prev.get("order"))
+    seed = prev["films"] if prev.get("order") == order else {}
     inp = {
-        "platforms": [{"id": k, "n": sum(1 for f in films if k in f["platforms"])} for k in pkeys],
-        "groups": [{"id": k, "n": sum(1 for f in films if f["group"] == k), "home": rules.home(k)}
-                   for k in gkeys if k in used],
-        "films": [{"id": f["id"], "p": f["platforms"], "g": f["group"]} for f in films],
-        "prev": prev["films"],
+        "platforms": [{"id": k, "n": sum(1 for f in films if k in f["platforms"])} for k in order],
+        "films": [{"id": f["id"], "p": f["platforms"], "s": dot_size(f.get("votes") or 0)} for f in films],
+        "prev": seed,
     }
     tmp_in, tmp_out = DATA / "layout-in.json", DATA / "layout-out.json"
     tmp_in.write_text(json.dumps(inp))
-    log(f"Laying out {len(films)} films (seeded with {len(prev['films'])} previous positions)")
+    log(f"Laying out {len(films)} films around {' > '.join(order)} ({'seeded' if seed else 'fresh layout'})")
     subprocess.run(["node", str(ROOT / "layout" / "layout.mjs"), str(tmp_in), str(tmp_out)], check=True)
     pos = json.loads(tmp_out.read_text())
     tmp_in.unlink()
     tmp_out.unlink()
-    LAYOUT_CACHE.write_text(json.dumps({"films": pos["films"]}, separators=(",", ":")))
+    LAYOUT_CACHE.write_text(json.dumps({"order": order, "films": pos["films"]}, separators=(",", ":")))
     return pos

@@ -42,8 +42,14 @@ Needs Python 3.11+ and Node 18+ (`npm install` once, for the layout).
    - recent film only on Netflix / Prime Video / Apple TV+ → platform original or acquisition, stays;
    - independent or local → no prediction.
    Predictions are saved weekly in `data/predictions/` and scored against later moves.
-5. **Layout** (`layout/layout.mjs`): d3-force run at build time, seeded with last week's positions
-   so films stay put.
+5. **Layout** (`smap/ring.py`, `layout/layout.mjs`): services sit on a ring, ordered so services
+   that share many films are neighbours. Each film is pulled toward the services it is on, so films on
+   exactly the same services form one blob (between those services when there are several). More
+   popular films (TMDB votes) get bigger dots and more room. d3-force runs at build time, seeded
+   with last week's positions so films stay put; a new ring order means a fresh layout.
+6. **Film sheets** (`smap/site.py`): poster, rating, runtime, country, director, cast and genre for
+   each film's card, in 64 small files the page fetches on demand. Posters of the 6,000 most-voted
+   films are packed 100 to a JPEG in `site/posters/` (the page can only show images it ships).
 
 ## Credentials
 

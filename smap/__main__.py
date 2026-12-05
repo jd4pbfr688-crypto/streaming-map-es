@@ -54,15 +54,7 @@ def update(day, allow_drop=False):
         log("First snapshot: moves will be recorded from the next run")
     history.write_snapshot(day, by_film)
 
-    films = store.load(store.FILMS, "id")
-    missing = sorted(set(by_film) - set(films))
-    log(f"Fetching details for {len(missing)} new films")
-    for i in range(0, len(missing), 2000):
-        for d in tmdb.many(tmdb.details, missing[i:i + 2000]):
-            if d:
-                films[d["id"]] = d
-        store.save(store.FILMS, films, "id")
-        log(f"  {min(i + 2000, len(missing))}/{len(missing)}")
+    films = fetch_details(by_film)
 
     own = store.load(store.OWNERSHIP, "qid")
     need = sorted({f["wikidata"] for i, f in films.items() if i in by_film and f.get("wikidata")} - set(own))
@@ -75,14 +67,30 @@ def update(day, allow_drop=False):
     build_site(day, log=log)
 
 
+def fetch_details(ids):
+    """TMDB details for films not cached yet, or cached before the film sheet fields were added."""
+    films = store.load(store.FILMS, "id")
+    missing = sorted(i for i in ids if i not in films or "poster" not in films[i])
+    log(f"Fetching details for {len(missing)} films")
+    for i in range(0, len(missing), 2000):
+        for d in tmdb.many(tmdb.details, missing[i:i + 2000]):
+            if d:
+                films[d["id"]] = d
+        store.save(store.FILMS, films, "id")
+        log(f"  {min(i + 2000, len(missing))}/{len(missing)}")
+    return films
+
+
 def main():
     ap = argparse.ArgumentParser(prog="smap")
-    ap.add_argument("cmd", choices=["update", "build", "score"])
+    ap.add_argument("cmd", choices=["update", "build", "score", "details"])
     ap.add_argument("--date", default=date.today().isoformat())
     ap.add_argument("--allow-drop", action="store_true")
     a = ap.parse_args()
     if a.cmd == "update":
         update(a.date, a.allow_drop)
+    elif a.cmd == "details":
+        fetch_details(history.read_snapshot(history.snapshot_dates()[-1]))
     elif a.cmd == "build":
         build_site(history.snapshot_dates()[-1], log=log)
     else:
