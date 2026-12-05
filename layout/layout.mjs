@@ -38,13 +38,14 @@ const fnodes = D.films.map((f) => {
 
 const links = [];
 for (const n of fnodes) {
-  for (const p of n.f.p) if (byId["p:" + p]) links.push({ source: n, target: byId["p:" + p], w: n.f.p.length });
+  // popular films pull harder, so they take the middle of their blob and obscure ones settle at the edge
+  for (const p of n.f.p) if (byId["p:" + p]) links.push({ source: n, target: byId["p:" + p], w: n.f.p.length, q: n.f.q ?? 0.5 });
 }
 
 const warm = seeded > fnodes.length * 0.5;
 const sim = forceSimulation([...hubs, ...fnodes])
   .alpha(warm ? 0.25 : 1)
-  .force("link", forceLink(links).distance(80 * S).strength((l) => 0.4 / l.w))
+  .force("link", forceLink(links).distance(80 * S).strength((l) => (0.4 / l.w) * (0.3 + 1.4 * l.q)))
   .force("charge", forceManyBody().strength((n) => (n.type ? 0 : -4)).distanceMax(110 * Math.sqrt(S)).theta(1.2))
   .force("collide", forceCollide((n) => (n.type ? 60 * Math.sqrt(S) : FILM_R * (n.f.s || 1))).iterations(2))
   .stop();
