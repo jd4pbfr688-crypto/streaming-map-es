@@ -5,3 +5,4 @@ data/layout-in.json
 data/layout-out.json
 *.tmp
 site/data.json
+site/sheet/

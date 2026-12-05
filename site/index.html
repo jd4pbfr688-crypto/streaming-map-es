@@ -342,7 +342,7 @@ function glFlags(){
   if(!GL)return;const hub=glHl||null,fset=focus;
   if(fset||hub){for(let i=0;i<GLn;i++){const f=films[ORD[i]];
       if(fset)FLAG[2*i]=fset.has(f)?1:0;
-      FLAG[2*i+1]=!hub?0:hub.type==='p'?(f.p.includes(hub.i)?1:0):(f.m===hub.m?0.45:0)}
+      FLAG[2*i+1]=!hub?0:hub.type==='p'?(f.p.includes(hub.i)?1:0):(f.m===hub.m?0.38:0)}
     if(fset){const fi=new Uint8Array(films.length);films.forEach((f,i)=>{if(fset.has(f))fi[i]=1});for(let v=0;v<LFILM.length;v++)LFLAG[v]=fi[LFILM[v]]}}
   else for(let i=0;i<GLn;i++)FLAG[2*i+1]=0;   // focus cleared: keep the old flags while it fades out
   GL.bindBuffer(GL.ARRAY_BUFFER,GB.flag);GL.bufferSubData(GL.ARRAY_BUFFER,0,FLAG);
@@ -434,7 +434,7 @@ function paintOver(t){
     xo.beginPath();xo.arc(x,y,(rr+3)*pop+(strong?1:0),0,7);xo.fillStyle=C.k[f.b];xo.fill();xo.lineWidth=2;xo.strokeStyle=C.ink;xo.stroke();
     xo.font=`600 ${fs}px Archivo, sans-serif`;xo.textAlign='left';xo.textBaseline='middle';xo.lineWidth=5;xo.strokeStyle=C.bg;xo.strokeText(f.t,x+rr+7,y-12);xo.fillStyle=C.ink;xo.fillText(f.t,x+rr+7,y-12)};
   const hub=hov&&hov.type?hov:(sel&&sel.type?sel:null);
-  const hl=hub||(hov&&!hov.type?COMBOS.get(hov.m):null)||(sel&&!sel.type?COMBOS.get(sel.m):null);
+  const hl=hub||(hov&&!hov.type?COMBOS.get(hov.m):null);
   if(GL){if(hl!==glHl){glHl=hl;glFlags()}}
   else if(hub){const r2=Math.max(r,1.6);xo.beginPath();
     for(const f of films){if(!vis(f)||!f.p.includes(hub.i))continue;const x=SX(f.x),y=SY(f.yy);if(x<0||y<0||x>W||y>H)continue;xo.moveTo(x+r2+1,y);xo.arc(x,y,r2+1,0,7)}
