@@ -62,6 +62,11 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .card{position:absolute;z-index:4;right:68px;top:12px;width:360px;max-height:calc(100% - 200px);overflow:auto;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:16px 18px;box-shadow:0 8px 30px rgba(0,0,0,.16);transition:opacity .2s ease,transform .2s ease}
 .card[hidden]{display:block;opacity:0;transform:translateX(16px);pointer-events:none;visibility:hidden;transition:opacity .2s ease,transform .2s ease,visibility 0s .2s}
 .card h3{font-size:26px;margin:0 0 4px}
+/* a picked service gets a slim card, so the films around it stay in view */
+.card.svc{width:300px;padding:12px 14px}.card.svc h3{font-size:22px;margin-right:44px}.card.svc .sub{margin:0 44px 0 0}
+.mkbar{display:flex;gap:1px;height:8px;border-radius:4px;overflow:hidden;margin:8px 0 2px}.mkbar i{background:var(--c)}
+.more{font:inherit;font-size:13px;border:0;background:none;color:var(--mute);padding:6px 0 0;min-height:32px;cursor:pointer;text-decoration:underline}
+#svcmore{margin-top:8px}#svcmore[hidden]{display:none}
 .x{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:8px;border:0;background:var(--soft);color:var(--ink);font-size:20px;cursor:pointer}
 .route{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;background:var(--soft);border-radius:8px;padding:10px}
 .route .arr{font-size:20px;color:var(--mute)}.route .to{font-weight:600;border-left:4px solid var(--c);padding-left:8px}
@@ -91,7 +96,8 @@ a{color:inherit}
  .zb{top:auto;bottom:80px;flex-direction:row}.zb .btn{min-width:40px;min-height:40px}
  .schip,.lchip{font-size:13px;min-height:38px;padding:0 10px;white-space:nowrap}.schip small{display:none}
  .card{left:0;right:0;top:auto;bottom:0;width:auto;max-height:58svh;border-radius:14px 14px 0 0;border-width:1.5px 0 0}
- .card[hidden]{transform:translateY(24px)}}
+ .card[hidden]{transform:translateY(24px)}
+ .card.svc{width:auto;padding:10px 14px 12px}.card.svc h3{font-size:20px}.card.svc .sub{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -138,7 +144,7 @@ const dfmt=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',
 // each country is its own data set; the page starts on the last one viewed
 const COUNTRIES={es:{base:'',name:'Spain'},fr:{base:'fr/',name:'France'}},DATA={};let CUR='es',BASE='',REF=null,HGHOST=[],SWITCHING=false;
 let CN='Spain',D,PK=[],PN=[],GK=[],GN=[],GH=[],films=[],byId=new Map(),hubs=[],HIST={};
-let sel=null,hov=null,focus=null,focusLabel='',mapActive=true;
+let HUBOPEN=false,sel=null,hov=null,focus=null,focusLabel='',mapActive=true;
 const statusOn=[true,true,true,true],lineOn={now:true,next:true};
 const TIER_N=[1000,5000,1e9];let TIER=0,SP=1,SPS=[1,1,1];
 const vis=f=>statusOn[f.b]&&f.rk<TIER_N[TIER];
@@ -509,7 +515,7 @@ function frame(now){
   renderGL(t);paintLabels(t);paintOver(t);
 }
 function startLoop(){if(!GL||LOOP)return;LOOP=true;lastF=0;requestAnimationFrame(frame)}
-window.netState=()=>({webgl:!!GL,animating:LOOP,films:GLn,drawn:GLm,country:CUR,morph:MORPH.on,k:tf.k});
+window.netState=()=>({webgl:!!GL,animating:LOOP,films:GLn,drawn:GLm,country:CUR,morph:MORPH.on,k:tf.k,hubs:hubs.map(h=>[h.id,SX(h.x),SY(h.y)])});
 
 const LOGOS=new Map();
 function drawHubs(cx,t=0){
@@ -693,9 +699,13 @@ function renderCard(){
       return `<div><dt>Licensed films likely to leave</dt><dd>${fmt(leaving)}</dd></div><div><dt>Films elsewhere likely heading here</dt><dd>${fmt(arriving)}</dd></div>`})()
       :`<div><dt>Own service in ${CN}</dt><dd>${GH[sel.i]>=0?esc(PN[GH[sel.i]]):'None'}</dd></div>`;
     const top=[...list].sort((a,b)=>b.v-a.v).slice(0,6);
-    c.innerHTML=`<button class="x" id="clearsel" aria-label="Close">×</button><h3>${esc(sel.name)}</h3><p class="sub">${isP?'Streaming service':'Owner group'} · ${fmt(list.length)} films</p><dl>
+    c.classList.add('svc');
+    c.innerHTML=`<button class="x" id="clearsel" aria-label="Close, and show every service">×</button><h3>${esc(sel.name)}</h3><p class="sub">${fmt(list.length)} films · click the logo again to show every service</p>
+      <div class="mkbar" title="${cnt.map((v,i)=>v?`${STLABEL[i]}: ${fmt(v)}`:'').filter(Boolean).join(' · ')}">${cnt.map((v,i)=>v?`<i class="k${i}" style="flex:${v}"></i>`:'').join('')}</div>
+      <button class="more" id="more" aria-expanded="${HUBOPEN}" aria-controls="svcmore">${HUBOPEN?'Fewer details':'More details'}</button><dl id="svcmore"${HUBOPEN?'':' hidden'}>
       <div><dt>Make-up</dt><dd>${cnt.map((v,i)=>v?`<div><span class="dot k${i}"></span>${esc(STLABEL[i])}: ${fmt(v)} <span class="note">(${Math.round(100*v/list.length)}%)</span></div>`:'').join('')}</dd></div>${extra}
       <div><dt>Most popular here</dt><dd><ul class="same">${top.map(f=>`<li><button data-id="${f.id}">${esc(f.t)} <small>${esc(f.y)}</small></button></li>`).join('')}</ul></dd></div></dl>`;return}
+  c.classList.remove('svc');
   const f=sel,nt=nextText(f),h=HIST[f.id]||[],sr=sameRoute(f);
   const to=f.n>=0?`<span class="to k${nt.k}"><span class="lab">${f.b===0||f.st==='exclusive'?'Stays on':f.c==='medium'?'Likely next':'Possibly next'}</span>${esc(PN[f.n])}</span>`:`<span class="to k3"><span class="lab">Next</span>No prediction</span>`;
   c.innerHTML=`<button class="x" id="clearsel" aria-label="Close">×</button>
@@ -728,7 +738,8 @@ async function fillSheet(f){
   $('#facts').innerHTML=row('Original title',orig)+row(dirs.length>1?'Directors':'Director',dirs.join(', '))+row('Cast',cast.join(', '))+row('Genre',genres.join(', '))+row('Production',[f.s,GK[f.g]!=='indie'&&GN[f.g]!==f.s?`part of ${GN[f.g]}`:''].filter(Boolean).join(', '));
 }
 $('#card').addEventListener('click',e=>{const a=e.target.closest('[data-id]');if(a){e.preventDefault();selectFilm(byId.get(+a.dataset.id),true)}
-  if(e.target.id==='clearsel')clearSel()});
+  if(e.target.id==='more'){HUBOPEN=!HUBOPEN;renderCard();$('#more').focus()}
+  if(e.target.id==='clearsel'){const hub=sel&&sel.type;clearSel();if(hub)goTo(d3.zoomIdentity,650)}});
 
 // ---------- search with suggestions ----------
 const q=$('#q'),sug=$('#sug');let sugItems=[],sugAt=-1;
