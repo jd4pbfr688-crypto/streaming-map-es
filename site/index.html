@@ -48,7 +48,8 @@ h1,h3{font-family:"Archivo Narrow",Archivo,sans-serif;font-weight:700;line-heigh
 .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);box-shadow:0 2px 10px rgba(0,0,0,.08);overflow:hidden}
 .seg button{font:inherit;font-size:14px;border:0;background:none;color:var(--ink);min-height:41px;padding:0 12px;cursor:pointer;white-space:nowrap}.seg button+button{border-left:1.5px solid var(--line)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
-.search{position:relative;flex:1 1 260px;max-width:400px}
+.search{position:relative;flex:1 1 220px;max-width:320px}
+@media(min-width:601px){body:has(#card.film:not([hidden])) .ovtop{right:416px}body:has(#card.svc:not([hidden])) .ovtop{right:376px}}   /* the bar wraps instead of running under an open card */
 #hp.on{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot);font-weight:600}.search input{width:100%}.ovtop select{flex:0 1 190px}
 .sug{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;z-index:5;list-style:none;margin:0;padding:4px;display:none;max-height:360px;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.12)}
 .sug.on{display:block}.sug li{padding:8px 10px;border-radius:4px;cursor:pointer;min-height:40px}.sug li[aria-selected=true],.sug li:hover{background:var(--soft)}
@@ -101,7 +102,7 @@ a{color:inherit}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);z-index:4;background:var(--soft)}
 .ex:fullscreen{background:var(--soft)}
 @media(max-width:900px){.brand{font-size:18px}.ovtop select{flex:1 1 30%}.search{flex-basis:100%;max-width:none;order:2}}
-@media(max-width:600px){.seg{flex:1 1 100%;order:2}#tier{flex:1 1 60%}#kind{flex:1 1 34%}.seg button{flex:1;padding:0 6px;font-size:13px}.ovtop{right:12px}.brand{font-size:16px;padding:0 4px 0 10px;gap:6px}.search{order:0;flex:1 1 140px}.ovtop select{order:1;flex:1 1 40%}
+@media(max-width:600px){.seg{flex:1 1 100%;order:2}#tier{flex:1 1 58%}#kind{flex:1 1 36%}.seg button{flex:1;padding:0 6px;font-size:13px}.ovtop{right:12px}.brand{font-size:16px;padding:0 4px 0 10px;gap:6px}.search{order:0;flex:1 1 140px}.ovtop select{order:1;flex:1 1 40%}
  #mini{display:none}.zhint{display:none}
  .ovleg{right:0;left:0;padding:0 12px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;pointer-events:auto;gap:6px}.chiprow{flex-wrap:nowrap;flex:0 0 auto}.schip,.lchip{flex:0 0 auto}
  .zb{top:auto;bottom:80px;flex-direction:row}.zb .btn{min-width:40px;min-height:40px}
@@ -122,7 +123,7 @@ a{color:inherit}
     <div class="brand"><h1 id="brand" title="Every film and series on the main streaming services: where it is, who owns it, and where it is likely to go next. Updated weekly.">What's streaming in</h1><span class="cty" id="ctry" role="group" aria-label="Country"><button data-c="es" aria-pressed="true">Spain</button><button data-c="fr" aria-pressed="false">France</button></span></div>
     <div class="search"><input id="q" type="search" placeholder="Find a film or series" aria-label="Find a film or series" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug"><ul class="sug" id="sug" role="listbox"></ul></div>
     <select id="hp" aria-label="Highlight a service"></select>
-    <div class="seg" id="kind" role="group" aria-label="Films, series or both"><button data-k="0" aria-pressed="true">All</button><button data-k="1" aria-pressed="false">Films</button><button data-k="2" aria-pressed="false">Series</button></div>
+    <div class="seg" id="kind" role="group" aria-label="Show films, series or both"><button data-k="0" aria-pressed="true" title="Show or hide films">Films</button><button data-k="1" aria-pressed="true" title="Show or hide series (the rounded squares)">Series</button></div>
     <div class="seg" id="tier" role="group" aria-label="How many titles to show"><button data-t="0" aria-pressed="true">Top 1,000</button><button data-t="1" aria-pressed="false">Top 5,000</button><button data-t="2" aria-pressed="false">All</button></div>
    </div>
    <div class="zb"><button class="btn" id="zin" aria-label="Zoom in" title="Zoom in">+</button><button class="btn" id="zout" aria-label="Zoom out" title="Zoom out">−</button><button class="btn sm" id="zre" title="Show the whole web">Fit</button><button class="btn sm" id="fsb" title="Full screen" aria-label="Full screen">⤢</button></div>
@@ -227,14 +228,14 @@ const nextText=f=>{
   if(f.st==='exclusive')return {t:'Likely stays on '+PN[f.n],k:2};
   return {t:(f.c==='medium'?'Likely → ':'Possible → ')+PN[f.n],k:1};
 };
-const why=f=>{const G=GN[f.g],P=f.n>=0?PN[f.n]:'';
+const why=f=>{const G=GN[f.g],P=f.n>=0?PN[f.n]:'',W=f.tv?'series':'film',Ws=f.tv?'series':'films';
   if(f.st==='original')return `Made by ${G} for its own service.`;
-  if(f.st==='home')return `On ${P}, the service of its owner (${G}). Owners usually keep their films on their own service.`;
-  if(f.st==='exclusive')return `A recent film found only on ${P}: usually a platform original or a worldwide acquisition, which tends to stay put for years.`;
-  if(f.st==='licensed'&&f.n>=0&&GH[f.g]===f.n)return `${f.lead?'Made':'Co-produced'} by ${f.s||G}${f.s&&f.s!==G?` (${G})`:''}, which runs ${P}. Licensed films usually return to the owner's service when the deal ends.${f.lead?'':` Lower confidence: the group is not the lead producer, so it may not hold the rights in ${CN}.`}`;
-  if(f.st==='licensed'&&f.n>=0)return `${G} has no service in ${CN}; most of its other films here are on ${P}.`;
-  if(f.st==='licensed')return `${G} has no service in ${CN} and its films here are spread across services.`;
-  return 'An independent or local film: each licence is negotiated separately, so there is no pattern to predict from.';
+  if(f.st==='home')return `On ${P}, the service of its owner (${G}). Owners usually keep their ${Ws} on their own service.`;
+  if(f.st==='exclusive')return `A recent ${W} found only on ${P}: usually a platform original or a worldwide acquisition, which tends to stay put for years.`;
+  if(f.st==='licensed'&&f.n>=0&&GH[f.g]===f.n)return `${f.lead?'Made':'Co-produced'} by ${f.s||G}${f.s&&f.s!==G?` (${G})`:''}, which runs ${P}. Licensed ${Ws} usually return to the owner's service when the deal ends.${f.lead?'':` Lower confidence: the group is not the lead producer, so it may not hold the rights in ${CN}.`}`;
+  if(f.st==='licensed'&&f.n>=0)return `${G} has no service in ${CN}; most of its other titles here are on ${P}.`;
+  if(f.st==='licensed')return `${G} has no service in ${CN} and its titles here are spread across services.`;
+  return `An independent or local ${W}: each licence is negotiated separately, so there is no pattern to predict from.`;
 };
 const SRC=['studio credit on TMDB','Wikidata ownership chain','no owner match','manual correction'];
 
@@ -695,10 +696,12 @@ box.addEventListener('keydown',e=>{if(e.target!==box||!films.length)return;const
   else if(e.key==='-'||e.key==='_'){e.preventDefault();zoomBy(1/1.6,260)}
   else if(e.key==='0'){e.preventDefault();goTo(d3.zoomIdentity,650)}
   else if(e.key==='f'||e.key==='F'){e.preventDefault();toggleFS()}});
-function syncKind(){const k=KON[0]&&KON[1]?0:KON[0]?1:2;document.querySelectorAll('#kind button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===k))}
+function syncKind(){document.querySelectorAll('#kind button').forEach(b=>b.setAttribute('aria-pressed',!!KON[+b.dataset.k]))}
+// k: 0 both, 1 films only, 2 series only
 function setKind(k){KON=[k!==2?1:0,k!==1?1:0];syncKind();try{localStorage.setItem('smap-kind',k)}catch(e){}
   if(sel&&!sel.type&&!vis(sel)){sel=null;setHash('');renderCard()}hov=null;if(!films.length)return;applyTier();buildMini();crossfade(drawBase);drawOver()}
-$('#kind').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setKind(+b.dataset.k)});
+$('#kind').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.k,k=[...KON];k[i]^=1;if(!k[0]&&!k[1])k[1-i]=1;   // never both off: hiding the only kind shown swaps to the other
+  setKind(k[0]&&k[1]?0:k[0]?1:2)});
 $('#tier').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTier(+b.dataset.t)});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)){e.preventDefault();q.focus()}});
 
