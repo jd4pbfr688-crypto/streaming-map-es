@@ -16,6 +16,8 @@
  --line:light-dark(#e4e4e4,#2c2c2c);--soft:light-dark(#f5f3f2,#1d1d1d);
  --red:light-dark(#b3122e,#7d0d22);--onred:#fff;
  --s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s0:light-dark(#b5b5b5,#5a5a5a);
+ --es-r:color-mix(in srgb,#c60b1e 13%,var(--soft));--es-y:color-mix(in srgb,#ffc400 24%,var(--soft));
+ --fr-b:color-mix(in srgb,#0055a4 12%,var(--soft));--fr-w:light-dark(#fcfcfc,#222);--fr-r:color-mix(in srgb,#ef4135 13%,var(--soft));
  --rib:light-dark(rgba(23,23,23,.13),rgba(239,239,239,.14));--hot:light-dark(#b3122e,#ff5a6e);--good:light-dark(#006c10,#0aac23)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -26,6 +28,11 @@ h1,h3{font-family:"Archivo Narrow",Archivo,sans-serif;font-weight:700;line-heigh
 #tip{position:fixed;pointer-events:none;z-index:9;background:var(--ink);color:var(--bg);font-size:14px;padding:8px 10px;border-radius:6px;max-width:300px;opacity:0;transition:opacity .12s}
 .ex{position:fixed;inset:0;background:var(--soft)}
 .netbox{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none}
+/* the country's flag, in soft bands behind the map; it crossfades when the country changes */
+.flag{position:absolute;inset:0;opacity:0;transition:opacity .9s ease;pointer-events:none}.flag.on{opacity:1}
+.flag.es{background:linear-gradient(180deg,var(--es-r) 0 23%,var(--es-y) 27% 73%,var(--es-r) 77% 100%)}
+.flag.fr{background:linear-gradient(90deg,var(--fr-b) 0 31%,var(--fr-w) 35% 65%,var(--fr-r) 69% 100%)}
+.toast{position:absolute;left:50%;top:80px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:14px;z-index:5;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90%;text-align:center}.toast.on{opacity:1}
 .netbox:active{cursor:grabbing}.netbox>canvas{position:absolute;inset:0;width:100%;height:100%}
 .netbox:focus-visible{outline:3px solid var(--s1);outline-offset:-3px}
 #gl,#gll,#base{opacity:0;transition:opacity .6s ease}.netbox.ready #gl,.netbox.ready #gll,.netbox.ready #base{opacity:1}#gl,#gll{pointer-events:none}
@@ -66,7 +73,11 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .card.svc{width:300px;padding:12px 14px}.card.svc h3{font-size:22px;margin-right:44px}.card.svc .sub{margin:0 44px 0 0}
 .mkbar{display:flex;gap:1px;height:8px;border-radius:4px;overflow:hidden;margin:8px 0 2px}.mkbar i{background:var(--c)}
 .more{font:inherit;font-size:13px;border:0;background:none;color:var(--mute);padding:6px 0 0;min-height:32px;cursor:pointer;text-decoration:underline}
-#svcmore{margin-top:8px}#svcmore[hidden]{display:none}
+#svcmore,#cardmore{margin-top:8px}#svcmore[hidden],#cardmore[hidden]{display:none}
+.card.film{width:340px}.card.film .ficha{margin:0 40px 0 0;gap:12px}.card.film h3{font-size:21px}.card.film .sub{margin:0 0 6px;font-size:13px}
+.card.film .poster{width:54px;height:81px;background-size:540px 810px;font-size:28px}
+.card.film .rate{font-size:11px;gap:7px}.card.film .rate b{font-size:19px;padding:4px 7px;min-width:42px}
+.card.film .route{margin-top:10px;padding:6px 8px;font-size:14px}.card.film .route .lab{font-size:11px}
 .x{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:8px;border:0;background:var(--soft);color:var(--ink);font-size:20px;cursor:pointer}
 .route{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;background:var(--soft);border-radius:8px;padding:10px}
 .route .arr{font-size:20px;color:var(--mute)}.route .to{font-weight:600;border-left:4px solid var(--c);padding-left:8px}
@@ -97,12 +108,13 @@ a{color:inherit}
  .schip,.lchip{font-size:13px;min-height:38px;padding:0 10px;white-space:nowrap}.schip small{display:none}
  .card{left:0;right:0;top:auto;bottom:0;width:auto;max-height:58svh;border-radius:14px 14px 0 0;border-width:1.5px 0 0}
  .card[hidden]{transform:translateY(24px)}
- .card.svc{width:auto;padding:10px 14px 12px}.card.svc h3{font-size:20px}.card.svc .sub{font-size:13px}}
+ .card.svc,.card.film{width:auto;padding:10px 14px 12px}.card.svc h3{font-size:20px}.card.svc .sub{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
  <div class="ex" id="ex">
+  <div class="flag es on" aria-hidden="true"></div><div class="flag fr" aria-hidden="true"></div>
   <div class="netbox" id="netbox" tabindex="0" aria-label="Network map. Arrow keys pan, plus and minus zoom, 0 shows everything, F toggles full screen, slash jumps to search.">
    <canvas id="gll" aria-hidden="true"></canvas><canvas id="gl" aria-hidden="true"></canvas><canvas id="base" role="img" aria-label="Network of films connected to streaming services and owner groups. Search for a film to open its card."></canvas><canvas id="fade" aria-hidden="true"></canvas><canvas id="over" aria-hidden="true"></canvas>
    <canvas id="mini" title="Overview: click or drag to move the view" aria-label="Overview map: click or drag to move the view"></canvas>
@@ -123,6 +135,7 @@ a{color:inherit}
    </div>
    <p class="credit">Streaming data by JustWatch via TMDB (not endorsed by TMDB) · ownership from Wikidata · <span id="snap"></span></p>
    <div id="load">Loading film data…</div>
+   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>
   <aside class="card" id="card" aria-live="polite" hidden></aside>
  </div>
@@ -144,7 +157,7 @@ const dfmt=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',
 // each country is its own data set; the page starts on the last one viewed
 const COUNTRIES={es:{base:'',name:'Spain'},fr:{base:'fr/',name:'France'}},DATA={};let CUR='es',BASE='',REF=null,HGHOST=[],SWITCHING=false;
 let CN='Spain',D,PK=[],PN=[],GK=[],GN=[],GH=[],films=[],byId=new Map(),hubs=[],HIST={};
-let HUBOPEN=false,sel=null,hov=null,focus=null,focusLabel='',mapActive=true;
+let MORE=false,FOLLOW=null,sel=null,hov=null,focus=null,focusLabel='',mapActive=true;
 const statusOn=[true,true,true,true],lineOn={now:true,next:true};
 const TIER_N=[1000,5000,1e9];let TIER=0,SP=1,SPS=[1,1,1];
 const vis=f=>statusOn[f.b]&&f.rk<TIER_N[TIER];
@@ -510,12 +523,15 @@ function frame(now){
   AN.dim=ease(AN.dim,focus?1:0);['now','next'].forEach((key,i)=>AN.line[i]=ease(AN.line[i],lineOn[key]?1:0));
   if(MORPH.on){const p=Math.min(1,(now-MORPH.t0)/(MORPH.d||1000));MORPH.m=d3.easeCubicInOut(p);moving=true;if(p>=1){MORPH.on=false;MORPH.m=1;if(MORPH.c){MORPH.c=false;GLm=GLn;HGHOST=[]}drawBase()}}
   AN.lm=MORPH.on?0:ease(AN.lm,1);
+  // the camera follows the picked film to its place in the other country, easing it to the middle of the view
+  if(FOLLOW){const p=at(FOLLOW.f),v=viewArea(),m=MORPH.on?MORPH.m:1,k=tf.k,tx=FOLLOW.s[0]+(v.cx-FOLLOW.s[0])*m,ty=FOLLOW.s[1]+(v.cy-FOLLOW.s[1])*m;
+    zsel.call(zoom.transform,d3.zoomIdentity.translate(tx-k*(W/2+s0*(p[0]-EX.cx)),ty-k*(H/2+s0*(p[1]-EX.cy))).scale(k));if(!MORPH.on)FOLLOW=null}
   if(RM()&&!dirty&&!moving)return;     // reduced motion: draw only when something changed
   dirty=false;const t=(now-glT0)/1000;
   renderGL(t);paintLabels(t);paintOver(t);
 }
 function startLoop(){if(!GL||LOOP)return;LOOP=true;lastF=0;requestAnimationFrame(frame)}
-window.netState=()=>({webgl:!!GL,animating:LOOP,films:GLn,drawn:GLm,country:CUR,morph:MORPH.on,k:tf.k,hubs:hubs.map(h=>[h.id,SX(h.x),SY(h.y)])});
+window.netState=()=>({webgl:!!GL,animating:LOOP,films:GLn,drawn:GLm,country:CUR,morph:MORPH.on,k:tf.k,sel:sel&&!sel.type?[sel.id,Math.round(SX(sel.x)),Math.round(SY(sel.yy))]:null,hubs:hubs.map(h=>[h.id,SX(h.x),SY(h.y)])});
 
 const LOGOS=new Map();
 function drawHubs(cx,t=0){
@@ -699,27 +715,28 @@ function renderCard(){
       return `<div><dt>Licensed films likely to leave</dt><dd>${fmt(leaving)}</dd></div><div><dt>Films elsewhere likely heading here</dt><dd>${fmt(arriving)}</dd></div>`})()
       :`<div><dt>Own service in ${CN}</dt><dd>${GH[sel.i]>=0?esc(PN[GH[sel.i]]):'None'}</dd></div>`;
     const top=[...list].sort((a,b)=>b.v-a.v).slice(0,6);
-    c.classList.add('svc');
+    c.classList.remove('film');c.classList.add('svc');
     c.innerHTML=`<button class="x" id="clearsel" aria-label="Close, and show every service">×</button><h3>${esc(sel.name)}</h3><p class="sub">${fmt(list.length)} films · click the logo again to show every service</p>
       <div class="mkbar" title="${cnt.map((v,i)=>v?`${STLABEL[i]}: ${fmt(v)}`:'').filter(Boolean).join(' · ')}">${cnt.map((v,i)=>v?`<i class="k${i}" style="flex:${v}"></i>`:'').join('')}</div>
-      <button class="more" id="more" aria-expanded="${HUBOPEN}" aria-controls="svcmore">${HUBOPEN?'Fewer details':'More details'}</button><dl id="svcmore"${HUBOPEN?'':' hidden'}>
+      <button class="more" id="more" aria-expanded="${MORE}" aria-controls="svcmore">${MORE?'Fewer details':'More details'}</button><dl id="svcmore"${MORE?'':' hidden'}>
       <div><dt>Make-up</dt><dd>${cnt.map((v,i)=>v?`<div><span class="dot k${i}"></span>${esc(STLABEL[i])}: ${fmt(v)} <span class="note">(${Math.round(100*v/list.length)}%)</span></div>`:'').join('')}</dd></div>${extra}
       <div><dt>Most popular here</dt><dd><ul class="same">${top.map(f=>`<li><button data-id="${f.id}">${esc(f.t)} <small>${esc(f.y)}</small></button></li>`).join('')}</ul></dd></div></dl>`;return}
-  c.classList.remove('svc');
+  c.classList.remove('svc');c.classList.add('film');
   const f=sel,nt=nextText(f),h=HIST[f.id]||[],sr=sameRoute(f);
   const to=f.n>=0?`<span class="to k${nt.k}"><span class="lab">${f.b===0||f.st==='exclusive'?'Stays on':f.c==='medium'?'Likely next':'Possibly next'}</span>${esc(PN[f.n])}</span>`:`<span class="to k3"><span class="lab">Next</span>No prediction</span>`;
   c.innerHTML=`<button class="x" id="clearsel" aria-label="Close">×</button>
    <div class="ficha"><div class="poster" id="poster" aria-hidden="true"><span>${esc(f.t.slice(0,1))}</span></div>
     <div class="fhead"><h3>${esc(f.t)}</h3><p class="sub" id="fsub">${esc(f.y)}</p>
      <div class="rate" id="rate"><b>–</b><span>Rating<br>loading…</span></div></div></div>
-   <dl class="facts" id="facts"></dl>
-   <dl>
    <div class="route"><span><span class="lab">Now on</span><span class="chips">${f.p.map(p=>`<span class="pc">${esc(PN[p])}</span>`).join('')}</span></span><span class="arr" aria-hidden="true">→</span>${to}</div>
+   <button class="more" id="more" aria-expanded="${MORE}" aria-controls="cardmore">${MORE?'Fewer details':'More details'}</button>
+   <div id="cardmore"${MORE?'':' hidden'}><dl class="facts" id="facts"></dl>
+   <dl>
    <div><dt>Why</dt><dd>${esc(why(f))}</dd></div>
    <div><dt>Status</dt><dd><span class="dot k${f.b}"></span>${esc(STLABEL[f.b])}</dd></div>
    <div><dt>Moves recorded</dt><dd>${h.length?`<ul class="hist">${h.map(m=>`<li><time>${esc(dfmt(m[0]))}</time>${m[2]>0?'Arrived on':'Left'} ${esc(PN[m[1]])}</li>`).join('')}</ul>`:`<span class="note">None since tracking began on ${esc(dfmt(D.first))}.</span>`}</dd></div>
    ${sr.list.length?`<div><dt>${esc(sr.label)} (${fmt(sr.n)})</dt><dd><ul class="same">${sr.list.map(x=>`<li><button data-id="${x.id}">${esc(x.t)} <small>${esc(x.y)}</small></button></li>`).join('')}</ul></dd></div>`:''}
-  </dl><p class="note">Rating, poster and details from TMDB · link to this film: add <b>#film-${f.id}</b> to the page address</p>`;
+  </dl><p class="note">Rating, poster and details from TMDB · link to this film: add <b>#film-${f.id}</b> to the page address</p></div>`;
   fillSheet(f);
 }
 // the film sheet (poster, rating, credits) lives in 64 small files, fetched when a film is opened
@@ -733,12 +750,12 @@ async function fillSheet(f){
   rate.innerHTML=votes>=5?`<b>${rating.toFixed(1)}</b><span>TMDB rating<br>${fmt(votes)} votes</span>`:`<b>–</b><span>Not enough<br>votes yet</span>`;
   rate.classList.toggle('lo',votes>=5&&rating<5.5);rate.classList.toggle('hi',votes>=5&&rating>=7);
   const parts=[f.y,mins?`${mins} min`:'',ctry.map(c=>REGION?REGION.of(c):c).join(', ')].filter(Boolean);$('#fsub').textContent=parts.join(' · ');
-  if(pos){const p=$('#poster');p.innerHTML='';p.style.backgroundImage=`url(${BASE}posters/${String(pos[0]).padStart(2,'0')}.jpg)`;p.style.backgroundPosition=`-${(pos[1]%10)*80}px -${Math.floor(pos[1]/10)*120}px`;p.classList.add('has')}
+  if(pos){const p=$('#poster');p.innerHTML='';p.style.backgroundImage=`url(${BASE}posters/${String(pos[0]).padStart(2,'0')}.jpg)`;const k=(p.offsetWidth||80)/80;p.style.backgroundPosition=`-${(pos[1]%10)*80*k}px -${Math.floor(pos[1]/10)*120*k}px`;p.classList.add('has')}
   const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`:'';
   $('#facts').innerHTML=row('Original title',orig)+row(dirs.length>1?'Directors':'Director',dirs.join(', '))+row('Cast',cast.join(', '))+row('Genre',genres.join(', '))+row('Production',[f.s,GK[f.g]!=='indie'&&GN[f.g]!==f.s?`part of ${GN[f.g]}`:''].filter(Boolean).join(', '));
 }
 $('#card').addEventListener('click',e=>{const a=e.target.closest('[data-id]');if(a){e.preventDefault();selectFilm(byId.get(+a.dataset.id),true)}
-  if(e.target.id==='more'){HUBOPEN=!HUBOPEN;renderCard();$('#more').focus()}
+  if(e.target.id==='more'){MORE=!MORE;renderCard();$('#more').focus()}
   if(e.target.id==='clearsel'){const hub=sel&&sel.type;clearSel();if(hub)goTo(d3.zoomIdentity,650)}});
 
 // ---------- search with suggestions ----------
@@ -786,6 +803,7 @@ function setupCountry(){
   CN=D.country||COUNTRIES[CUR].name;BASE=COUNTRIES[CUR].base;document.title='Streaming Map '+CN;
   $('#brand').title=`Every film on ${D.platforms.length} streaming services in ${CN}: where it is, who owns it, and where it is likely to go next. Updated weekly.`;
   document.querySelectorAll('#ctry button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===CUR));
+  document.querySelectorAll('.flag').forEach(el=>el.classList.toggle('on',el.classList.contains(CUR)));
   $('#snap').textContent='updated '+dfmt(D.date);
   $('#hp').innerHTML='<option value="">All services</option>'+PK.map((_,i)=>`<option value="${i}">${esc(PN[i])}</option>`).join('');
   $('#stchips').innerHTML=STLABEL.map((l,i)=>`<button class="schip k${i}" data-b="${i}" aria-pressed="${statusOn[i]}" title="Show or hide these films"><i></i>${esc(l)} <small></small></button>`).join('');
@@ -803,8 +821,12 @@ async function switchCountry(c){
   if(MORPH.on){MORPH.on=false;MORPH.m=1}
   align(d);
   const oldBy=byId,oldTop=TIER_N[TIER],oldHubs=hubs,hp=$('#hp').value,hpKey=hp===''?null:PK[+hp],
-        selId=sel&&!sel.type?sel.id:null,selKey=sel&&sel.type==='p'?PK[sel.i]:null;
-  CUR=c;D=d;decode();setupCountry();applyTier();
+        selId=sel&&!sel.type?sel.id:null,selT=selId!=null?sel.t:'',selKey=sel&&sel.type==='p'?PK[sel.i]:null;
+  CUR=c;D=d;decode();
+  // a picked film stays in view: open the tier and status it is in here
+  const sf=selId!=null?byId.get(selId):null;
+  if(sf){if(sf.rk>=TIER_N[TIER]){TIER=TIER_N.findIndex(n=>sf.rk<n);try{localStorage.setItem('smap-tier',TIER)}catch(e){}}if(!statusOn[sf.b])statusOn[sf.b]=true}
+  setupCountry();applyTier();
   for(const f of films){const o=oldBy.get(f.id);f.ox=o?o.x:f.x;f.oy=o?o.yy:f.yy}
   for(const h of hubs){const o=oldHubs.find(x=>x.type===h.type&&x.id===h.id);h.ox=o?o.x:null;h.oy=o?o.y:null}
   const ghosts=[];if(!RM())for(const o of oldBy.values())if(o.rk<oldTop&&!byId.has(o.id))ghosts.push(o);
@@ -813,7 +835,9 @@ async function switchCountry(c){
     MORPH={on:!RM(),t0:performance.now(),a:oldTop,m:RM()?1:0,d:1700,c:!RM()};AN.lm=0;if(RM())GLm=GLn}
   else HGHOST=[];
   // keep what was picked when the other country has it too
-  hov=null;sel=null;const f=selId!=null?byId.get(selId):null;if(f&&vis(f))sel=f;
+  hov=null;sel=sf||null;stopGlide();zsel.interrupt();
+  if(sf){if(MORPH.on)FOLLOW={f:sf,s:[SX(sf.ox),SY(sf.oy)]};else zsel.call(zoom.transform,tFor(sf.x,sf.yy,tf.k))}
+  else if(selId!=null)toast(`${selT} isn't on any of these services in ${CN}`);
   const ki=k=>k==null?-1:PK.indexOf(k);
   if(ki(selKey)>=0)sel=hubs.find(h=>h.type==='p'&&h.i===ki(selKey));
   $('#hp').value=ki(hpKey)>=0?ki(hpKey):'';
@@ -822,6 +846,7 @@ async function switchCountry(c){
   applyFocus();renderCard();buildMini();drawBase();drawOver();
   SWITCHING=false;
 }
+let toastT=0;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),4000)}
 $('#ctry').addEventListener('click',e=>{const b=e.target.closest('button');if(b)switchCountry(b.dataset.c)});
 for(const ev of ['pointerenter','focusin'])$('#ctry').addEventListener(ev,()=>{for(const c in COUNTRIES)if(c!==CUR)getData(c).catch(()=>{})});
 
