@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Streaming Map Spain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a newspaper graphics desk on the streaming business: plain, exact, every number traceable.
+   IDEA: a wiring diagram of Spanish streaming: every film a node wired to where it is now and where it is likely to go.
+   PICTURE: the web itself, full width, with a film card beside it; titles appear as you zoom in.
+   COLOUR and TYPE: cinema-seat carmine band, white/ink ground, categorical blue/orange/aqua for status; Archivo Narrow + Archivo.
+   LAYOUT: red title band with key figures, the web + card, then moves, scorecard, flows, service make-up, film board, method. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#141414);--ink:light-dark(#171717,#efefef);--mute:light-dark(#5f5f5f,#a3a3a3);
+ --line:light-dark(#e4e4e4,#2c2c2c);--soft:light-dark(#f5f3f2,#1d1d1d);
+ --red:light-dark(#b3122e,#7d0d22);--onred:#fff;
+ --s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s0:light-dark(#b5b5b5,#5a5a5a);
+ --rib:light-dark(rgba(23,23,23,.13),rgba(239,239,239,.14));--hot:light-dark(#b3122e,#ff5a6e);--good:light-dark(#006c10,#0aac23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Archivo Narrow",Archivo,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}h3{font-size:20px}
+.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}.wrap{max-width:1400px;margin:0 auto}
+.top{background:var(--red);color:var(--onred);padding-bottom:26px}
+.top p{max-width:72ch;margin:12px 0 0;opacity:.92}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px;margin-top:22px;background:rgba(255,255,255,.25);border:2px solid rgba(255,255,255,.25)}
+.kpi{background:var(--red);padding:10px 14px}.kpi b{display:block;font:700 clamp(24px,3.2vw,34px)/1.1 "Archivo Narrow",sans-serif}.kpi span{font-size:14px;opacity:.9}
+.lede{color:var(--mute);max-width:74ch;margin:0 0 16px}
+.note{font-size:14px;color:var(--mute)}
+#tip{position:fixed;pointer-events:none;z-index:9;background:var(--ink);color:var(--bg);font-size:14px;padding:8px 10px;border-radius:6px;max-width:300px;opacity:0;transition:opacity .12s}
+/* web */
+.webgrid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+.netbox{position:relative;background:var(--soft);border-radius:8px;height:min(82vh,900px);min-height:440px;overflow:hidden;cursor:grab}
+.netbox:active{cursor:grabbing}.netbox canvas{position:absolute;inset:0;width:100%;height:100%}
+.zb{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.btn{font:inherit;border:0;background:var(--ink);color:var(--bg);border-radius:6px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink);border:1.5px solid var(--ink)}
+.zb .btn{font-size:18px}.zb .btn.sm{font-size:14px}
+.zhint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute);pointer-events:none}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px;align-items:center}
+.tools input,.tools select{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.search{position:relative;flex:1 1 260px}.search input{width:100%}
+.tools select{flex:0 1 180px}
+.sug{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--bg);border:1.5px solid var(--line);border-radius:6px;z-index:5;list-style:none;margin:0;padding:4px;display:none;max-height:360px;overflow:auto}
+.sug.on{display:block}.sug li{padding:8px 10px;border-radius:4px;cursor:pointer;min-height:40px}.sug li[aria-selected=true],.sug li:hover{background:var(--soft)}
+.sug small{color:var(--mute)}
+.tog{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-height:44px;cursor:pointer}.tog input{width:18px;height:18px;accent-color:var(--hot)}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,.tog input:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
+.card{background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:16px 18px;position:sticky;top:12px}
+.card h3{font-size:26px;margin-bottom:4px}.card .sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+.card dl{margin:0;display:grid;gap:10px}.card dt{font-size:13px;color:var(--mute)}.card dd{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:4px}.pc{font-size:13px;border:1px solid var(--line);border-radius:4px;padding:1px 7px;white-space:nowrap}
+.nxt{font-weight:600}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px}
+.k0{--c:var(--s1)}.k1{--c:var(--s2)}.k2{--c:var(--s3)}.k3{--c:var(--s0)}
+.hist{list-style:none;margin:0;padding:0;font-size:14px}.hist li{display:flex;gap:8px}.hist time{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:12px 0 0}.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.lines span::before{height:0;width:22px;border-radius:0;vertical-align:4px;background:none;border-top:2px solid var(--c)}
+.l0{--c:var(--ink)}.l2{--c:var(--s0)}.l1{--c:var(--hot)}.lines .l1::before{border-top-style:dashed}
+/* other sections */
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.heads{display:flex;justify-content:space-between;font:600 13px Archivo,sans-serif;color:var(--mute);margin-bottom:6px}
+.rib{fill:var(--rib);cursor:pointer;transition:fill .15s}.rib:hover{fill:var(--hot);opacity:.75}
+.node{fill:var(--ink)}.nl{fill:var(--ink);font:500 14px Archivo,sans-serif}.nl tspan{fill:var(--mute)}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:12px;align-items:center;background:none;border:0;padding:2px 0;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:44px}
+.row:hover .rn{text-decoration:underline}.rn{font-weight:600}.rt{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.bar{display:flex;gap:2px;height:22px}.bar i{display:block;height:100%;border-radius:3px;background:var(--c)}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+.empty{background:var(--soft);border-radius:8px;padding:18px 20px;color:var(--mute)}
+.score{font:700 clamp(40px,6vw,64px)/1 "Archivo Narrow",sans-serif}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+details{margin-top:12px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.board{border-top:2px solid var(--ink)}
+.film{border-bottom:1px solid var(--line)}
+.film>button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.6fr) minmax(0,1.4fr);gap:14px;width:100%;padding:11px 4px;cursor:pointer;min-height:44px}
+.film>button:hover{background:var(--soft)}.film>button:focus-visible{outline:3px solid var(--s1)}
+.ft{font-weight:600}.fs{font-size:14px;color:var(--mute)}.cf{display:block;font-size:13px;color:var(--mute)}
+.more{margin:16px 0}
+.method{background:var(--soft)}.method h3{margin:22px 0 4px}.method p,.method li{max-width:76ch}
+a{color:inherit}
+#load{padding:30px 0;color:var(--mute)}
+pre,.scroll{overflow-x:auto}
+@media(max-width:980px){.webgrid{grid-template-columns:1fr}.card{position:static}.two{grid-template-columns:1fr}}
+@media(max-width:700px){.film>button{grid-template-columns:1fr;gap:6px}.row{grid-template-columns:96px minmax(0,1fr) 48px;gap:8px}.rn{font-size:14px}.netbox{height:72vh}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+ <h1 id="h1">Every film streaming in Spain, wired to where it is and where it is likely to go</h1>
+ <p>Each film on 13 Spanish streaming services, who owns it, and where it is likely to move next. Contracts are private, so "likely next" is a prediction from ownership and patterns. Since the map is updated every week, real moves are recorded and the predictions are checked against them.</p>
+ <div class="kpis" id="kpis"></div>
+</div></header>
+
+<main>
+<section class="band" id="web"><div class="wrap">
+ <h2>The web</h2>
+ <p class="lede">Services sit on the outer ring and owner groups on the inner ring, with independents in the centre. Every dot is a film. Zoom in and titles appear; hover a dot to see its links; click it, or search, for its card.</p>
+ <div class="tools">
+  <div class="search"><input id="q" type="search" placeholder="Find a film or studio" aria-label="Find a film or studio" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug"><ul class="sug" id="sug" role="listbox"></ul></div>
+  <select id="hp" aria-label="Highlight a service"></select>
+  <select id="hg" aria-label="Highlight an owner"></select>
+  <select id="hs" aria-label="Highlight a status"></select>
+  <label class="tog"><input type="checkbox" id="tnext" checked> Likely-next lines</label>
+  <label class="tog"><input type="checkbox" id="town"> Owner lines</label>
+ </div>
+ <div class="webgrid">
+  <div>
+   <div class="netbox" id="netbox">
+    <canvas id="base" role="img" aria-label="Network of films connected to streaming services and owner groups. The same films are listed in the film board further down."></canvas><canvas id="over" aria-hidden="true"></canvas>
+    <div class="zb"><button class="btn" id="zin" aria-label="Zoom in">+</button><button class="btn" id="zout" aria-label="Zoom out">−</button><button class="btn sm" id="zre">Reset</button></div>
+    <div class="zhint">Drag to pan · pinch or Ctrl/⌘ + scroll to zoom</div>
+   </div>
+   <div class="legend"><span class="k0">On its owner's service</span><span class="k1">Licensed from another group</span><span class="k2">Recent exclusive</span><span class="k3">Independent / other</span></div>
+   <div class="legend lines"><span class="l0">Now on (service)</span><span class="l2">Owner group</span><span class="l1">Likely next</span></div>
+  </div>
+  <aside class="card" id="card" aria-live="polite"></aside>
+ </div>
+ <div id="load">Loading film data…</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+ <div>
+  <h2>Latest moves</h2>
+  <p class="lede" id="movesLede">Films that arrived on or left a service between weekly snapshots.</p>
+  <div id="moves"></div>
+ </div>
+ <div>
+  <h2>How good are the predictions?</h2>
+  <p class="lede">Each week's predictions are saved. When a licensed film turns up on a new service, it counts as a hit if that's where we said it would go.</p>
+  <div id="scorecard"></div>
+ </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <h2>Where licensed films are heading</h2>
+ <p class="lede">Films licensed from another group, from the service they're on now (left) to their likely next service (right). A film on two services counts on both. Click a ribbon to highlight its films in the web.</p>
+ <div class="heads"><span>Now on</span><span>Likely next</span></div>
+ <div class="fig" id="flowfig"><svg id="flow" role="img" aria-label="Flow diagram of licensed films from their current service to their likely next service"></svg></div>
+ <details><summary>Show the flows as a table</summary><div class="scroll"><table id="flowtab"></table></div></details>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <h2>What each service is made of</h2>
+ <p class="lede">The share of each service's films that its owner made, that it licenses from another group, that it holds as a recent exclusive, or that come from independents. Click a service to highlight it in the web.</p>
+ <div class="legend"><span class="k0">On its owner's service</span><span class="k1">Licensed from another group</span><span class="k2">Recent exclusive</span><span class="k3">Independent / other</span></div>
+ <div class="rows" id="rows" style="margin-top:12px"></div>
+</div></section>
+
+<section class="band" id="films" style="padding-top:0"><div class="wrap">
+ <h2>Film board</h2>
+ <p class="lede">Every film in the web as a list, filtered by the highlight and search above. Most popular first. Click a film to show it in the web.</p>
+ <p class="note" id="count"></p>
+ <div class="board" id="board"></div>
+ <button class="btn ghost more" id="more">Show 40 more</button>
+</div></section>
+
+<section class="band method"><div class="wrap">
+ <h2>How this is built, and what it can't know</h2>
+ <h3>Sources</h3>
+ <p>Availability: TMDB's watch-provider data, which comes from JustWatch, for Spain. Subscription, free and ad-supported count as "on" a service; rent and buy don't. Every film listed for each of the 13 services is collected, not only the popular ones. Latest snapshot: <b id="snap"></b>, the <span id="nsnap"></span> since <span id="first"></span>.</p>
+ <p>Ownership: TMDB production companies matched to current parent groups (for example 20th Century and Marvel go to Disney, New Line to Warner Bros. Discovery, Focus Features to Comcast). When TMDB has no match, Wikidata's production-company and parent-company links are used. Regional branch credits, such as "Disney (Japan)", are ignored. Wrong matches can be corrected by hand.</p>
+ <h3>How "likely next" is decided</h3>
+ <ul>
+  <li><b>On its owner's service:</b> it usually stays. Films made by Netflix, Amazon or Apple are shown as originals.</li>
+  <li><b>Licensed from a group with its own service in Spain:</b> predicted to return there. Comcast/Universal and Paramount point to SkyShowtime, their joint European service. "Likely" if the group is the lead producer, "Possible" if only a co-producer.</li>
+  <li><b>Group with no service in Spain</b> (Sony, Lionsgate): the most common service for that group's other films here, as "Possible".</li>
+  <li><b>Recent film only on Netflix, Prime Video or Apple TV+:</b> treated as a platform original or worldwide acquisition, which tends to stay put.</li>
+  <li><b>Independent and local films:</b> no prediction. Each licence is negotiated separately.</li>
+ </ul>
+ <h3>Moves and scoring</h3>
+ <p>Each weekly snapshot is compared with the previous one. A film missing from a service's listing is double-checked against the film's own provider list before it counts as having left, because listings can skip titles. The scorecard compares each arrival with the prediction made the week before.</p>
+ <h3>Limits</h3>
+ <p>Rights in Spain can differ from the producer's: a local distributor may hold them for years. No end dates are known, because the contracts are confidential. A film that moves to a service not tracked here shows only as leaving.</p>
+ <p class="note">Streaming data by JustWatch. This product uses the TMDB API but is not endorsed or certified by TMDB. Ownership data from Wikidata (CC0).</p>
+</div></section>
+</main>
+<div id="tip" role="status"></div>
+
+<script src="d3.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const fmt=n=>Number(n).toLocaleString('en-US');
+const BUCKET={home:0,original:0,licensed:1,exclusive:2,indie:3};
+const STLABEL=['On its owner\'s service','Licensed from another group','Recent exclusive','Independent / other'];
+const tip=$('#tip');
+const showTip=(e,html)=>{tip.innerHTML=html;tip.style.opacity=1;const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8),y=e.clientY+16+tip.offsetHeight>innerHeight?e.clientY-tip.offsetHeight-10:e.clientY+16;tip.style.left=x+'px';tip.style.top=y+'px'};
+const hideTip=()=>{tip.style.opacity=0};
+const dfmt=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+
+let D,PK=[],PN=[],GK=[],GN=[],GH=[],films=[],byId=new Map(),hubs=[],HIST={};
+let sel=null,hov=null,focus=null,focusLabel='',shown=40;
+
+// ---------- data ----------
+function decode(){
+  PK=D.platforms.map(p=>p[0]);PN=D.platforms.map(p=>p[1]);
+  GK=D.groups.map(g=>g[0]);GN=D.groups.map(g=>g[1]);GH=D.groups.map(g=>g[2]==null?-1:PK.indexOf(g[2]));
+  films=D.films.map(r=>{const p=[];for(let i=0;i<PK.length;i++)if(r[5]&(1<<i))p.push(i);
+    const st=D.statuses[r[6]];return {id:r[0],t:r[1],y:r[2],s:D.studios[r[3]],g:r[4],p,st,b:BUCKET[st],n:r[7],c:D.confs[r[8]],lead:r[9],x:r[10],yy:r[11],v:r[12],src:r[13]}});
+  films.forEach(f=>byId.set(f.id,f));
+  hubs=D.hubs.map(h=>({...h,i:h.type==='p'?PK.indexOf(h.id):GK.indexOf(h.id),name:h.type==='p'?PN[PK.indexOf(h.id)]:GN[GK.indexOf(h.id)]}));
+  HIST=D.history||{};
+}
+const hubOf=(type,i)=>hubs.find(h=>h.type===type&&h.i===i);
+const nextText=f=>{
+  if(f.n<0)return {t:'No prediction',k:3};
+  if(f.b===0)return {t:'Stays on '+PN[f.n],k:0};
+  if(f.st==='exclusive')return {t:'Likely stays on '+PN[f.n],k:2};
+  return {t:(f.c==='medium'?'Likely → ':'Possible → ')+PN[f.n],k:1};
+};
+const why=f=>{const G=GN[f.g],P=f.n>=0?PN[f.n]:'';
+  if(f.st==='original')return `Made by ${G} for its own service.`;
+  if(f.st==='home')return `On ${P}, the service of its owner (${G}). Owners usually keep their films on their own service.`;
+  if(f.st==='exclusive')return `A recent film found only on ${P}: usually a platform original or a worldwide acquisition, which tends to stay put for years.`;
+  if(f.st==='licensed'&&f.n>=0&&GH[f.g]===f.n)return `${f.lead?'Made':'Co-produced'} by ${f.s||G}${f.s&&f.s!==G?` (${G})`:''}, which runs ${P}. Licensed films usually return to the owner's service when the deal ends.${f.lead?'':' Lower confidence: the group is not the lead producer, so it may not hold the rights in Spain.'}`;
+  if(f.st==='licensed'&&f.n>=0)return `${G} has no service in Spain; most of its other films here are on ${P}.`;
+  if(f.st==='licensed')return `${G} has no service in Spain and its films here are spread across services.`;
+  return 'An independent or local film: each licence is negotiated separately, so there is no pattern to predict from.';
+};
+const SRC=['studio credit on TMDB','Wikidata ownership chain','no owner match','manual correction'];
+
+// ---------- the web ----------
+const box=$('#netbox'),cb=$('#base'),co=$('#over'),xb=cb.getContext('2d'),xo=co.getContext('2d');
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+let C={},W=0,H=0,s0=1,tf=d3.zoomIdentity,qt=null,narrow=false,raf=0;
+const readColors=()=>{C={ink:col('--ink'),mute:col('--mute'),bg:col('--soft'),hot:col('--hot'),k:['--s1','--s2','--s3','--s0'].map(col)}};
+const SX=x=>tf.applyX(W/2+s0*x),SY=y=>tf.applyY(H/2+s0*y);
+const hubR=h=>(h.type==='p'?6+Math.sqrt(h.n)*0.32:4+Math.sqrt(h.n)*0.22)*(narrow?0.8:1);
+const dotR=()=>Math.min(7,Math.max(1.3,1.5*Math.pow(tf.k,0.62)));
+const shortName=n=>narrow?n.replace(' Plus+','+').replace('Warner Bros. Discovery','Warner').replace('Comcast / NBCUniversal','Universal').replace('Paramount Skydance','Paramount').replace('Independent / other','Indies'):n;
+
+function resize(){
+  const dpr=devicePixelRatio||1;W=box.clientWidth;H=box.clientHeight;narrow=W<560;
+  for(const c of [cb,co]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
+  xb.setTransform(dpr,0,0,dpr,0,0);xo.setTransform(dpr,0,0,dpr,0,0);
+  s0=Math.min(W,H)/2/(D.ring*(narrow?1.3:1.2));
+  drawBase();drawOver();
+}
+const schedule=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;drawBase();drawOver()})};
+
+function strokeLinks(cx,list,color,alpha,width,dash){
+  cx.beginPath();for(const [a,b] of list){cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1])}
+  cx.globalAlpha=alpha;cx.strokeStyle=color;cx.lineWidth=width;cx.setLineDash(dash||[]);cx.stroke();cx.setLineDash([]);cx.globalAlpha=1}
+
+function filmLinks(f,kinds){
+  const out=[[],[],[]],fp=[SX(f.x),SY(f.yy)];
+  if(kinds[0])for(const p of f.p){const h=hubOf('p',p);if(h)out[0].push([fp,[SX(h.x),SY(h.y)]])}
+  if(kinds[2]){const h=hubOf('g',f.g);if(h)out[2].push([fp,[SX(h.x),SY(h.y)]])}
+  if(kinds[1]&&f.st==='licensed'&&f.n>=0&&!f.p.includes(f.n)){const h=hubOf('p',f.n);if(h)out[1].push([fp,[SX(h.x),SY(h.y)]])}
+  return out;
+}
+
+function drawBase(){
+  if(!films.length)return;
+  xb.clearRect(0,0,W,H);
+  const dim=focus?0.35:1,showNext=$('#tnext').checked,showOwn=$('#town').checked;
+  // links, batched per kind; hub screen positions computed once
+  const hp={};hubs.forEach(h=>hp[h.type+h.i]=[SX(h.x),SY(h.y)]);
+  const L0=[],L1=[],L2=[];
+  for(const f of films){const fp=[SX(f.x),SY(f.yy)];
+    for(const p of f.p)if(hp['p'+p])L0.push([fp,hp['p'+p]]);
+    if(showOwn&&hp['g'+f.g])L2.push([fp,hp['g'+f.g]]);
+    if(showNext&&f.st==='licensed'&&f.n>=0&&!f.p.includes(f.n)&&hp['p'+f.n])L1.push([fp,hp['p'+f.n]])}
+  const a0=Math.min(0.12,6/Math.sqrt(films.length))*dim;
+  if(showOwn)strokeLinks(xb,L2,C.mute,a0*0.6,0.5);
+  strokeLinks(xb,L0,C.ink,a0,0.5);
+  if(showNext)strokeLinks(xb,L1,C.hot,Math.min(0.4,a0*3),0.7,[3,3]);
+  // dots
+  const r=dotR();
+  for(let b=3;b>=0;b--){xb.beginPath();for(const f of films){if(f.b!==b)continue;const x=SX(f.x),y=SY(f.yy);if(x<-r||y<-r||x>W+r||y>H+r)continue;xb.moveTo(x+r,y);xb.arc(x,y,r,0,7)}
+    xb.globalAlpha=focus?0.18:0.92;xb.fillStyle=C.k[b];xb.fill()}
+  xb.globalAlpha=1;
+  if(focus){xb.beginPath();for(const f of focus){const x=SX(f.x),y=SY(f.yy);xb.moveTo(x+r+0.6,y);xb.arc(x,y,r+0.6,0,7)}xb.fillStyle=C.hot;xb.fill();
+    for(let b=0;b<4;b++){xb.beginPath();for(const f of focus){if(f.b!==b)continue;const x=SX(f.x),y=SY(f.yy);xb.moveTo(x+r,y);xb.arc(x,y,r,0,7)}xb.fillStyle=C.k[b];xb.fill()}}
+  drawLabels(r);
+  drawHubs(xb);
+}
+
+// Titles appear once films are far enough apart; most-voted first, no overlaps.
+function drawLabels(r){
+  const sep=tf.k*s0*9;if(sep<9)return;
+  const fs=narrow?11:12;xb.font=`500 ${fs}px Archivo, sans-serif`;xb.textBaseline='middle';xb.textAlign='left';
+  const cell=fs+4,grid=new Set(),vis=[];
+  const pool=focus?[...focus]:films;
+  for(const f of pool){const x=SX(f.x),y=SY(f.yy);if(x>0&&y>0&&x<W-20&&y<H)vis.push([f,x,y])}
+  vis.sort((a,b)=>b[0].v-a[0].v);
+  let n=0;const max=narrow?120:320;
+  xb.lineWidth=3;xb.strokeStyle=C.bg;xb.fillStyle=C.ink;
+  for(const [f,x,y] of vis){if(n>=max)break;
+    const w=Math.min(xb.measureText(f.t).width,160),c0=Math.floor((x+r+3)/cell),c1=Math.floor((x+r+3+w)/cell),row=Math.floor(y/cell);
+    let free=true;for(let c=c0;c<=c1&&free;c++)if(grid.has(c+','+row))free=false;
+    if(!free)continue;for(let c=c0;c<=c1;c++)grid.add(c+','+row);
+    const t=xb.measureText(f.t).width>160?f.t.slice(0,Math.floor(f.t.length*160/xb.measureText(f.t).width)-1)+'…':f.t;
+    xb.strokeText(t,x+r+3,y);xb.fillText(t,x+r+3,y);n++}
+}
+
+function drawHubs(cx){
+  const fs=narrow?12:14;
+  hubs.forEach(h=>{const x=SX(h.x),y=SY(h.y),r=hubR(h),hot=(hov===h||sel===h);
+    cx.beginPath();cx.arc(x,y,r,0,7);
+    if(h.type==='p'){cx.fillStyle=hot?C.hot:C.ink;cx.fill()}else{cx.fillStyle=C.bg;cx.fill();cx.lineWidth=2;cx.strokeStyle=hot?C.hot:C.ink;cx.stroke()}
+    const name=shortName(h.name);
+    cx.font=`${h.type==='p'?600:500} ${h.type==='p'?fs:fs-1}px Archivo, sans-serif`;cx.lineWidth=4;cx.strokeStyle=C.bg;cx.fillStyle=h.type==='p'?C.ink:C.mute;
+    if(h.type==='p'){const c=Math.cos(h.a),s=Math.sin(h.a);cx.textAlign=Math.abs(c)<0.3?'center':c>0?'left':'right';cx.textBaseline=Math.abs(c)<0.3?(s>0?'top':'bottom'):'middle';
+      const lx=x+c*(r+7),ly=y+s*(r+7);cx.strokeText(name,lx,ly);cx.fillText(name,lx,ly)}
+    else{cx.textAlign='center';cx.textBaseline='top';cx.strokeText(name,x,y+r+4);cx.fillText(name,x,y+r+4)}});
+}
+
+function drawOver(){
+  xo.clearRect(0,0,W,H);
+  const r=dotR(),fs=narrow?12:14;
+  const mark=(f,strong)=>{const l=filmLinks(f,[1,1,1]);
+    strokeLinks(xo,l[2],C.mute,0.9,strong?1.4:1);strokeLinks(xo,l[0],C.ink,0.95,strong?2:1.4);strokeLinks(xo,l[1],C.hot,1,strong?2.4:1.8,[6,4]);
+    const x=SX(f.x),y=SY(f.yy);xo.beginPath();xo.arc(x,y,r+3,0,7);xo.fillStyle=C.k[f.b];xo.fill();xo.lineWidth=2;xo.strokeStyle=C.ink;xo.stroke();
+    xo.font=`600 ${fs}px Archivo, sans-serif`;xo.textAlign='left';xo.textBaseline='middle';xo.lineWidth=5;xo.strokeStyle=C.bg;xo.strokeText(f.t,x+r+7,y-12);xo.fillStyle=C.ink;xo.fillText(f.t,x+r+7,y-12)};
+  if(sel&&sel.id!=null&&!sel.type)mark(sel,true);
+  if(hov&&!hov.type&&hov!==sel)mark(hov,false);
+  if((hov&&hov.type)||(sel&&sel.type))drawHubs(xo);
+}
+
+function pick(e){
+  const rc=cb.getBoundingClientRect(),X=e.clientX-rc.left,Y=e.clientY-rc.top;
+  for(const h of hubs)if(Math.hypot(SX(h.x)-X,SY(h.y)-Y)<=hubR(h)+6)return h;
+  const sx=(tf.invertX(X)-W/2)/s0,sy=(tf.invertY(Y)-H/2)/s0,rad=Math.max(10,dotR()+4)/(s0*tf.k);
+  return qt.find(sx,sy,rad)||null;
+}
+cb.addEventListener('mousemove',e=>{if(!films.length)return;const h=pick(e);if(h!==hov){hov=h;drawOver()}
+  if(!h)return hideTip();
+  if(h.type)showTip(e,`<b>${esc(h.name)}</b><br>${fmt(h.n)} films · click for details`);
+  else{const c=nextText(h);showTip(e,`<b>${esc(h.t)}</b> ${esc(h.y)}<br>${esc(GN[h.g])}<br>Now on: ${esc(h.p.map(p=>PN[p]).join(', '))}<br>${esc(c.t)}`)}});
+cb.addEventListener('mouseleave',()=>{hov=null;hideTip();drawOver()});
+cb.addEventListener('click',e=>{if(!films.length)return;const h=pick(e);if(!h)return;h.type?selectHub(h):selectFilm(h,false)});
+
+const zoom=d3.zoom().scaleExtent([0.6,60])
+  .filter(e=>e.type==='wheel'?(e.ctrlKey||e.metaKey):e.type==='touchstart'?e.touches.length>1:!e.button)
+  .on('zoom',e=>{tf=e.transform;hideTip();schedule()});
+const zsel=d3.select(cb).call(zoom);cb.style.touchAction='pan-y';
+$('#zin').addEventListener('click',()=>zsel.transition().duration(250).call(zoom.scaleBy,1.8));
+$('#zout').addEventListener('click',()=>zsel.transition().duration(250).call(zoom.scaleBy,1/1.8));
+$('#zre').addEventListener('click',()=>zsel.transition().duration(350).call(zoom.transform,d3.zoomIdentity));
+const flyTo=(x,y,k)=>zsel.transition().duration(matchMedia('(prefers-reduced-motion: reduce)').matches?0:700).call(zoom.transform,d3.zoomIdentity.translate(W/2-k*(W/2+s0*x),H/2-k*(H/2+s0*y)).scale(k));
+
+// ---------- card ----------
+function selectFilm(f,fly){sel=f;renderCard();drawOver();if(fly)flyTo(f.x,f.yy,Math.max(tf.k,14/(s0*9)*1.1))}
+function selectHub(h){sel=h;
+  if(h.type==='p'){$('#hp').value=h.i;$('#hg').value=''}else{$('#hg').value=h.i;$('#hp').value=''}
+  applyFocus();renderCard();drawOver()}
+function renderCard(){
+  const c=$('#card');
+  if(!sel){c.innerHTML=`<h3>Pick a film</h3><p class="sub">Click a dot, a service or an owner in the web, or search above.</p>
+    <p class="note">The most popular films right now:</p><ul class="hist">${films.slice(0,8).map(f=>`<li><a href="#web" data-id="${f.id}">${esc(f.t)}</a></li>`).join('')}</ul>`;return}
+  if(sel.type){const isP=sel.type==='p',list=films.filter(f=>isP?f.p.includes(sel.i):f.g===sel.i);
+    const cnt=[0,0,0,0];list.forEach(f=>cnt[f.b]++);
+    const extra=isP?(()=>{const leaving=list.filter(f=>f.st==='licensed'&&f.n>=0&&f.n!==sel.i).length,arriving=films.filter(f=>f.st==='licensed'&&f.n===sel.i&&!f.p.includes(sel.i)).length;
+      return `<div><dt>Licensed films likely to leave</dt><dd>${fmt(leaving)}</dd></div><div><dt>Films elsewhere likely heading here</dt><dd>${fmt(arriving)}</dd></div>`})()
+      :`<div><dt>Own service in Spain</dt><dd>${GH[sel.i]>=0?esc(PN[GH[sel.i]]):'None'}</dd></div>`;
+    c.innerHTML=`<h3>${esc(sel.name)}</h3><p class="sub">${isP?'Streaming service':'Owner group'} · ${fmt(list.length)} films</p><dl>
+      <div><dt>Make-up</dt><dd>${cnt.map((v,i)=>v?`<div><span class="dot k${i}"></span>${esc(STLABEL[i])}: ${fmt(v)}</div>`:'').join('')}</dd></div>${extra}</dl>
+      <p><button class="btn ghost" id="clearsel">Clear highlight</button></p>`;return}
+  const f=sel,nt=nextText(f),h=HIST[f.id]||[];
+  c.innerHTML=`<h3>${esc(f.t)}</h3><p class="sub">${esc(f.y)} · ${esc(f.s||'Studio unknown')}</p><dl>
+   <div><dt>Owner</dt><dd>${esc(GN[f.g])} <span class="note">(${esc(SRC[f.src])})</span></dd></div>
+   <div><dt>Now on</dt><dd class="chips">${f.p.map(p=>`<span class="pc">${esc(PN[p])}</span>`).join('')}</dd></div>
+   <div><dt>Status</dt><dd><span class="dot k${f.b}"></span>${esc(STLABEL[f.b])}</dd></div>
+   <div><dt>Likely next</dt><dd class="nxt">${esc(nt.t)}</dd><dd class="note">${esc(why(f))}</dd></div>
+   <div><dt>Moves recorded</dt><dd>${h.length?`<ul class="hist">${h.map(m=>`<li><time>${esc(dfmt(m[0]))}</time>${m[2]>0?'Arrived on':'Left'} ${esc(PN[m[1]])}</li>`).join('')}</ul>`:`<span class="note">None since tracking began on ${esc(dfmt(D.first))}.</span>`}</dd></div>
+  </dl><p class="note"><a href="https://www.themoviedb.org/movie/${f.id}">See it on TMDB</a></p>`;
+}
+$('#card').addEventListener('click',e=>{const a=e.target.closest('a[data-id]');if(a){e.preventDefault();selectFilm(byId.get(+a.dataset.id),true)}
+  if(e.target.id==='clearsel'){sel=null;$('#hp').value='';$('#hg').value='';$('#hs').value='';applyFocus();renderCard();drawOver()}});
+
+// ---------- search with suggestions ----------
+const q=$('#q'),sug=$('#sug');let sugItems=[],sugAt=-1;
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function suggest(){const t=norm(q.value.trim());
+  if(t.length<2){sug.classList.remove('on');q.setAttribute('aria-expanded','false');sugItems=[];board();return}
+  sugItems=films.filter(f=>norm(f.t).includes(t)).slice(0,8);sugAt=-1;
+  sug.innerHTML=sugItems.length?sugItems.map((f,i)=>`<li role="option" id="sg${i}" data-i="${i}" aria-selected="false">${esc(f.t)} <small>${esc(f.y)} · ${esc(f.p.map(p=>PN[p]).join(', '))}</small></li>`).join(''):'<li aria-disabled="true">No film with that title</li>';
+  sug.classList.add('on');q.setAttribute('aria-expanded','true');shown=40;board()}
+q.addEventListener('input',suggest);
+q.addEventListener('keydown',e=>{if(!sugItems.length)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sugAt=(sugAt+(e.key==='ArrowDown'?1:-1)+sugItems.length)%sugItems.length;
+    sug.querySelectorAll('li').forEach((li,i)=>li.setAttribute('aria-selected',i===sugAt));q.setAttribute('aria-activedescendant','sg'+sugAt)}
+  if(e.key==='Enter'){e.preventDefault();choose(sugItems[Math.max(0,sugAt)])}
+  if(e.key==='Escape'){sug.classList.remove('on')}});
+sug.addEventListener('mousedown',e=>{const li=e.target.closest('li[data-i]');if(li){e.preventDefault();choose(sugItems[+li.dataset.i])}});
+q.addEventListener('blur',()=>setTimeout(()=>sug.classList.remove('on'),150));
+function choose(f){if(!f)return;sug.classList.remove('on');q.value=f.t;selectFilm(f,true);$('#web').scrollIntoView({behavior:'smooth'})}
+
+// ---------- highlight filters ----------
+function applyFocus(extra){
+  const p=$('#hp').value,g=$('#hg').value,s=$('#hs').value;
+  if(extra){focus=new Set(films.filter(extra.fn));focusLabel=extra.label}
+  else if(p===''&&g===''&&s===''){focus=null;focusLabel=''}
+  else{focus=new Set(films.filter(f=>(p===''||f.p.includes(+p))&&(g===''||f.g===+g)&&(s===''||f.b===+s)));
+    focusLabel=[p!==''?PN[+p]:'',g!==''?GN[+g]:'',s!==''?STLABEL[+s]:''].filter(Boolean).join(' · ')}
+  shown=40;drawBase();board();
+}
+['#hp','#hg','#hs'].forEach(s=>$(s).addEventListener('input',()=>{if(sel&&sel.type)sel=null;applyFocus();renderCard()}));
+['#tnext','#town'].forEach(s=>$(s).addEventListener('input',drawBase));
+
+// ---------- moves + scorecard ----------
+function renderMoves(){
+  const all=[];for(const [id,ms] of Object.entries(HIST))for(const m of ms)all.push({f:byId.get(+id),d:m[0],p:m[1],ch:m[2]});
+  const days=[...new Set(all.map(m=>m.d))].sort();
+  if(!days.length){$('#moves').innerHTML=`<div class="empty">Tracking began on ${esc(dfmt(D.first))}. Moves appear here after the next weekly update compares a new snapshot with this one.</div>`;return}
+  const last=days[days.length-1],lm=all.filter(m=>m.d===last&&m.f);
+  const arr=lm.filter(m=>m.ch>0),dep=lm.filter(m=>m.ch<0);
+  $('#movesLede').textContent=`Between the snapshots of ${dfmt(days.length>1?days[days.length-2]:D.first)} and ${dfmt(last)}: ${fmt(arr.length)} arrivals and ${fmt(dep.length)} departures.`;
+  const top=[...lm].sort((a,b)=>b.f.v-a.f.v).slice(0,14);
+  $('#moves').innerHTML=`<table class="stack"><thead><tr><th>Film</th><th>Change</th><th>Was predicted?</th></tr></thead><tbody>${top.map(m=>{
+    return `<tr><td><a href="#web" data-id="${m.f.id}">${esc(m.f.t)}</a> <span class="note">${esc(m.f.y)}</span></td><td>${m.ch>0?'Arrived on':'Left'} ${esc(PN[m.p])}</td><td>${esc(outcomeFor(m))}</td></tr>`}).join('')}</tbody></table>`;
+}
+const outcomeFor=m=>{if(m.ch<0)return '—';const o=(D.outcomes||[]).find(o=>o.id===m.f.id&&o.date===m.d);return o?(o.hit?'Yes':'No, we said '+(PN[PK.indexOf(o.predicted)]||o.predicted)):'Not scored'};
+$('#moves').addEventListener('click',e=>{const a=e.target.closest('a[data-id]');if(a){e.preventDefault();selectFilm(byId.get(+a.dataset.id),true);$('#web').scrollIntoView({behavior:'smooth'})}});
+function renderScore(){
+  const s=D.score;
+  if(!s||!s.scored){$('#scorecard').innerHTML=`<div class="empty">Nothing to score yet. The first predictions were saved on ${esc(dfmt(D.first))}. Once licensed films start arriving on new services, the hit rate shows here, split by confidence.</div>`;return}
+  const pct=(h,n)=>n?Math.round(100*h/n)+'%':'—';
+  const rows=['medium','low'].filter(k=>s.by_conf[k]).map(k=>`<tr><td>${k==='medium'?'Likely':'Possible'}</td><td class="n">${fmt(s.by_conf[k].scored)}</td><td class="n">${fmt(s.by_conf[k].hits)}</td><td class="n">${pct(s.by_conf[k].hits,s.by_conf[k].scored)}</td></tr>`).join('');
+  $('#scorecard').innerHTML=`<p class="score">${pct(s.hits,s.scored)}</p><p class="note">of ${fmt(s.scored)} licensed films that moved went where we predicted.</p>
+   <table><thead><tr><th>Confidence</th><th class="n">Moved</th><th class="n">As predicted</th><th class="n">Hit rate</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+// ---------- flows ----------
+let flows=[];
+function buildFlows(){
+  const m=new Map();
+  films.forEach(f=>{if(f.st!=='licensed'||f.n<0)return;f.p.forEach(p=>{if(p===f.n)return;const k=p+'>'+f.n;m.set(k,(m.get(k)||0)+1)})});
+  flows=[...m].map(([k,v])=>{const [s,t]=k.split('>').map(Number);return {s,t,v}}).sort((a,b)=>b.v-a.v);
+  $('#flowtab').innerHTML='<tr><th>Now on</th><th>Likely next</th><th class="n">Films</th></tr>'+flows.map(f=>`<tr><td>${esc(PN[f.s])}</td><td>${esc(PN[f.t])}</td><td class="n">${fmt(f.v)}</td></tr>`).join('');
+}
+const svg=$('#flow'),ffig=$('#flowfig');
+function drawFlow(){
+  if(!flows.length)return;
+  const W=svg.clientWidth,nar=W<520,tot=(key,id)=>flows.filter(f=>f[key]===id).reduce((a,f)=>a+f.v,0);
+  const L=[...new Set(flows.map(f=>f.s))].map(id=>({id,v:tot('s',id)})).sort((a,b)=>b.v-a.v);
+  const R=[...new Set(flows.map(f=>f.t))].map(id=>({id,v:tot('t',id)})).sort((a,b)=>b.v-a.v);
+  const H=Math.max(380,Math.max(L.length,R.length)*(nar?30:36));ffig.style.height=H+'px';
+  const gap=8,nw=10,ml=nar?104:160,mr=nar?104:160,x0=ml,x1=W-mr-nw,total=flows.reduce((a,f)=>a+f.v,0);
+  const k=Math.min((H-gap*(L.length-1))/total,(H-gap*(R.length-1))/total);
+  const place=arr=>{const h=arr.reduce((a,n)=>a+n.v*k,0)+gap*(arr.length-1);let y=(H-h)/2;arr.forEach(n=>{n.y=y;n.h=n.v*k;n.o=0;y+=n.h+gap})};
+  place(L);place(R);
+  const li=Object.fromEntries(L.map(n=>[n.id,n])),ri=Object.fromEntries(R.map(n=>[n.id,n]));
+  const oL=Object.fromEntries(R.map((n,i)=>[n.id,i])),oR=Object.fromEntries(L.map((n,i)=>[n.id,i]));
+  [...flows].sort((a,b)=>oR[a.s]-oR[b.s]||oL[a.t]-oL[b.t]).forEach(f=>{const s=li[f.s];f.y0=s.y+s.o;s.o+=f.v*k});
+  [...flows].sort((a,b)=>oL[a.t]-oL[b.t]||oR[a.s]-oR[b.s]).forEach(f=>{const t=ri[f.t];f.y1=t.y+t.o;t.o+=f.v*k});
+  const xa=x0+nw,xm=(xa+x1)/2;
+  const ribs=flows.map((f,i)=>{const h=f.v*k;return `<path class="rib" data-i="${i}" d="M${xa},${f.y0}C${xm},${f.y0} ${xm},${f.y1} ${x1},${f.y1}L${x1},${f.y1+h}C${xm},${f.y1+h} ${xm},${f.y0+h} ${xa},${f.y0+h}Z"/>`}).join('');
+  const lab=(n,side)=>`<rect class="node" x="${side?x1:x0}" y="${n.y}" width="${nw}" height="${Math.max(n.h,1.5)}" rx="2"/><text class="nl" x="${side?x1+nw+8:x0-8}" y="${n.y+n.h/2+5}" text-anchor="${side?'start':'end'}">${esc(shortName(PN[n.id]))} <tspan>${fmt(n.v)}</tspan></text>`;
+  svg.innerHTML=ribs+L.map(n=>lab(n,0)).join('')+R.map(n=>lab(n,1)).join('');
+}
+svg.addEventListener('mousemove',e=>{const r=e.target.closest('.rib');if(r){const f=flows[+r.dataset.i];showTip(e,`<b>${esc(PN[f.s])} → ${esc(PN[f.t])}</b><br>${fmt(f.v)} films · click to highlight`)}else hideTip()});
+svg.addEventListener('mouseleave',hideTip);
+svg.addEventListener('click',e=>{const r=e.target.closest('.rib');if(!r)return;const f=flows[+r.dataset.i];
+  $('#hp').value='';$('#hg').value='';$('#hs').value='';sel=null;renderCard();
+  applyFocus({fn:x=>x.st==='licensed'&&x.n===f.t&&x.p.includes(f.s),label:`${PN[f.s]} → ${PN[f.t]}`});$('#web').scrollIntoView({behavior:'smooth'})});
+const flowRO=new ResizeObserver(drawFlow);flowRO.observe(svg);
+
+// ---------- service make-up ----------
+function rows(){
+  const rs=PK.map((_,i)=>{const c=[0,0,0,0];films.forEach(f=>{if(f.p.includes(i))c[f.b]++});return {i,c,n:c[0]+c[1]+c[2]+c[3]}}).filter(r=>r.n).sort((a,b)=>b.n-a.n);
+  $('#rows').innerHTML=rs.map(r=>`<button class="row" data-i="${r.i}"><span class="rn">${esc(PN[r.i])}</span><span class="bar">${r.c.map((v,j)=>v?`<i class="k${j}" style="width:${100*v/r.n}%" data-t="${esc(STLABEL[j])}: ${fmt(v)} of ${fmt(r.n)} (${Math.round(100*v/r.n)}%)"></i>`:'').join('')}</span><span class="rt">${fmt(r.n)}</span></button>`).join('');
+}
+$('#rows').addEventListener('mousemove',e=>{const i=e.target.closest('i[data-t]');if(i)showTip(e,`<b>${esc(PN[+i.closest('.row').dataset.i])}</b><br>${esc(i.dataset.t)}`);else hideTip()});
+$('#rows').addEventListener('mouseleave',hideTip);
+$('#rows').addEventListener('click',e=>{const b=e.target.closest('.row');if(!b)return;const h=hubOf('p',+b.dataset.i);if(h){selectHub(h);$('#web').scrollIntoView({behavior:'smooth'})}});
+
+// ---------- board ----------
+function boardList(){const t=norm(q.value.trim());
+  return (focus?films.filter(f=>focus.has(f)):films).filter(f=>t.length<2||norm(f.t).includes(t)||norm(f.s).includes(t))}
+function board(){
+  const list=boardList();
+  $('#count').textContent=(list.length?`${fmt(list.length)} film${list.length>1?'s':''}`:'No films match. Clear the search or the highlight above.')+(focusLabel?` · highlighted: ${focusLabel}`:'');
+  $('#board').innerHTML=list.slice(0,shown).map(f=>{const c=nextText(f);
+    return `<div class="film"><button data-id="${f.id}"><span><span class="ft">${esc(f.t)}</span> <span class="fs">${esc(f.y)}</span><span class="fs" style="display:block">${esc(f.s||'Studio unknown')} · ${esc(GN[f.g])}</span></span>
+     <span class="chips">${f.p.map(p=>`<span class="pc">${esc(PN[p])}</span>`).join('')}</span>
+     <span><span class="dot k${c.k}"></span><b>${esc(c.t)}</b><span class="cf">${esc(STLABEL[f.b])}</span></span></button></div>`}).join('');
+  $('#more').style.display=list.length>shown?'':'none';
+}
+$('#board').addEventListener('click',e=>{const b=e.target.closest('.film>button');if(!b)return;selectFilm(byId.get(+b.dataset.id),true);$('#web').scrollIntoView({behavior:'smooth'})});
+$('#more').addEventListener('click',()=>{shown+=40;board()});
+
+function kpis(){
+  const n=films.length,c=[0,0,0,0];films.forEach(f=>c[f.b]++);const pct=x=>Math.round(100*x/n)+'%';
+  const moved=Object.values(HIST).reduce((a,ms)=>a+ms.length,0);
+  $('#kpis').innerHTML=[[fmt(n),'films on 13 services'],[pct(c[0]),'on their owner\'s service'],[pct(c[1]),'licensed from another group'],[pct(c[3]),'independent / other'],[D.snapshots>1?fmt(moved):'—',D.snapshots>1?'moves recorded':'moves: first update next week']]
+   .map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+}
+
+async function load(){
+  try{
+    const res=await fetch('data.json');if(!res.ok)throw new Error(res.status);
+    const reader=res.body.getReader(),parts=[];let got=0;
+    for(;;){const {done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;$('#load').textContent=`Loading film data… ${(got/1048576).toFixed(1)} MB`}
+    const buf=new Uint8Array(got);let o=0;parts.forEach(p=>{buf.set(p,o);o+=p.length});
+    D=JSON.parse(new TextDecoder().decode(buf));
+  }catch(err){$('#load').textContent='The film data could not be loaded. Reload the page to try again.';return}
+  decode();$('#load').remove();
+  $('#snap').textContent=dfmt(D.date);$('#first').textContent=dfmt(D.first);$('#nsnap').textContent=D.snapshots===1?'first weekly snapshot':`latest of ${D.snapshots} weekly snapshots`;
+  $('#hp').innerHTML='<option value="">Highlight a service</option>'+PK.map((_,i)=>`<option value="${i}">${esc(PN[i])}</option>`).join('');
+  const gc=GK.map((_,i)=>films.filter(f=>f.g===i).length);
+  $('#hg').innerHTML='<option value="">Highlight an owner</option>'+GK.map((_,i)=>i).filter(i=>gc[i]).sort((a,b)=>gc[b]-gc[a]).map(i=>`<option value="${i}">${esc(GN[i])} (${fmt(gc[i])})</option>`).join('');
+  $('#hs').innerHTML='<option value="">Highlight a status</option>'+STLABEL.map((s,i)=>`<option value="${i}">${esc(s)}</option>`).join('');
+  qt=d3.quadtree(films,f=>f.x,f=>f.yy);
+  readColors();
+  kpis();renderCard();renderMoves();renderScore();buildFlows();drawFlow();rows();board();
+  const netRO=new ResizeObserver(resize);netRO.observe(box);
+  const themeMO=new MutationObserver(()=>{readColors();drawBase();drawOver()});themeMO.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class','style']});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readColors();drawBase();drawOver()});
+  document.fonts?.ready.then(()=>{drawBase();drawOver()});
+}
+load();
+}
+</script>
+</body>
+</html>

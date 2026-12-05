@@ -1,0 +1,7 @@
+{
+  "name": "streaming-map-spain",
+  "private": true,
+  "type": "module",
+  "description": "Build-time network layout for the streaming map",
+  "dependencies": { "d3-force": "3.0.0" }
+}

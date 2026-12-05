@@ -1,0 +1,6 @@
+node_modules/
+__pycache__/
+*.pyc
+data/layout-in.json
+data/layout-out.json
+*.tmp

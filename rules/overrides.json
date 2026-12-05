@@ -1,0 +1,4 @@
+{
+  "_about": "Manual corrections, keyed by TMDB film id. 'group' forces the owner group (use 'indie' for none). Add a 'note' saying why.",
+  "films": {}
+}

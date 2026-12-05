@@ -1,0 +1,53 @@
+# Streaming Map Spain
+
+Every film on 13 Spanish streaming services, who owns it, where it is likely to move next,
+and a weekly record of the moves that actually happen.
+
+The output is a single interactive page (`site/`): a network ("the web") where every film is a
+node wired to the services it is on, its owner group and its likely next service, plus the latest
+moves, a prediction scorecard, a flow diagram, each service's make-up and a searchable film board.
+
+## How it works
+
+```
+python -m smap update        # weekly: crawl, snapshot, record moves, predict, build the site
+python -m smap build         # rebuild site/ from saved data only (no network)
+python -m smap score         # how past predictions did
+python -m unittest discover -s tests -t .
+```
+
+Needs Python 3.11+ and Node 18+ (`npm install` once, for the layout).
+
+1. **Availability** (`smap/tmdb.py`): every film TMDB lists for each service in Spain
+   (subscription, free or ad-supported; rent and buy don't count). Listings are split by release
+   date to get past TMDB's 10,000-result cap. Data comes from JustWatch via TMDB.
+2. **Snapshot and moves** (`smap/history.py`): each run is saved as `data/snapshots/DATE.csv` and
+   compared with the previous one. A film missing from a listing is double-checked against its own
+   provider list before it counts as having left. Moves go to `data/moves.csv`. If a service loses
+   more than 30% of its films in a week, the run stops without saving: that's almost always a data
+   glitch (`--allow-drop` overrides).
+3. **Ownership** (`smap/model.py`, `rules/owners.json`): production companies matched to current
+   parent groups. Wikidata's ownership chain is the fallback. Fix wrong matches in `rules/overrides.json`.
+4. **Prediction** (`smap/model.py`): rules, not contracts (which are confidential):
+   - on its owner's own service → stays;
+   - licensed from a group with its own service in Spain → returns there ("Likely" if the group is
+     the lead producer, "Possible" if only a co-producer);
+   - group with no service in Spain → most common service for its other films ("Possible");
+   - recent film only on Netflix / Prime Video / Apple TV+ → platform original or acquisition, stays;
+   - independent or local → no prediction.
+   Predictions are saved weekly in `data/predictions/` and scored against later moves.
+5. **Layout** (`layout/layout.mjs`): d3-force run at build time, seeded with last week's positions
+   so films stay put.
+
+## Credentials
+
+TMDB needs an **API Read Access Token**. In the Claude cloud environment it is a saved network
+secret, so nothing is stored here. Elsewhere, set `TMDB_TOKEN`. Never commit it.
+
+## Data
+
+`data/films.jsonl` (TMDB metadata cache), `data/ownership.jsonl` (Wikidata cache),
+`data/snapshots/`, `data/moves.csv`, `data/predictions/`, `data/layout.json`.
+
+Streaming data by JustWatch. This product uses the TMDB API but is not endorsed or certified by TMDB.
+Ownership data from Wikidata (CC0). Personal, non-commercial project.
