@@ -8,11 +8,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a newspaper graphics desk on the streaming business: plain, exact, every number traceable.
-   IDEA: a wiring diagram of Spanish streaming: every film a node wired to where it is now and where it is likely to go.
-   PICTURE: the web itself, full width, with a film card beside it; titles appear as you zoom in.
-   COLOUR and TYPE: cinema-seat carmine band, white/ink ground, categorical blue/orange/aqua for status; Archivo Narrow + Archivo.
-   LAYOUT: red title band with key figures, the web + card, then moves, scorecard, flows, service make-up, film board, method. */
+/* VOICE: a newspaper graphics desk on the streaming business: plain, exact.
+   PICTURE: the web is the whole page; a film card floats over it when something is picked.
+   COLOUR and TYPE: carmine accent, categorical blue/orange/aqua for status; Archivo Narrow + Archivo. */
 :root{color-scheme:light dark;
  --bg:light-dark(#ffffff,#141414);--ink:light-dark(#171717,#efefef);--mute:light-dark(#5f5f5f,#a3a3a3);
  --line:light-dark(#e4e4e4,#2c2c2c);--soft:light-dark(#f5f3f2,#1d1d1d);
@@ -21,49 +19,40 @@
  --rib:light-dark(rgba(23,23,23,.13),rgba(239,239,239,.14));--hot:light-dark(#b3122e,#ff5a6e);--good:light-dark(#006c10,#0aac23)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Archivo Narrow",Archivo,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
-h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}h3{font-size:20px}
-.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}.wrap{max-width:1400px;margin:0 auto}
-.top{background:var(--red);color:var(--onred);padding:20px max(2vw,14px) 18px}
-.topin{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 36px;align-items:end;max-width:none}
-.top h1{font-size:clamp(26px,3vw,40px)}.top p{max-width:70ch;margin:8px 0 0;opacity:.92;font-size:15px}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:rgba(255,255,255,.25);border:2px solid rgba(255,255,255,.25)}
-.kpi{background:var(--red);padding:8px 12px}.kpi b{display:block;font:700 clamp(20px,2.2vw,28px)/1.1 "Archivo Narrow",sans-serif}.kpi span{font-size:13px;opacity:.9}
-.lede{color:var(--mute);max-width:74ch;margin:0 0 16px}
+html,body{height:100%}
+body{margin:0;background:var(--soft);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+h1,h3{font-family:"Archivo Narrow",Archivo,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
 .note{font-size:14px;color:var(--mute)}
 #tip{position:fixed;pointer-events:none;z-index:9;background:var(--ink);color:var(--bg);font-size:14px;padding:8px 10px;border-radius:6px;max-width:300px;opacity:0;transition:opacity .12s}
-/* web */
-.explorer{padding:12px max(2vw,12px) 0}
-.ex{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px;height:calc(100svh - var(--hh,180px) - 24px);min-height:560px;max-height:1100px;background:var(--bg)}
-.ex:fullscreen{height:100vh;max-height:none;padding:10px}
-.netbox{position:relative;background:var(--soft);border-radius:10px;height:100%;overflow:hidden;cursor:grab;touch-action:pan-y}
-.ovtop{position:absolute;left:12px;top:12px;right:72px;display:flex;flex-wrap:wrap;gap:8px;z-index:3;pointer-events:none}
+.ex{position:fixed;inset:0;background:var(--soft)}
+.netbox{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none}
+.netbox:active{cursor:grabbing}.netbox>canvas{position:absolute;inset:0;width:100%;height:100%}
+.netbox:focus-visible{outline:3px solid var(--s1);outline-offset:-3px}
+#base{opacity:0;transition:opacity .6s ease}.netbox.ready #base{opacity:1}
+#fade{opacity:0;pointer-events:none}#over{pointer-events:none}
+.ovtop{position:absolute;left:12px;top:12px;right:72px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;z-index:3;pointer-events:none}
 .ovtop>*{pointer-events:auto}
+.brand{font-size:22px;background:var(--red);color:var(--onred);padding:0 14px;min-height:44px;display:flex;align-items:center;border-radius:8px;cursor:help;white-space:nowrap}
 .ovtop input,.ovtop select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.08)}
-.ovtop .search{flex:1 1 280px;max-width:420px}.ovtop select{flex:0 1 190px}
-.ovleg{position:absolute;left:12px;bottom:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px 16px;z-index:3;pointer-events:none}
+.search{position:relative;flex:1 1 260px;max-width:400px}.search input{width:100%}.ovtop select{flex:0 1 190px}
+.sug{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;z-index:5;list-style:none;margin:0;padding:4px;display:none;max-height:360px;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.sug.on{display:block}.sug li{padding:8px 10px;border-radius:4px;cursor:pointer;min-height:40px}.sug li[aria-selected=true],.sug li:hover{background:var(--soft)}
+.sug small{color:var(--mute)}
+.ovleg{position:absolute;left:12px;bottom:26px;right:226px;display:flex;flex-wrap:wrap;gap:8px 16px;z-index:3;pointer-events:none}
 .chiprow{display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto}
 .schip,.lchip{font:inherit;font-size:14px;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.06)}
 .schip[aria-pressed=false],.lchip[aria-pressed=false]{opacity:.5;text-decoration:line-through;box-shadow:none}
 .schip i{width:11px;height:11px;border-radius:50%;background:var(--c)}.schip small{color:var(--mute);font-variant-numeric:tabular-nums}
 .ln{width:20px;height:0;border-top:2px solid var(--c)}.ln.l1{border-top-style:dashed}
 .zhint{align-self:center;font-size:13px;color:var(--mute);pointer-events:none;background:var(--soft);padding:2px 6px;border-radius:4px}
-.netbox:active{cursor:grabbing}.netbox canvas{position:absolute;inset:0;width:100%;height:100%}
+.credit{position:absolute;left:12px;right:12px;bottom:4px;margin:0;font-size:11px;color:var(--mute);z-index:3;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini{position:absolute;inset:auto 12px 26px auto;width:200px;height:150px;z-index:3;background:var(--bg);border:1.5px solid var(--line);border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.1);cursor:crosshair;touch-action:none}
 .zb{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px;z-index:3}
 .btn{font:inherit;border:0;background:var(--ink);color:var(--bg);border-radius:6px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
-.btn.ghost{background:none;color:var(--ink);border:1.5px solid var(--ink)}
 .zb .btn{font-size:18px}.zb .btn.sm{font-size:14px}
-.tools{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px;align-items:center}
-.tools input,.tools select{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
-.search{position:relative;flex:1 1 260px}.search input{width:100%}
-.tools select{flex:0 1 180px}
-.sug{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--bg);border:1.5px solid var(--line);border-radius:6px;z-index:5;list-style:none;margin:0;padding:4px;display:none;max-height:360px;overflow:auto}
-.sug.on{display:block}.sug li{padding:8px 10px;border-radius:4px;cursor:pointer;min-height:40px}.sug li[aria-selected=true],.sug li:hover{background:var(--soft)}
-.sug small{color:var(--mute)}
-.tog{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-height:44px;cursor:pointer}.tog input{width:18px;height:18px;accent-color:var(--hot)}
-input:focus-visible,select:focus-visible,button:focus-visible,.schip:focus-visible,summary:focus-visible,.tog input:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
-.card{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:16px 18px;height:100%;overflow:auto;position:relative}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
+.card{position:absolute;z-index:4;right:68px;top:12px;width:360px;max-height:calc(100% - 200px);overflow:auto;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:16px 18px;box-shadow:0 8px 30px rgba(0,0,0,.16);transition:opacity .2s ease,transform .2s ease}
+.card[hidden]{display:block;opacity:0;transform:translateX(16px);pointer-events:none;visibility:hidden;transition:opacity .2s ease,transform .2s ease,visibility 0s .2s}
 .card h3{font-size:28px;margin:0 40px 4px 0}
 .x{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:8px;border:0;background:var(--soft);color:var(--ink);font-size:20px;cursor:pointer}
 .route{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;background:var(--soft);border-radius:8px;padding:10px}
@@ -71,63 +60,34 @@ input:focus-visible,select:focus-visible,button:focus-visible,.schip:focus-visib
 .route .lab{display:block;font-size:12px;color:var(--mute);font-weight:400}
 .same{list-style:none;margin:0;padding:0;display:grid;gap:2px}.same button{all:unset;cursor:pointer;display:block;padding:6px 8px;border-radius:6px;font-size:14px}.same button:hover,.same button:focus-visible{background:var(--soft);outline:none}
 .same small{color:var(--mute)}
-.guide{font-size:14px;color:var(--mute);margin:0 0 14px}.guide b{color:var(--ink)}.card .sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+.card .sub{color:var(--mute);font-size:14px;margin:0 0 12px}
 .card dl{margin:0;display:grid;gap:10px}.card dt{font-size:13px;color:var(--mute)}.card dd{margin:0}
 .chips{display:flex;flex-wrap:wrap;gap:4px}.pc{font-size:13px;border:1px solid var(--line);border-radius:4px;padding:1px 7px;white-space:nowrap}
-.nxt{font-weight:600}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px}
 .k0{--c:var(--s1)}.k1{--c:var(--s2)}.k2{--c:var(--s3)}.k3{--c:var(--s0)}
 .hist{list-style:none;margin:0;padding:0;font-size:14px}.hist li{display:flex;gap:8px}.hist time{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
-.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:12px 0 0}.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
-.lines span::before{height:0;width:22px;border-radius:0;vertical-align:4px;background:none;border-top:2px solid var(--c)}
-.l0{--c:var(--ink)}.l2{--c:var(--s0)}.l1{--c:var(--hot)}.lines .l1::before{border-top-style:dashed}
-/* other sections */
-.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.heads{display:flex;justify-content:space-between;font:600 13px Archivo,sans-serif;color:var(--mute);margin-bottom:6px}
-.rib{fill:var(--rib);cursor:pointer;transition:fill .15s}.rib:hover{fill:var(--hot);opacity:.75}
-.node{fill:var(--ink)}.nl{fill:var(--ink);font:500 14px Archivo,sans-serif}.nl tspan{fill:var(--mute)}
-.rows{display:grid;gap:8px}
-.row{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:12px;align-items:center;background:none;border:0;padding:2px 0;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:44px}
-.row:hover .rn{text-decoration:underline}.rn{font-weight:600}.rt{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
-.bar{display:flex;gap:2px;height:22px}.bar i{display:block;height:100%;border-radius:3px;background:var(--c)}
-.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
-.empty{background:var(--soft);border-radius:8px;padding:18px 20px;color:var(--mute)}
-.score{font:700 clamp(40px,6vw,64px)/1 "Archivo Narrow",sans-serif}
-table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-details{margin-top:12px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
-.board{border-top:2px solid var(--ink)}
-.film{border-bottom:1px solid var(--line)}
-.film>button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.6fr) minmax(0,1.4fr);gap:14px;width:100%;padding:11px 4px;cursor:pointer;min-height:44px}
-.film>button:hover{background:var(--soft)}.film>button:focus-visible{outline:3px solid var(--s1)}
-.ft{font-weight:600}.fs{font-size:14px;color:var(--mute)}.cf{display:block;font-size:13px;color:var(--mute)}
-.more{margin:16px 0}
-.method{background:var(--soft)}.method h3{margin:22px 0 4px}.method p,.method li{max-width:76ch}
 a{color:inherit}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);z-index:4;background:var(--soft)}
-pre,.scroll{overflow-x:auto}
-@media(max-width:980px){.ex{grid-template-columns:1fr;height:auto;max-height:none}.netbox{height:72svh;min-height:460px}.card{height:auto;overflow:visible}.two{grid-template-columns:1fr}.topin{grid-template-columns:1fr}}
-@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ovtop{right:12px;left:12px;top:12px}
- .ovtop .search{flex-basis:100%;max-width:none}.ovtop select{flex:1 1 40%}.zb{top:auto;bottom:110px}.zhint{display:none}
- .schip,.lchip{font-size:13px;min-height:36px;padding:0 10px}.schip small{display:none}}
-@media(max-width:700px){.film>button{grid-template-columns:1fr;gap:6px}.row{grid-template-columns:96px minmax(0,1fr) 48px;gap:8px}.rn{font-size:14px}.netbox{height:72vh}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+.ex:fullscreen{background:var(--soft)}
+@media(max-width:900px){.brand{font-size:18px}.ovtop select{flex:1 1 30%}.search{flex-basis:100%;max-width:none;order:2}}
+@media(max-width:600px){.ovtop{right:12px}.brand{font-size:16px;padding:0 10px}.search{order:0;flex:1 1 140px}.ovtop select{order:1;flex:1 1 40%}
+ #mini{display:none}.zhint{display:none}
+ .ovleg{right:0;left:0;padding:0 12px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;pointer-events:auto;gap:6px}.chiprow{flex-wrap:nowrap;flex:0 0 auto}.schip,.lchip{flex:0 0 auto}
+ .zb{top:auto;bottom:80px;flex-direction:row}.zb .btn{min-width:40px;min-height:40px}
+ .schip,.lchip{font-size:13px;min-height:38px;padding:0 10px;white-space:nowrap}.schip small{display:none}
+ .card{left:0;right:0;top:auto;bottom:0;width:auto;max-height:58svh;border-radius:14px 14px 0 0;border-width:1.5px 0 0}
+ .card[hidden]{transform:translateY(24px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="top"><div class="wrap topin">
- <div><h1>Every film streaming in Spain, wired to where it is and where it's likely to go</h1>
- <p>13 services, weekly snapshots. Contracts are private, so "likely next" is a prediction from ownership and patterns, checked against the moves that actually happen.</p></div>
- <div class="kpis" id="kpis"></div>
-</div></header>
-
-<main>
-<section id="web" class="explorer">
  <div class="ex" id="ex">
-  <div class="netbox" id="netbox">
-   <canvas id="base" role="img" aria-label="Network of films connected to streaming services and owner groups. The same films are listed in the film board further down."></canvas><canvas id="over" aria-hidden="true"></canvas>
+  <div class="netbox" id="netbox" tabindex="0" aria-label="Network map. Arrow keys pan, plus and minus zoom, 0 shows everything, F toggles full screen, slash jumps to search.">
+   <canvas id="base" role="img" aria-label="Network of films connected to streaming services and owner groups. Search for a film to open its card."></canvas><canvas id="fade" aria-hidden="true"></canvas><canvas id="over" aria-hidden="true"></canvas>
+   <canvas id="mini" title="Overview: click or drag to move the view" aria-label="Overview map: click or drag to move the view"></canvas>
    <div class="ovtop">
-    <div class="search"><input id="q" type="search" placeholder="Find a film, e.g. Oppenheimer" aria-label="Find a film or studio" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug"><ul class="sug" id="sug" role="listbox"></ul></div>
+    <h1 class="brand" title="Every film on 13 streaming services in Spain: where it is, who owns it, and where it is likely to go next. Updated weekly.">Films streaming in&nbsp;Spain</h1>
+    <div class="search"><input id="q" type="search" placeholder="Find a film" aria-label="Find a film or studio" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug"><ul class="sug" id="sug" role="listbox"></ul></div>
     <select id="hp" aria-label="Highlight a service"></select>
     <select id="hg" aria-label="Highlight an owner"></select>
    </div>
@@ -139,70 +99,13 @@ pre,.scroll{overflow-x:auto}
      <button class="lchip" id="tnext" aria-pressed="true"><i class="ln l1"></i>Likely next</button>
      <button class="lchip" id="town" aria-pressed="false"><i class="ln l2"></i>Owner</button>
     </div>
-    <span class="zhint" id="zhint">Click the map, then scroll to zoom · drag to pan</span>
+    <span class="zhint" id="zhint">Scroll to zoom · drag to pan</span>
    </div>
+   <p class="credit">Streaming data by JustWatch via TMDB (not endorsed by TMDB) · ownership from Wikidata · <span id="snap"></span></p>
    <div id="load">Loading film data…</div>
   </div>
-  <aside class="card" id="card" aria-live="polite"></aside>
+  <aside class="card" id="card" aria-live="polite" hidden></aside>
  </div>
-</section>
-
-<section class="band" style="padding-top:0"><div class="wrap two">
- <div>
-  <h2>Latest moves</h2>
-  <p class="lede" id="movesLede">Films that arrived on or left a service between weekly snapshots.</p>
-  <div id="moves"></div>
- </div>
- <div>
-  <h2>How good are the predictions?</h2>
-  <p class="lede">Each week's predictions are saved. When a licensed film turns up on a new service, it counts as a hit if that's where we said it would go.</p>
-  <div id="scorecard"></div>
- </div>
-</div></section>
-
-<section class="band" style="padding-top:0"><div class="wrap">
- <h2>Where licensed films are heading</h2>
- <p class="lede">Films licensed from another group, from the service they're on now (left) to their likely next service (right). A film on two services counts on both. Click a ribbon to highlight its films in the web.</p>
- <div class="heads"><span>Now on</span><span>Likely next</span></div>
- <div class="fig" id="flowfig"><svg id="flow" role="img" aria-label="Flow diagram of licensed films from their current service to their likely next service"></svg></div>
- <details><summary>Show the flows as a table</summary><div class="scroll"><table id="flowtab"></table></div></details>
-</div></section>
-
-<section class="band" style="padding-top:0"><div class="wrap">
- <h2>What each service is made of</h2>
- <p class="lede">The share of each service's films that its owner made, that it licenses from another group, that it holds as a recent exclusive, or that come from independents. Click a service to highlight it in the web.</p>
- <div class="legend"><span class="k0">On its owner's service</span><span class="k1">Licensed from another group</span><span class="k2">Recent exclusive</span><span class="k3">Independent / other</span></div>
- <div class="rows" id="rows" style="margin-top:12px"></div>
-</div></section>
-
-<section class="band" id="films" style="padding-top:0"><div class="wrap">
- <h2>Film board</h2>
- <p class="lede">Every film in the web as a list, filtered by the highlight and search above. Most popular first. Click a film to show it in the web.</p>
- <p class="note" id="count"></p>
- <div class="board" id="board"></div>
- <button class="btn ghost more" id="more">Show 40 more</button>
-</div></section>
-
-<section class="band method"><div class="wrap">
- <h2>How this is built, and what it can't know</h2>
- <h3>Sources</h3>
- <p>Availability: TMDB's watch-provider data, which comes from JustWatch, for Spain. Subscription, free and ad-supported count as "on" a service; rent and buy don't. Every film listed for each of the 13 services is collected, not only the popular ones. Latest snapshot: <b id="snap"></b>, the <span id="nsnap"></span> since <span id="first"></span>.</p>
- <p>Ownership: TMDB production companies matched to current parent groups (for example 20th Century and Marvel go to Disney, New Line to Warner Bros. Discovery, Focus Features to Comcast). When TMDB has no match, Wikidata's production-company and parent-company links are used. Regional branch credits, such as "Disney (Japan)", are ignored. Wrong matches can be corrected by hand.</p>
- <h3>How "likely next" is decided</h3>
- <ul>
-  <li><b>On its owner's service:</b> it usually stays. Films made by Netflix, Amazon or Apple are shown as originals.</li>
-  <li><b>Licensed from a group with its own service in Spain:</b> predicted to return there. Comcast/Universal and Paramount point to SkyShowtime, their joint European service. "Likely" if the group is the lead producer, "Possible" if only a co-producer.</li>
-  <li><b>Group with no service in Spain</b> (Sony, Lionsgate): the most common service for that group's other films here, as "Possible".</li>
-  <li><b>Recent film only on Netflix, Prime Video or Apple TV+:</b> treated as a platform original or worldwide acquisition, which tends to stay put.</li>
-  <li><b>Independent and local films:</b> no prediction. Each licence is negotiated separately.</li>
- </ul>
- <h3>Moves and scoring</h3>
- <p>Each weekly snapshot is compared with the previous one. A film missing from a service's listing is double-checked against the film's own provider list before it counts as having left, because listings can skip titles. The scorecard compares each arrival with the prediction made the week before.</p>
- <h3>Limits</h3>
- <p>Rights in Spain can differ from the producer's: a local distributor may hold them for years. No end dates are known, because the contracts are confidential. A film that moves to a service not tracked here shows only as leaving.</p>
- <p class="note">Streaming data by JustWatch. This product uses the TMDB API but is not endorsed or certified by TMDB. Ownership data from Wikidata (CC0).</p>
-</div></section>
-</main>
 <div id="tip" role="status"></div>
 
 <script src="d3.min.js"></script>
@@ -219,7 +122,7 @@ const hideTip=()=>{tip.style.opacity=0};
 const dfmt=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 
 let D,PK=[],PN=[],GK=[],GN=[],GH=[],films=[],byId=new Map(),hubs=[],HIST={};
-let sel=null,hov=null,focus=null,focusLabel='',shown=40,mapActive=false;
+let sel=null,hov=null,focus=null,focusLabel='',mapActive=true;
 const statusOn=[true,true,true,true],lineOn={now:true,next:true,own:false};
 const vis=f=>statusOn[f.b];
 
@@ -262,17 +165,20 @@ const hubR=h=>(h.type==='p'?5+Math.sqrt(h.n)*0.16:4+Math.sqrt(h.n)*0.09)*(narrow
 const dotR=()=>Math.min(7,Math.max(1.1,Math.min(0.42*D.spacing*s0*tf.k,1.3*Math.pow(tf.k,0.62))));
 const shortName=n=>narrow?n.replace(' Plus+','+').replace('Warner Bros. Discovery','Warner').replace('Comcast / NBCUniversal','Universal').replace('Paramount Skydance','Paramount').replace('Independent / other','Indies'):n;
 
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cf=$('#fade'),xf=cf.getContext('2d'),snap=document.createElement('canvas'),xsn=snap.getContext('2d');
+let snapT=null,idleT=0,lastFull=0;
 function resize(){
   const dpr=devicePixelRatio||1;W=box.clientWidth;H=box.clientHeight;narrow=W<560;
-  for(const c of [cb,co]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
+  for(const c of [cb,co,cf,snap]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
   xb.setTransform(dpr,0,0,dpr,0,0);xo.setTransform(dpr,0,0,dpr,0,0);
-  const pad=narrow?70:110;s0=Math.min((W-2*pad)/EX.w,(H-2*pad)/EX.h);
-  drawBase();drawOver();
+  const pad=narrow?72:110,padY=narrow?150:130;s0=Math.min((W-2*pad)/EX.w,(H-2*padY)/EX.h);
+  buildMini();drawBase();drawOver();
 }
 const schedule=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;drawBase();drawOver()})};
 
-function strokeLinks(cx,list,color,alpha,width,dash){
-  cx.beginPath();for(const [a,b] of list){cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1])}
+function strokeLinks(cx,list,color,alpha,width,dash,p=1){
+  cx.beginPath();for(const [a,b] of list){cx.moveTo(a[0],a[1]);cx.lineTo(a[0]+(b[0]-a[0])*p,a[1]+(b[1]-a[1])*p)}
   cx.globalAlpha=alpha;cx.strokeStyle=color;cx.lineWidth=width;cx.setLineDash(dash||[]);cx.stroke();cx.setLineDash([]);cx.globalAlpha=1}
 
 function filmLinks(f,kinds){
@@ -283,30 +189,47 @@ function filmLinks(f,kinds){
   return out;
 }
 
+let FX=new Float32Array(0),FY=new Float32Array(0);
 function drawBase(){
   if(!films.length)return;
-  xb.clearRect(0,0,W,H);
-  const dim=focus?0.35:1,showNext=lineOn.next,showOwn=lineOn.own,showNow=lineOn.now;
-  // links, batched per kind; hub screen positions computed once
-  const hp={};hubs.forEach(h=>hp[h.type+h.i]=[SX(h.x),SY(h.y)]);
-  const L0=[],L1=[],L2=[];
-  for(const f of films){if(!vis(f))continue;const fp=[SX(f.x),SY(f.yy)];
-    if(showNow)for(const p of f.p)if(hp['p'+p])L0.push([fp,hp['p'+p]]);
-    if(showOwn&&hp['g'+f.g])L2.push([fp,hp['g'+f.g]]);
-    if(showNext&&f.st==='licensed'&&f.n>=0&&!f.p.includes(f.n)&&hp['p'+f.n])L1.push([fp,hp['p'+f.n]])}
-  const a0=Math.min(0.12,3.5/Math.sqrt(films.length))*dim;
-  if(showOwn)strokeLinks(xb,L2,C.mute,a0*0.6,0.5);
-  if(showNow)strokeLinks(xb,L0,C.ink,a0,0.5);
-  if(showNext)strokeLinks(xb,L1,C.hot,Math.min(0.4,a0*3),0.7,[3,3]);
+  clearTimeout(idleT);lastFull=performance.now();
+  const dpr=devicePixelRatio||1;xb.setTransform(dpr,0,0,dpr,0,0);xb.clearRect(0,0,W,H);
+  const dim=focus?0.35:1,n=films.length;
+  if(FX.length!==n){FX=new Float32Array(n);FY=new Float32Array(n)}
+  for(let i=0;i<n;i++){FX[i]=SX(films[i].x);FY[i]=SY(films[i].yy)}
+  const hx={},hy={};hubs.forEach(h=>{hx[h.type+h.i]=SX(h.x);hy[h.type+h.i]=SY(h.y)});
+  const x0=-20,y0=-20,x1=W+20,y1=H+20;
+  const seg=(ax,ay,bx,by)=>{if((ax<x0&&bx<x0)||(ax>x1&&bx>x1)||(ay<y0&&by<y0)||(ay>y1&&by>y1))return;xb.moveTo(ax,ay);xb.lineTo(bx,by)};
+  const a0=Math.min(0.12,3.5/Math.sqrt(n))*dim;
+  const pass=(on,color,alpha,width,dash,add)=>{if(!on)return;xb.beginPath();for(let i=0;i<n;i++){const f=films[i];if(statusOn[f.b])add(f,i)}
+    xb.globalAlpha=alpha;xb.strokeStyle=color;xb.lineWidth=width;xb.setLineDash(dash);xb.stroke();xb.setLineDash([]);xb.globalAlpha=1};
+  pass(lineOn.own,C.mute,a0*0.6,0.5,[],(f,i)=>{const k='g'+f.g;if(k in hx)seg(FX[i],FY[i],hx[k],hy[k])});
+  pass(lineOn.now,C.ink,a0,0.5,[],(f,i)=>{for(const p of f.p){const k='p'+p;if(k in hx)seg(FX[i],FY[i],hx[k],hy[k])}});
+  pass(lineOn.next,C.hot,Math.min(0.4,a0*3),0.7,[3,3],(f,i)=>{if(f.st==='licensed'&&f.n>=0&&!f.p.includes(f.n)){const k='p'+f.n;if(k in hx)seg(FX[i],FY[i],hx[k],hy[k])}});
   // dots
   const r=dotR();
-  for(let b=3;b>=0;b--){xb.beginPath();for(const f of films){if(f.b!==b||!statusOn[b])continue;const x=SX(f.x),y=SY(f.yy);if(x<-r||y<-r||x>W+r||y>H+r)continue;xb.moveTo(x+r,y);xb.arc(x,y,r,0,7)}
+  for(let b=3;b>=0;b--){if(!statusOn[b])continue;xb.beginPath();for(let i=0;i<n;i++){if(films[i].b!==b)continue;const x=FX[i],y=FY[i];if(x<-r||y<-r||x>W+r||y>H+r)continue;xb.moveTo(x+r,y);xb.arc(x,y,r,0,7)}
     xb.globalAlpha=focus?0.18:0.92;xb.fillStyle=C.k[b];xb.fill()}
   xb.globalAlpha=1;
-  if(focus){xb.beginPath();for(const f of focus){if(!vis(f))continue;const x=SX(f.x),y=SY(f.yy);xb.moveTo(x+r+0.6,y);xb.arc(x,y,r+0.6,0,7)}xb.fillStyle=C.hot;xb.fill();
-    for(let b=0;b<4;b++){xb.beginPath();for(const f of focus){if(f.b!==b||!statusOn[b])continue;const x=SX(f.x),y=SY(f.yy);xb.moveTo(x+r,y);xb.arc(x,y,r,0,7)}xb.fillStyle=C.k[b];xb.fill()}}
+  if(focus){xb.beginPath();for(const f of focus){if(!vis(f))continue;const x=SX(f.x),y=SY(f.yy);if(x<-9||y<-9||x>W+9||y>H+9)continue;xb.moveTo(x+r+0.6,y);xb.arc(x,y,r+0.6,0,7)}xb.fillStyle=C.hot;xb.fill();
+    for(let b=0;b<4;b++){if(!statusOn[b])continue;xb.beginPath();for(const f of focus){if(f.b!==b)continue;const x=SX(f.x),y=SY(f.yy);if(x<-9||y<-9||x>W+9||y>H+9)continue;xb.moveTo(x+r,y);xb.arc(x,y,r,0,7)}xb.fillStyle=C.k[b];xb.fill()}}
   drawLabels(r);
-  drawHubs(xb);
+  // keep this frame: during a gesture it is moved and scaled instead of redrawn
+  xsn.setTransform(1,0,0,1,0,0);xsn.clearRect(0,0,snap.width,snap.height);xsn.drawImage(cb,0,0);snapT=tf;
+  box.classList.add('ready');
+}
+function drawFast(){
+  if(!snapT)return drawBase();
+  const dpr=devicePixelRatio||1,r=tf.k/snapT.k,dx=tf.x-snapT.x*r,dy=tf.y-snapT.y*r;
+  xb.setTransform(dpr,0,0,dpr,0,0);xb.clearRect(0,0,W,H);
+  xb.setTransform(dpr*r,0,0,dpr*r,dpr*dx,dpr*dy);xb.drawImage(snap,0,0,W,H);
+  xb.setTransform(dpr,0,0,dpr,0,0);
+}
+function crossfade(fn){
+  if(RM()||!snapT){fn();return}
+  xf.setTransform(1,0,0,1,0,0);xf.clearRect(0,0,cf.width,cf.height);xf.drawImage(cb,0,0);
+  cf.style.transition='none';cf.style.opacity=1;fn();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{cf.style.transition='opacity .32s ease';cf.style.opacity=0}));
 }
 
 // Titles appear once films are far enough apart; most-voted first, no overlaps.
@@ -341,20 +264,53 @@ function drawHubs(cx){
     else{const w=cx.measureText(name).width;if(!(hot||fits(x-w/2,y+r+4,w,fs+2)))return;cx.textAlign='center';cx.textBaseline='top';cx.strokeText(name,x,y+r+4);cx.fillText(name,x,y+r+4)}});
 }
 
+let animT0=0,animRaf=0;
+function animateSel(){if(RM())return;animT0=performance.now();cancelAnimationFrame(animRaf);const loop=()=>{drawOver();if(performance.now()-animT0<1500)animRaf=requestAnimationFrame(loop)};animRaf=requestAnimationFrame(loop)}
 function drawOver(){
   xo.clearRect(0,0,W,H);
-  const r=dotR(),fs=narrow?12:14;
-  const mark=(f,strong)=>{const l=filmLinks(f,[1,1,1]);
-    strokeLinks(xo,l[2],C.mute,0.9,strong?1.4:1);strokeLinks(xo,l[0],C.ink,0.95,strong?2:1.4);strokeLinks(xo,l[1],C.hot,1,strong?2.4:1.8,[6,4]);
-    const x=SX(f.x),y=SY(f.yy);xo.beginPath();xo.arc(x,y,r+3,0,7);xo.fillStyle=C.k[f.b];xo.fill();xo.lineWidth=2;xo.strokeStyle=C.ink;xo.stroke();
+  const r=dotR(),fs=narrow?12:14,el=RM()?9999:performance.now()-animT0;
+  const mark=(f,strong)=>{const l=filmLinks(f,[1,1,1]);const p=strong?d3.easeCubicOut(Math.min(1,el/480)):1;
+    strokeLinks(xo,l[2],C.mute,0.9,strong?1.4:1,null,p);strokeLinks(xo,l[0],C.ink,0.95,strong?2:1.4,null,p);strokeLinks(xo,l[1],C.hot,1,strong?2.4:1.8,[6,4],p);
+    const x=SX(f.x),y=SY(f.yy);
+    if(strong&&el<1500){const ph=(el%750)/750;xo.beginPath();xo.arc(x,y,r+4+ph*18,0,7);xo.globalAlpha=1-ph;xo.lineWidth=2;xo.strokeStyle=C.hot;xo.stroke();xo.globalAlpha=1}
+    xo.beginPath();xo.arc(x,y,r+3,0,7);xo.fillStyle=C.k[f.b];xo.fill();xo.lineWidth=2;xo.strokeStyle=C.ink;xo.stroke();
     xo.font=`600 ${fs}px Archivo, sans-serif`;xo.textAlign='left';xo.textBaseline='middle';xo.lineWidth=5;xo.strokeStyle=C.bg;xo.strokeText(f.t,x+r+7,y-12);xo.fillStyle=C.ink;xo.fillText(f.t,x+r+7,y-12)};
-  if(sel&&sel.id!=null&&!sel.type)mark(sel,true);
-  if(hov&&!hov.type&&hov!==sel)mark(hov,false);
   const hub=hov&&hov.type?hov:(sel&&sel.type?sel:null);
   if(hub){const r2=Math.max(r,1.6);xo.beginPath();
     for(const f of films){if(!vis(f)||(hub.type==='p'?!f.p.includes(hub.i):f.g!==hub.i))continue;const x=SX(f.x),y=SY(f.yy);if(x<0||y<0||x>W||y>H)continue;xo.moveTo(x+r2+1,y);xo.arc(x,y,r2+1,0,7)}
-    xo.fillStyle=C.hot;xo.globalAlpha=0.55;xo.fill();xo.globalAlpha=1;drawHubs(xo)}
+    xo.fillStyle=C.hot;xo.globalAlpha=0.55;xo.fill();xo.globalAlpha=1}
+  if(sel&&sel.id!=null&&!sel.type)mark(sel,true);
+  if(hov&&!hov.type&&hov!==sel)mark(hov,false);
+  drawHubs(xo);
+  drawMini();
 }
+
+// ---------- minimap ----------
+const mm=$('#mini'),xm=mm.getContext('2d'),mmImg=document.createElement('canvas');let MM={m:1,w:0,h:0};
+const MX=x=>MM.w/2+MM.m*(x-EX.cx),MY=y=>MM.h/2+MM.m*(y-EX.cy);
+function buildMini(){
+  const w=mm.clientWidth,h=mm.clientHeight;if(!w||!films.length)return;const dpr=devicePixelRatio||1;
+  for(const c of [mm,mmImg]){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
+  MM={m:Math.min(w/EX.w,h/EX.h)*0.9,w,h};
+  const c=mmImg.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+  for(let b=3;b>=0;b--){if(!statusOn[b])continue;c.fillStyle=C.k[b];c.globalAlpha=0.8;for(const f of films)if(f.b===b)c.fillRect(MX(f.x),MY(f.yy),1,1)}
+  c.globalAlpha=1;c.fillStyle=C.ink;for(const h of hubs)if(h.type==='p'){c.beginPath();c.arc(MX(h.x),MY(h.y),2.5,0,7);c.fill()}
+}
+function drawMini(){
+  if(!MM.w||mm.offsetParent===null)return;const dpr=devicePixelRatio||1;
+  xm.setTransform(1,0,0,1,0,0);xm.clearRect(0,0,mm.width,mm.height);xm.drawImage(mmImg,0,0);xm.setTransform(dpr,0,0,dpr,0,0);
+  const sx=X=>(tf.invertX(X)-W/2)/s0+EX.cx,sy=Y=>(tf.invertY(Y)-H/2)/s0+EX.cy;
+  let ax=MX(sx(0)),ay=MY(sy(0)),bx=MX(sx(W)),by=MY(sy(H));
+  ax=Math.max(1,ax);ay=Math.max(1,ay);bx=Math.min(MM.w-1,bx);by=Math.min(MM.h-1,by);
+  if(bx-ax<4){const c=(ax+bx)/2;ax=c-2;bx=c+2}if(by-ay<4){const c=(ay+by)/2;ay=c-2;by=c+2}
+  xm.fillStyle=C.hot;xm.globalAlpha=0.1;xm.fillRect(ax,ay,bx-ax,by-ay);xm.globalAlpha=1;xm.lineWidth=2;xm.strokeStyle=C.hot;xm.strokeRect(ax,ay,bx-ax,by-ay);
+}
+{let drag=false,moved=false;
+ const at=e=>{const r=mm.getBoundingClientRect();return [EX.cx+(e.clientX-r.left-MM.w/2)/MM.m,EX.cy+(e.clientY-r.top-MM.h/2)/MM.m]};
+ mm.addEventListener('pointerdown',e=>{e.stopPropagation();drag=true;moved=false;mm.setPointerCapture(e.pointerId)});
+ mm.addEventListener('pointermove',e=>{if(!drag)return;moved=true;const [x,y]=at(e);zsel.interrupt();zsel.call(zoom.transform,tFor(x,y,tf.k))});
+ mm.addEventListener('pointerup',e=>{if(!drag)return;drag=false;if(!moved){const [x,y]=at(e);flyTo(x,y,Math.max(tf.k,1.5))}});
+ mm.addEventListener('wheel',e=>e.stopPropagation());}
 
 function pick(e){
   const rc=cb.getBoundingClientRect(),X=e.clientX-rc.left,Y=e.clientY-rc.top;
@@ -369,42 +325,73 @@ cb.addEventListener('mousemove',e=>{if(!films.length)return;const h=pick(e);if(h
 cb.addEventListener('mouseleave',()=>{hov=null;hideTip();drawOver()});
 cb.addEventListener('click',e=>{if(!films.length)return;const h=pick(e);if(!h)return;h.type?selectHub(h):selectFilm(h,false)});
 
+const coarse=matchMedia('(pointer: coarse)').matches;
+let vel=[],glideRaf=0;
+const stopGlide=()=>{if(glideRaf){cancelAnimationFrame(glideRaf);glideRaf=0}};
+function glide(vx,vy){if(RM())return;let last=performance.now();
+  const step=now=>{const dt=Math.min(32,now-last);last=now;const d=Math.pow(0.93,dt/16);vx*=d;vy*=d;
+    if(Math.hypot(vx,vy)<0.03){glideRaf=0;return}zsel.call(zoom.translateBy,vx*dt/tf.k,vy*dt/tf.k);glideRaf=requestAnimationFrame(step)};
+  glideRaf=requestAnimationFrame(step)}
 const zoom=d3.zoom().scaleExtent([0.6,60])
-  .filter(e=>e.type==='wheel'?(e.ctrlKey||e.metaKey||mapActive||!!document.fullscreenElement):e.type==='touchstart'?e.touches.length>1:!e.button)
-  .on('zoom',e=>{tf=e.transform;hideTip();schedule()});
-const zsel=d3.select(cb).call(zoom);cb.style.touchAction='pan-y';
+  .filter(e=>e.type==='wheel'||e.type.startsWith('touch')||!e.button)
+  .on('start',e=>{if(e.sourceEvent){stopGlide();vel=[]}})
+  .on('zoom',e=>{tf=e.transform;hideTip();
+    const se=e.sourceEvent;if(se&&/move/.test(se.type)){vel.push([performance.now(),tf.x,tf.y]);if(vel.length>6)vel.shift()}
+    drawFast();drawOver();
+    if(performance.now()-lastFull>450&&snapT&&Math.abs(Math.log(tf.k/snapT.k))>0.8)drawBase();
+    clearTimeout(idleT);idleT=setTimeout(()=>{drawBase();drawOver()},120)})
+  .on('end',e=>{const se=e.sourceEvent;if(!se||!/up|end/.test(se.type)||vel.length<2)return;
+    const now=performance.now(),v=vel.filter(p=>now-p[0]<90);vel=[];if(v.length<2)return;
+    const [t0,x0,y0]=v[0],[t1,x1,y1]=v[v.length-1],dt=Math.max(8,t1-t0),vx=(x1-x0)/dt,vy=(y1-y0)/dt;
+    if(Math.hypot(vx,vy)>0.25)glide(vx,vy)});
+const zsel=d3.select(cb).call(zoom);
 const zhint=$('#zhint');let labelsShown=false;
-function setHint(labels){labelsShown=labels;zhint.textContent=(mapActive||document.fullscreenElement?'Scroll to zoom':'Click the map, then scroll to zoom')+' · drag to pan'+(labels?'':' · zoom in to read titles')}
-box.addEventListener('pointerdown',()=>{if(!mapActive){mapActive=true;setHint(labelsShown)}});
-box.addEventListener('pointerleave',()=>{if(mapActive){mapActive=false;setHint(labelsShown)}});
+function setHint(labels){labelsShown=labels;
+  zhint.textContent=(coarse?'Drag to pan · pinch to zoom':'Scroll to zoom · drag to pan · arrow keys and + − also work · / to search')+(labels?'':' · zoom in to read titles')}
 const fsb=$('#fsb'),exEl=$('#ex');
 if(!document.fullscreenEnabled)fsb.style.display='none';
-fsb.addEventListener('click',()=>{const p=document.fullscreenElement?document.exitFullscreen():exEl.requestFullscreen();p&&p.catch&&p.catch(()=>{fsb.style.display='none'})});
+const toggleFS=()=>{const p=document.fullscreenElement?document.exitFullscreen():exEl.requestFullscreen();p&&p.catch&&p.catch(()=>{fsb.style.display='none'})};
+fsb.addEventListener('click',toggleFS);
 document.addEventListener('fullscreenchange',()=>{fsb.textContent=document.fullscreenElement?'⤡':'⤢';fsb.setAttribute('aria-label',document.fullscreenElement?'Exit full screen':'Full screen');setHint(labelsShown)});
-$('#zin').addEventListener('click',()=>zsel.transition().duration(250).call(zoom.scaleBy,1.8));
-$('#zout').addEventListener('click',()=>zsel.transition().duration(250).call(zoom.scaleBy,1/1.8));
-$('#zre').addEventListener('click',()=>zsel.transition().duration(350).call(zoom.transform,d3.zoomIdentity));
-const flyTo=(x,y,k)=>zsel.transition().duration(matchMedia('(prefers-reduced-motion: reduce)').matches?0:700).call(zoom.transform,d3.zoomIdentity.translate(W/2-k*(W/2+s0*(x-EX.cx)),H/2-k*(H/2+s0*(y-EX.cy))).scale(k));
+// the part of the map not covered by the film card
+function viewArea(){const c=$('#card');if(c.hidden)return {cx:W/2,cy:H/2,w:W,h:H};
+  const r=c.getBoundingClientRect(),b=box.getBoundingClientRect();
+  if(r.width>=b.width*0.9){const top=Math.max(120,r.top-b.top);return {cx:W/2,cy:110+(top-110)/2,w:W,h:Math.max(80,top-110)}}
+  const left=r.left-b.left;return {cx:left/2,cy:H/2,w:left,h:H}}
+const tFor=(x,y,k,v=viewArea())=>d3.zoomIdentity.translate(v.cx-k*(W/2+s0*(x-EX.cx)),v.cy-k*(H/2+s0*(y-EX.cy))).scale(k);
+function goTo(t,ms){stopGlide();zsel.interrupt();if(RM())zsel.call(zoom.transform,t);else zsel.transition().duration(ms).ease(d3.easeCubicInOut).call(zoom.transform,t)}
+const flyTo=(x,y,k)=>{const t=tFor(x,y,k),d=Math.hypot(t.x-tf.x,t.y-tf.y)/Math.max(W,H)/Math.max(1,Math.min(t.k,tf.k))+Math.abs(Math.log2(k/tf.k))*0.35;goTo(t,Math.min(1600,Math.max(450,380+d*380)))};
+function fitFilms(list){
+  list=list.filter(vis);if(!list.length)return;
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(const f of list){if(f.x<x0)x0=f.x;if(f.x>x1)x1=f.x;if(f.yy<y0)y0=f.yy;if(f.yy>y1)y1=f.yy}
+  const v=viewArea(),k=Math.max(0.6,Math.min(40,0.8*Math.min(v.w/((x1-x0)*s0+40),(v.h-120)/((y1-y0)*s0+40))));flyTo((x0+x1)/2,(y0+y1)/2,k)}
+const zoomBy=(f,ms)=>{stopGlide();if(RM())zsel.call(zoom.scaleBy,f);else zsel.transition().duration(ms).ease(d3.easeCubicOut).call(zoom.scaleBy,f)};
+$('#zin').addEventListener('click',()=>zoomBy(1.8,320));
+$('#zout').addEventListener('click',()=>zoomBy(1/1.8,320));
+$('#zre').addEventListener('click',()=>goTo(d3.zoomIdentity,650));
+box.addEventListener('keydown',e=>{if(e.target!==box||!films.length)return;const st=Math.round(Math.min(W,H)/5),m={ArrowLeft:[st,0],ArrowRight:[-st,0],ArrowUp:[0,st],ArrowDown:[0,-st]};
+  if(m[e.key]){e.preventDefault();stopGlide();const [dx,dy]=m[e.key];if(RM())zsel.call(zoom.translateBy,dx/tf.k,dy/tf.k);else zsel.transition().duration(240).ease(d3.easeCubicOut).call(zoom.translateBy,dx/tf.k,dy/tf.k)}
+  else if(e.key==='+'||e.key==='='){e.preventDefault();zoomBy(1.6,260)}
+  else if(e.key==='-'||e.key==='_'){e.preventDefault();zoomBy(1/1.6,260)}
+  else if(e.key==='0'){e.preventDefault();goTo(d3.zoomIdentity,650)}
+  else if(e.key==='f'||e.key==='F'){e.preventDefault();toggleFS()}});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)){e.preventDefault();q.focus()}});
 
 // ---------- card ----------
 function setHash(h){try{history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}}
-function selectFilm(f,fly){if(!f)return;if(!vis(f)){statusOn[f.b]=true;syncChips()}sel=f;setHash('film-'+f.id);renderCard();drawBase();drawOver();if(fly)flyTo(f.x,f.yy,Math.max(tf.k,16/(s0*D.spacing)))}
+function selectFilm(f,fly){if(!f)return;if(!vis(f)){statusOn[f.b]=true;syncChips();buildMini()}sel=f;setHash('film-'+f.id);renderCard();drawBase();drawOver();animateSel();if(fly)flyTo(f.x,f.yy,Math.max(tf.k,16/(s0*D.spacing)))}
 function clearSel(){sel=null;setHash('');$('#hp').value='';$('#hg').value='';applyFocus();renderCard();drawOver()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sel&&document.activeElement!==q)clearSel()});
 function selectHub(h){sel=h;setHash('');
   if(h.type==='p'){$('#hp').value=h.i;$('#hg').value=''}else{$('#hg').value=h.i;$('#hp').value=''}
-  applyFocus();renderCard();drawOver()}
+  applyFocus();renderCard();drawOver();if(focus)fitFilms([...focus])}
 const sameRoute=f=>{
   const pool=films.filter(x=>x!==f&&vis(x)&&(f.st==='licensed'&&f.n>=0?x.st==='licensed'&&x.n===f.n&&x.p.some(p=>f.p.includes(p)):x.g===f.g&&x.p.some(p=>f.p.includes(p))));
   return {list:pool.sort((a,b)=>b.v-a.v).slice(0,6),n:pool.length,
     label:f.st==='licensed'&&f.n>=0?`Also licensed on ${PN[f.p[0]]}${f.p.length>1?' and others':''}, heading to ${PN[f.n]}`:`More from ${GN[f.g]} on the same service`}};
 function renderCard(){
   const c=$('#card');
-  if(!sel){const top=films.filter(vis).slice(0,6);
-    c.innerHTML=`<h3>Explore the web</h3>
-     <p class="guide"><b>Every dot is a film.</b> Solid hubs on the outer ring are services; ring-shaped hubs inside are the groups that own the films. Grey lines show where a film streams now; dashed red lines show where it's likely to go next.</p>
-     <p class="guide">Click a dot or search for a film to see its card. Click a hub to light up all its films. Use the chips at the bottom to hide statuses or lines.</p>
-     <p class="note">Most popular right now:</p><ul class="same">${top.map(f=>`<li><button data-id="${f.id}">${esc(f.t)} <small>${esc(f.y)} · ${esc(f.p.map(p=>PN[p]).join(', '))}</small></button></li>`).join('')}</ul>`;return}
+  c.hidden=!sel;if(!sel)return;
   if(sel.type){const isP=sel.type==='p',list=films.filter(f=>isP?f.p.includes(sel.i):f.g===sel.i);
     const cnt=[0,0,0,0];list.forEach(f=>cnt[f.b]++);
     const extra=isP?(()=>{const leaving=list.filter(f=>f.st==='licensed'&&f.n>=0&&f.n!==sel.i).length,arriving=films.filter(f=>f.st==='licensed'&&f.n===sel.i&&!f.p.includes(sel.i)).length;
@@ -432,10 +419,10 @@ $('#card').addEventListener('click',e=>{const a=e.target.closest('[data-id]');if
 const q=$('#q'),sug=$('#sug');let sugItems=[],sugAt=-1;
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 function suggest(){const t=norm(q.value.trim());
-  if(t.length<2){sug.classList.remove('on');q.setAttribute('aria-expanded','false');sugItems=[];board();return}
+  if(t.length<2){sug.classList.remove('on');q.setAttribute('aria-expanded','false');sugItems=[];return}
   sugItems=films.filter(f=>norm(f.t).includes(t)).slice(0,8);sugAt=-1;
   sug.innerHTML=sugItems.length?sugItems.map((f,i)=>`<li role="option" id="sg${i}" data-i="${i}" aria-selected="false">${esc(f.t)} <small>${esc(f.y)} · ${esc(f.p.map(p=>PN[p]).join(', '))}</small></li>`).join(''):'<li aria-disabled="true">No film with that title</li>';
-  sug.classList.add('on');q.setAttribute('aria-expanded','true');shown=40;board()}
+  sug.classList.add('on');q.setAttribute('aria-expanded','true')}
 q.addEventListener('input',suggest);
 q.addEventListener('keydown',e=>{if(!sugItems.length)return;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sugAt=(sugAt+(e.key==='ArrowDown'?1:-1)+sugItems.length)%sugItems.length;
@@ -444,7 +431,7 @@ q.addEventListener('keydown',e=>{if(!sugItems.length)return;
   if(e.key==='Escape'){sug.classList.remove('on')}});
 sug.addEventListener('mousedown',e=>{const li=e.target.closest('li[data-i]');if(li){e.preventDefault();choose(sugItems[+li.dataset.i])}});
 q.addEventListener('blur',()=>setTimeout(()=>sug.classList.remove('on'),150));
-function choose(f){if(!f)return;sug.classList.remove('on');q.value=f.t;selectFilm(f,true);$('#web').scrollIntoView({behavior:'smooth'})}
+function choose(f){if(!f)return;sug.classList.remove('on');q.value=f.t;selectFilm(f,true);q.blur()}
 
 // ---------- highlight filters ----------
 function applyFocus(extra){
@@ -453,103 +440,14 @@ function applyFocus(extra){
   else if(p===''&&g===''){focus=null;focusLabel=''}
   else{focus=new Set(films.filter(f=>(p===''||f.p.includes(+p))&&(g===''||f.g===+g)));
     focusLabel=[p!==''?PN[+p]:'',g!==''?GN[+g]:''].filter(Boolean).join(' · ')}
-  shown=40;drawBase();board();
+  crossfade(drawBase);drawOver();
 }
-['#hp','#hg'].forEach(s=>$(s).addEventListener('input',()=>{if(sel&&sel.type)sel=null;applyFocus();renderCard();drawOver()}));
-for(const [id,key] of [['#tnow','now'],['#tnext','next'],['#town','own']])$(id).addEventListener('click',e=>{lineOn[key]=!lineOn[key];e.currentTarget.setAttribute('aria-pressed',lineOn[key]);drawBase()});
+['#hp','#hg'].forEach(s=>$(s).addEventListener('input',()=>{if(sel&&sel.type)sel=null;applyFocus();renderCard();drawOver();if(focus)fitFilms([...focus]);else goTo(d3.zoomIdentity,650)}));
+for(const [id,key] of [['#tnow','now'],['#tnext','next'],['#town','own']])$(id).addEventListener('click',e=>{lineOn[key]=!lineOn[key];e.currentTarget.setAttribute('aria-pressed',lineOn[key]);crossfade(drawBase);drawOver()});
 function syncChips(){document.querySelectorAll('.schip').forEach(b=>b.setAttribute('aria-pressed',statusOn[+b.dataset.b]))}
 $('#stchips').addEventListener('click',e=>{const b=e.target.closest('.schip');if(!b)return;const i=+b.dataset.b;
   if(statusOn[i]&&statusOn.filter(Boolean).length===1)return; // keep at least one status visible
-  statusOn[i]=!statusOn[i];syncChips();if(sel&&!sel.type&&!vis(sel)){sel=null;setHash('');renderCard()}hov=null;shown=40;drawBase();drawOver();board()});
-
-// ---------- moves + scorecard ----------
-function renderMoves(){
-  const all=[];for(const [id,ms] of Object.entries(HIST))for(const m of ms)all.push({f:byId.get(+id),d:m[0],p:m[1],ch:m[2]});
-  const days=[...new Set(all.map(m=>m.d))].sort();
-  if(!days.length){$('#moves').innerHTML=`<div class="empty">Tracking began on ${esc(dfmt(D.first))}. Moves appear here after the next weekly update compares a new snapshot with this one.</div>`;return}
-  const last=days[days.length-1],lm=all.filter(m=>m.d===last&&m.f);
-  const arr=lm.filter(m=>m.ch>0),dep=lm.filter(m=>m.ch<0);
-  $('#movesLede').textContent=`Between the snapshots of ${dfmt(days.length>1?days[days.length-2]:D.first)} and ${dfmt(last)}: ${fmt(arr.length)} arrivals and ${fmt(dep.length)} departures.`;
-  const top=[...lm].sort((a,b)=>b.f.v-a.f.v).slice(0,14);
-  $('#moves').innerHTML=`<table class="stack"><thead><tr><th>Film</th><th>Change</th><th>Was predicted?</th></tr></thead><tbody>${top.map(m=>{
-    return `<tr><td><a href="#web" data-id="${m.f.id}">${esc(m.f.t)}</a> <span class="note">${esc(m.f.y)}</span></td><td>${m.ch>0?'Arrived on':'Left'} ${esc(PN[m.p])}</td><td>${esc(outcomeFor(m))}</td></tr>`}).join('')}</tbody></table>`;
-}
-const outcomeFor=m=>{if(m.ch<0)return '—';const o=(D.outcomes||[]).find(o=>o.id===m.f.id&&o.date===m.d);return o?(o.hit?'Yes':'No, we said '+(PN[PK.indexOf(o.predicted)]||o.predicted)):'Not scored'};
-$('#moves').addEventListener('click',e=>{const a=e.target.closest('a[data-id]');if(a){e.preventDefault();selectFilm(byId.get(+a.dataset.id),true);$('#web').scrollIntoView({behavior:'smooth'})}});
-function renderScore(){
-  const s=D.score;
-  if(!s||!s.scored){$('#scorecard').innerHTML=`<div class="empty">Nothing to score yet. The first predictions were saved on ${esc(dfmt(D.first))}. Once licensed films start arriving on new services, the hit rate shows here, split by confidence.</div>`;return}
-  const pct=(h,n)=>n?Math.round(100*h/n)+'%':'—';
-  const rows=['medium','low'].filter(k=>s.by_conf[k]).map(k=>`<tr><td>${k==='medium'?'Likely':'Possible'}</td><td class="n">${fmt(s.by_conf[k].scored)}</td><td class="n">${fmt(s.by_conf[k].hits)}</td><td class="n">${pct(s.by_conf[k].hits,s.by_conf[k].scored)}</td></tr>`).join('');
-  $('#scorecard').innerHTML=`<p class="score">${pct(s.hits,s.scored)}</p><p class="note">of ${fmt(s.scored)} licensed films that moved went where we predicted.</p>
-   <table><thead><tr><th>Confidence</th><th class="n">Moved</th><th class="n">As predicted</th><th class="n">Hit rate</th></tr></thead><tbody>${rows}</tbody></table>`;
-}
-
-// ---------- flows ----------
-let flows=[];
-function buildFlows(){
-  const m=new Map();
-  films.forEach(f=>{if(f.st!=='licensed'||f.n<0)return;f.p.forEach(p=>{if(p===f.n)return;const k=p+'>'+f.n;m.set(k,(m.get(k)||0)+1)})});
-  flows=[...m].map(([k,v])=>{const [s,t]=k.split('>').map(Number);return {s,t,v}}).sort((a,b)=>b.v-a.v);
-  $('#flowtab').innerHTML='<tr><th>Now on</th><th>Likely next</th><th class="n">Films</th></tr>'+flows.map(f=>`<tr><td>${esc(PN[f.s])}</td><td>${esc(PN[f.t])}</td><td class="n">${fmt(f.v)}</td></tr>`).join('');
-}
-const svg=$('#flow'),ffig=$('#flowfig');
-function drawFlow(){
-  if(!flows.length)return;
-  const W=svg.clientWidth,nar=W<520,tot=(key,id)=>flows.filter(f=>f[key]===id).reduce((a,f)=>a+f.v,0);
-  const L=[...new Set(flows.map(f=>f.s))].map(id=>({id,v:tot('s',id)})).sort((a,b)=>b.v-a.v);
-  const R=[...new Set(flows.map(f=>f.t))].map(id=>({id,v:tot('t',id)})).sort((a,b)=>b.v-a.v);
-  const H=Math.max(380,Math.max(L.length,R.length)*(nar?30:36));ffig.style.height=H+'px';
-  const gap=8,nw=10,ml=nar?104:160,mr=nar?104:160,x0=ml,x1=W-mr-nw,total=flows.reduce((a,f)=>a+f.v,0);
-  const k=Math.min((H-gap*(L.length-1))/total,(H-gap*(R.length-1))/total);
-  const place=arr=>{const h=arr.reduce((a,n)=>a+n.v*k,0)+gap*(arr.length-1);let y=(H-h)/2;arr.forEach(n=>{n.y=y;n.h=n.v*k;n.o=0;y+=n.h+gap})};
-  place(L);place(R);
-  const li=Object.fromEntries(L.map(n=>[n.id,n])),ri=Object.fromEntries(R.map(n=>[n.id,n]));
-  const oL=Object.fromEntries(R.map((n,i)=>[n.id,i])),oR=Object.fromEntries(L.map((n,i)=>[n.id,i]));
-  [...flows].sort((a,b)=>oR[a.s]-oR[b.s]||oL[a.t]-oL[b.t]).forEach(f=>{const s=li[f.s];f.y0=s.y+s.o;s.o+=f.v*k});
-  [...flows].sort((a,b)=>oL[a.t]-oL[b.t]||oR[a.s]-oR[b.s]).forEach(f=>{const t=ri[f.t];f.y1=t.y+t.o;t.o+=f.v*k});
-  const xa=x0+nw,xm=(xa+x1)/2;
-  const ribs=flows.map((f,i)=>{const h=f.v*k;return `<path class="rib" data-i="${i}" d="M${xa},${f.y0}C${xm},${f.y0} ${xm},${f.y1} ${x1},${f.y1}L${x1},${f.y1+h}C${xm},${f.y1+h} ${xm},${f.y0+h} ${xa},${f.y0+h}Z"/>`}).join('');
-  const lab=(n,side)=>`<rect class="node" x="${side?x1:x0}" y="${n.y}" width="${nw}" height="${Math.max(n.h,1.5)}" rx="2"/><text class="nl" x="${side?x1+nw+8:x0-8}" y="${n.y+n.h/2+5}" text-anchor="${side?'start':'end'}">${esc(shortName(PN[n.id]))} <tspan>${fmt(n.v)}</tspan></text>`;
-  svg.innerHTML=ribs+L.map(n=>lab(n,0)).join('')+R.map(n=>lab(n,1)).join('');
-}
-svg.addEventListener('mousemove',e=>{const r=e.target.closest('.rib');if(r){const f=flows[+r.dataset.i];showTip(e,`<b>${esc(PN[f.s])} → ${esc(PN[f.t])}</b><br>${fmt(f.v)} films · click to highlight`)}else hideTip()});
-svg.addEventListener('mouseleave',hideTip);
-svg.addEventListener('click',e=>{const r=e.target.closest('.rib');if(!r)return;const f=flows[+r.dataset.i];
-  $('#hp').value='';$('#hg').value='';sel=null;setHash('');renderCard();
-  applyFocus({fn:x=>x.st==='licensed'&&x.n===f.t&&x.p.includes(f.s),label:`${PN[f.s]} → ${PN[f.t]}`});$('#web').scrollIntoView({behavior:'smooth'})});
-const flowRO=new ResizeObserver(drawFlow);flowRO.observe(svg);
-
-// ---------- service make-up ----------
-function rows(){
-  const rs=PK.map((_,i)=>{const c=[0,0,0,0];films.forEach(f=>{if(f.p.includes(i))c[f.b]++});return {i,c,n:c[0]+c[1]+c[2]+c[3]}}).filter(r=>r.n).sort((a,b)=>b.n-a.n);
-  $('#rows').innerHTML=rs.map(r=>`<button class="row" data-i="${r.i}"><span class="rn">${esc(PN[r.i])}</span><span class="bar">${r.c.map((v,j)=>v?`<i class="k${j}" style="width:${100*v/r.n}%" data-t="${esc(STLABEL[j])}: ${fmt(v)} of ${fmt(r.n)} (${Math.round(100*v/r.n)}%)"></i>`:'').join('')}</span><span class="rt">${fmt(r.n)}</span></button>`).join('');
-}
-$('#rows').addEventListener('mousemove',e=>{const i=e.target.closest('i[data-t]');if(i)showTip(e,`<b>${esc(PN[+i.closest('.row').dataset.i])}</b><br>${esc(i.dataset.t)}`);else hideTip()});
-$('#rows').addEventListener('mouseleave',hideTip);
-$('#rows').addEventListener('click',e=>{const b=e.target.closest('.row');if(!b)return;const h=hubOf('p',+b.dataset.i);if(h){selectHub(h);$('#web').scrollIntoView({behavior:'smooth'})}});
-
-// ---------- board ----------
-function boardList(){const t=norm(q.value.trim());
-  return (focus?films.filter(f=>focus.has(f)):films).filter(vis).filter(f=>t.length<2||norm(f.t).includes(t)||norm(f.s).includes(t))}
-function board(){
-  const list=boardList();
-  $('#count').textContent=(list.length?`${fmt(list.length)} film${list.length>1?'s':''}`:'No films match. Clear the search or the highlight above.')+(focusLabel?` · highlighted: ${focusLabel}`:'');
-  $('#board').innerHTML=list.slice(0,shown).map(f=>{const c=nextText(f);
-    return `<div class="film"><button data-id="${f.id}"><span><span class="ft">${esc(f.t)}</span> <span class="fs">${esc(f.y)}</span><span class="fs" style="display:block">${esc(f.s||'Studio unknown')} · ${esc(GN[f.g])}</span></span>
-     <span class="chips">${f.p.map(p=>`<span class="pc">${esc(PN[p])}</span>`).join('')}</span>
-     <span><span class="dot k${c.k}"></span><b>${esc(c.t)}</b><span class="cf">${esc(STLABEL[f.b])}</span></span></button></div>`}).join('');
-  $('#more').style.display=list.length>shown?'':'none';
-}
-$('#board').addEventListener('click',e=>{const b=e.target.closest('.film>button');if(!b)return;selectFilm(byId.get(+b.dataset.id),true);$('#web').scrollIntoView({behavior:'smooth'})});
-$('#more').addEventListener('click',()=>{shown+=40;board()});
-
-function kpis(){
-  const n=films.length,c=[0,0,0,0];films.forEach(f=>c[f.b]++);const pct=x=>Math.round(100*x/n)+'%';
-  const moved=Object.values(HIST).reduce((a,ms)=>a+ms.length,0);
-  $('#kpis').innerHTML=[[fmt(n),'films on 13 services'],[pct(c[0]),'on their owner\'s service'],[pct(c[1]),'licensed from another group'],[D.snapshots>1?fmt(moved):'—',D.snapshots>1?'moves recorded':'moves: first update next week']]
-   .map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
-}
+  statusOn[i]=!statusOn[i];syncChips();if(sel&&!sel.type&&!vis(sel)){sel=null;setHash('');renderCard()}hov=null;buildMini();crossfade(drawBase);drawOver()});
 
 async function load(){
   try{
@@ -560,8 +458,7 @@ async function load(){
     D=JSON.parse(new TextDecoder().decode(buf));
   }catch(err){$('#load').textContent='The film data could not be loaded. Reload the page to try again.';return}
   decode();$('#load').remove();
-  const setHH=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header.top').offsetHeight+'px');setHH();addEventListener('resize',setHH);
-  $('#snap').textContent=dfmt(D.date);$('#first').textContent=dfmt(D.first);$('#nsnap').textContent=D.snapshots===1?'first weekly snapshot':`latest of ${D.snapshots} weekly snapshots`;
+  $('#snap').textContent='updated '+dfmt(D.date);
   $('#hp').innerHTML='<option value="">Any service</option>'+PK.map((_,i)=>`<option value="${i}">${esc(PN[i])}</option>`).join('');
   const gc=GK.map((_,i)=>films.filter(f=>f.g===i).length);
   $('#hg').innerHTML='<option value="">Any owner</option>'+GK.map((_,i)=>i).filter(i=>gc[i]).sort((a,b)=>gc[b]-gc[a]).map(i=>`<option value="${i}">${esc(GN[i])} (${fmt(gc[i])})</option>`).join('');
@@ -571,10 +468,10 @@ async function load(){
   {const xs=[...films.map(f=>f.x),...hubs.map(h=>h.x)],ys=[...films.map(f=>f.yy),...hubs.map(h=>h.y)];
    const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);EX={cx:(x0+x1)/2,cy:(y0+y1)/2,w:x1-x0,h:y1-y0}}
   readColors();
-  kpis();renderCard();renderMoves();renderScore();buildFlows();drawFlow();rows();board();
+  renderCard();
   const netRO=new ResizeObserver(resize);netRO.observe(box);
-  const themeMO=new MutationObserver(()=>{readColors();drawBase();drawOver()});themeMO.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class','style']});
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readColors();drawBase();drawOver()});
+  const themeMO=new MutationObserver(()=>{readColors();buildMini();drawBase();drawOver()});themeMO.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class','style']});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readColors();buildMini();drawBase();drawOver()});
   document.fonts?.ready.then(()=>{drawBase();drawOver()});
   const hm=/^#film-(\d+)$/.exec(location.hash);if(hm&&byId.get(+hm[1]))requestAnimationFrame(()=>selectFilm(byId.get(+hm[1]),true));
 }

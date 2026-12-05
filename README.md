@@ -3,9 +3,12 @@
 Every film on 13 Spanish streaming services, who owns it, where it is likely to move next,
 and a weekly record of the moves that actually happen.
 
-The output is a single interactive page (`site/`): a network ("the web") where every film is a
-node wired to the services it is on, its owner group and its likely next service, plus the latest
-moves, a prediction scorecard, a flow diagram, each service's make-up and a searchable film board.
+The output is a single full-window interactive page (`site/`): a network ("the web") where every
+film is a node wired to the services it is on, its owner group and its likely next service. Pick a
+film or hub for its card (status, owner, why, recorded moves). Navigation: drag with momentum,
+scroll or pinch to zoom, an overview minimap, keyboard (arrows, + −, 0 to fit, F full screen,
+/ to search), and smooth flights to a film or to all films of a service or owner.
+How past predictions did is reported by `python -m smap score`.
 
 ## How it works
 
