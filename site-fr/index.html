@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Streaming Map Spain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a newspaper graphics desk on the streaming business: plain, exact.
+   PICTURE: the web is the whole page; a film card floats over it when something is picked.
+   COLOUR and TYPE: carmine accent, categorical blue/orange/aqua for status; Archivo Narrow + Archivo. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#141414);--ink:light-dark(#171717,#efefef);--mute:light-dark(#5f5f5f,#a3a3a3);
+ --line:light-dark(#e4e4e4,#2c2c2c);--soft:light-dark(#f5f3f2,#1d1d1d);
+ --red:light-dark(#b3122e,#7d0d22);--onred:#fff;
+ --s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s0:light-dark(#b5b5b5,#5a5a5a);
+ --rib:light-dark(rgba(23,23,23,.13),rgba(239,239,239,.14));--hot:light-dark(#b3122e,#ff5a6e);--good:light-dark(#006c10,#0aac23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--soft);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+h1,h3{font-family:"Archivo Narrow",Archivo,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+.note{font-size:14px;color:var(--mute)}
+#tip{position:fixed;pointer-events:none;z-index:9;background:var(--ink);color:var(--bg);font-size:14px;padding:8px 10px;border-radius:6px;max-width:300px;opacity:0;transition:opacity .12s}
+.ex{position:fixed;inset:0;background:var(--soft)}
+.netbox{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none}
+.netbox:active{cursor:grabbing}.netbox>canvas{position:absolute;inset:0;width:100%;height:100%}
+.netbox:focus-visible{outline:3px solid var(--s1);outline-offset:-3px}
+#gl,#gll,#base{opacity:0;transition:opacity .6s ease}.netbox.ready #gl,.netbox.ready #gll,.netbox.ready #base{opacity:1}#gl,#gll{pointer-events:none}
+#fade{opacity:0;pointer-events:none}#over{pointer-events:none}
+.ovtop{position:absolute;left:12px;top:12px;right:72px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;z-index:3;pointer-events:none}
+.ovtop>*{pointer-events:auto}
+.brand{font:700 22px/1.05 "Archivo Narrow",Archivo,sans-serif;background:var(--red);color:var(--onred);padding:0 5px 0 14px;min-height:44px;display:flex;align-items:center;gap:10px;border-radius:8px;white-space:nowrap}
+.brand h1{font:inherit;cursor:help}
+.cty{display:inline-flex;gap:2px;background:rgba(0,0,0,.22);border-radius:6px;padding:3px}
+.cty button{font:inherit;font-size:.82em;color:var(--onred);background:none;border:0;border-radius:4px;padding:0 9px;min-height:32px;cursor:pointer;opacity:.82}
+.cty button:hover{opacity:1}.cty button[aria-pressed=true]{background:var(--onred);color:var(--red);opacity:1}.cty button[aria-busy=true]{cursor:progress}
+.ovtop input,.ovtop select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);box-shadow:0 2px 10px rgba(0,0,0,.08);overflow:hidden}
+.seg button{font:inherit;font-size:14px;border:0;background:none;color:var(--ink);min-height:41px;padding:0 12px;cursor:pointer;white-space:nowrap}.seg button+button{border-left:1.5px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.search{position:relative;flex:1 1 260px;max-width:400px}
+#hp.on{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot);font-weight:600}.search input{width:100%}.ovtop select{flex:0 1 190px}
+.sug{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;z-index:5;list-style:none;margin:0;padding:4px;display:none;max-height:360px;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.sug.on{display:block}.sug li{padding:8px 10px;border-radius:4px;cursor:pointer;min-height:40px}.sug li[aria-selected=true],.sug li:hover{background:var(--soft)}
+.sug small{color:var(--mute)}
+.ovleg{position:absolute;left:12px;bottom:26px;right:226px;display:flex;flex-wrap:wrap;gap:8px 16px;z-index:3;pointer-events:none}
+.chiprow{display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto}
+.schip,.lchip{font:inherit;font-size:14px;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.schip[aria-pressed=false],.lchip[aria-pressed=false]{opacity:.5;text-decoration:line-through;box-shadow:none}
+.schip i{width:11px;height:11px;border-radius:50%;background:var(--c)}.schip small{color:var(--mute);font-variant-numeric:tabular-nums}
+.ln{width:20px;height:0;border-top:2px solid var(--c)}.ln.l1{border-top-style:dashed}
+.zhint{align-self:center;font-size:13px;color:var(--mute);pointer-events:none;background:var(--soft);padding:2px 6px;border-radius:4px}
+.credit{position:absolute;left:12px;right:12px;bottom:4px;margin:0;font-size:11px;color:var(--mute);z-index:3;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini{position:absolute;inset:auto 12px 26px auto;width:200px;height:150px;z-index:3;background:var(--bg);border:1.5px solid var(--line);border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.1);cursor:crosshair;touch-action:none}
+.zb{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px;z-index:3}
+.btn{font:inherit;border:0;background:var(--ink);color:var(--bg);border-radius:6px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+.zb .btn{font-size:18px}.zb .btn.sm{font-size:14px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
+.card{position:absolute;z-index:4;right:68px;top:12px;width:360px;max-height:calc(100% - 200px);overflow:auto;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:16px 18px;box-shadow:0 8px 30px rgba(0,0,0,.16);transition:opacity .2s ease,transform .2s ease}
+.card[hidden]{display:block;opacity:0;transform:translateX(16px);pointer-events:none;visibility:hidden;transition:opacity .2s ease,transform .2s ease,visibility 0s .2s}
+.card h3{font-size:26px;margin:0 0 4px}
+.x{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:8px;border:0;background:var(--soft);color:var(--ink);font-size:20px;cursor:pointer}
+.route{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;background:var(--soft);border-radius:8px;padding:10px}
+.route .arr{font-size:20px;color:var(--mute)}.route .to{font-weight:600;border-left:4px solid var(--c);padding-left:8px}
+.route .lab{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.same{list-style:none;margin:0;padding:0;display:grid;gap:2px}.same button{all:unset;cursor:pointer;display:block;padding:6px 8px;border-radius:6px;font-size:14px}.same button:hover,.same button:focus-visible{background:var(--soft);outline:none}
+.same small{color:var(--mute)}
+.card .sub{color:var(--mute);font-size:14px;margin:0 0 10px}
+.ficha{display:flex;gap:14px;align-items:flex-start;margin:0 40px 12px 0}.fhead{flex:1}
+.poster{flex:none;width:80px;height:120px;border-radius:6px;background:var(--soft) no-repeat;background-size:800px 1200px;box-shadow:0 3px 12px rgba(0,0,0,.25);display:grid;place-items:center;font:700 40px "Archivo Narrow",sans-serif;color:var(--mute);border:1px solid var(--line)}
+.rate{display:inline-flex;align-items:center;gap:10px;font-size:12px;line-height:1.25;color:var(--mute)}
+.rate b{font:700 30px/1 "Archivo Narrow",sans-serif;color:#fff;background:var(--s1);border-radius:6px;padding:8px 10px;min-width:58px;text-align:center}
+.rate.hi b{background:var(--good)}.rate.lo b{background:var(--mute)}
+.facts{margin:0 0 14px!important;padding:10px 0;border-block:1px solid var(--line)}.facts:empty{display:none}
+.facts>div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px}.facts dd{font-size:14px}
+.card dl{margin:0;display:grid;gap:10px}.card dt{font-size:13px;color:var(--mute)}.card dd{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:4px}.pc{font-size:13px;border:1px solid var(--line);border-radius:4px;padding:1px 7px;white-space:nowrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px}
+.k0{--c:var(--s1)}.k1{--c:var(--s2)}.k2{--c:var(--s3)}.k3{--c:var(--s0)}
+.hist{list-style:none;margin:0;padding:0;font-size:14px}.hist li{display:flex;gap:8px}.hist time{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+a{color:inherit}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);z-index:4;background:var(--soft)}
+.ex:fullscreen{background:var(--soft)}
+@media(max-width:900px){.brand{font-size:18px}.ovtop select{flex:1 1 30%}.search{flex-basis:100%;max-width:none;order:2}}
+@media(max-width:600px){.seg{flex:1 1 100%;order:2}.seg button{flex:1;padding:0 6px;font-size:13px}.ovtop{right:12px}.brand{font-size:16px;padding:0 4px 0 10px;gap:6px}.search{order:0;flex:1 1 140px}.ovtop select{order:1;flex:1 1 40%}
+ #mini{display:none}.zhint{display:none}
+ .ovleg{right:0;left:0;padding:0 12px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;pointer-events:auto;gap:6px}.chiprow{flex-wrap:nowrap;flex:0 0 auto}.schip,.lchip{flex:0 0 auto}
+ .zb{top:auto;bottom:80px;flex-direction:row}.zb .btn{min-width:40px;min-height:40px}
+ .schip,.lchip{font-size:13px;min-height:38px;padding:0 10px;white-space:nowrap}.schip small{display:none}
+ .card{left:0;right:0;top:auto;bottom:0;width:auto;max-height:58svh;border-radius:14px 14px 0 0;border-width:1.5px 0 0}
+ .card[hidden]{transform:translateY(24px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+ <div class="ex" id="ex">
+  <div class="netbox" id="netbox" tabindex="0" aria-label="Network map. Arrow keys pan, plus and minus zoom, 0 shows everything, F toggles full screen, slash jumps to search.">
+   <canvas id="gll" aria-hidden="true"></canvas><canvas id="gl" aria-hidden="true"></canvas><canvas id="base" role="img" aria-label="Network of films connected to streaming services and owner groups. Search for a film to open its card."></canvas><canvas id="fade" aria-hidden="true"></canvas><canvas id="over" aria-hidden="true"></canvas>
+   <canvas id="mini" title="Overview: click or drag to move the view" aria-label="Overview map: click or drag to move the view"></canvas>
+   <div class="ovtop">
+    <div class="brand"><h1 id="brand" title="Every film on the main streaming services: where it is, who owns it, and where it is likely to go next. Updated weekly.">Films streaming in</h1><span class="cty" id="ctry" role="group" aria-label="Country"><button data-c="es" aria-pressed="true">Spain</button><button data-c="fr" aria-pressed="false">France</button></span></div>
+    <div class="search"><input id="q" type="search" placeholder="Find a film" aria-label="Find a film or studio" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug"><ul class="sug" id="sug" role="listbox"></ul></div>
+    <select id="hp" aria-label="Highlight a service"></select>
+    <div class="seg" id="tier" role="group" aria-label="How many films to show"><button data-t="0" aria-pressed="true">Top 1,000</button><button data-t="1" aria-pressed="false">Top 5,000</button><button data-t="2" aria-pressed="false">All</button></div>
+   </div>
+   <div class="zb"><button class="btn" id="zin" aria-label="Zoom in" title="Zoom in">+</button><button class="btn" id="zout" aria-label="Zoom out" title="Zoom out">−</button><button class="btn sm" id="zre" title="Show the whole web">Fit</button><button class="btn sm" id="fsb" title="Full screen" aria-label="Full screen">⤢</button></div>
+   <div class="ovleg" aria-label="Legend and filters">
+    <div class="chiprow" id="stchips" role="group" aria-label="Show films by status"></div>
+    <div class="chiprow" role="group" aria-label="Lines">
+     <button class="lchip" id="tnow" aria-pressed="true"><i class="ln l0"></i>Now on</button>
+     <button class="lchip" id="tnext" aria-pressed="true"><i class="ln l1"></i>Likely next</button>
+    </div>
+    <span class="zhint" id="zhint">Scroll to zoom · drag to pan</span>
+   </div>
+   <p class="credit">Streaming data by JustWatch via TMDB (not endorsed by TMDB) · ownership from Wikidata · <span id="snap"></span></p>
+   <div id="load">Loading film data…</div>
+  </div>
+  <aside class="card" id="card" aria-live="polite" hidden></aside>
+ </div>
+<div id="tip" role="status"></div>
+
+<script src="d3.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const fmt=n=>Number(n).toLocaleString('en-US');
+const BUCKET={home:0,original:0,licensed:1,exclusive:2,indie:3};
+const STLABEL=['Staying: on its maker\'s service','Licensed: likely to move','Recent exclusive','Independent'];
+const tip=$('#tip');
+const showTip=(e,html)=>{tip.innerHTML=html;tip.style.opacity=1;const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8),y=e.clientY+16+tip.offsetHeight>innerHeight?e.clientY-tip.offsetHeight-10:e.clientY+16;tip.style.left=x+'px';tip.style.top=y+'px'};
+const hideTip=()=>{tip.style.opacity=0};
+const dfmt=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+
+// each country is its own data set; the page starts on the last one viewed
+const COUNTRIES={es:{base:'',name:'Spain'},fr:{base:'fr/',name:'France'}},DATA={};let CUR='es',BASE='',REF=null,HGHOST=[],SWITCHING=false;
+let CN='Spain',D,PK=[],PN=[],GK=[],GN=[],GH=[],films=[],byId=new Map(),hubs=[],HIST={};
+let sel=null,hov=null,focus=null,focusLabel='',mapActive=true;
+const statusOn=[true,true,true,true],lineOn={now:true,next:true};
+const TIER_N=[1000,5000,1e9];let TIER=0,SP=1,SPS=[1,1,1];
+const vis=f=>statusOn[f.b]&&f.rk<TIER_N[TIER];
+
+// ---------- data ----------
+function decode(){
+  byId=new Map();
+  PK=D.platforms.map(p=>p[0]);PN=D.platforms.map(p=>p[1]);
+  GK=D.groups.map(g=>g[0]);GN=D.groups.map(g=>g[1]);GH=D.groups.map(g=>g[2]==null?-1:PK.indexOf(g[2]));
+  films=D.films.map(r=>{const p=[];for(let i=0;i<PK.length;i++)if(r[5]&(1<<i))p.push(i);
+    const st=D.statuses[r[6]];return {id:r[0],t:r[1],y:r[2],s:D.studios[r[3]],g:r[4],p,st,b:BUCKET[st],n:r[7],c:D.confs[r[8]],lead:r[9],x:r[10],yy:r[11],v:r[12],src:r[13],m:r[5],ps:r[14]??-1,sz:Math.min(2,Math.max(0.75,0.75+0.28*Math.log10(1+r[12]))),ph:((r[0]*0.6180339887)%1)*6.2831853,fq:0.75+((r[0]*0.7548776662)%1)*0.5}});
+  films.forEach(f=>byId.set(f.id,f));
+  // tiers: the 1,000 and 5,000 most-voted films each have their own layout on the same ring
+  const rk=[...films].sort((a,b)=>b.v-a.v||a.id-b.id);rk.forEach((f,i)=>f.rk=i);
+  films.forEach(f=>f.pa=[f.x,f.yy]);const tn={};
+  for(const T of D.tiers||[]){tn[T.n]=T;for(let i=0;i<T.n&&i<rk.length;i++)rk[i]['p'+T.n]=[T.xy[2*i],T.xy[2*i+1]]}
+  SPS=[(tn[1000]||D).spacing,(tn[5000]||D).spacing,D.spacing];TIER_N[2]=films.length+1;
+  hubs=D.hubs.map(h=>({...h,i:h.type==='p'?PK.indexOf(h.id):GK.indexOf(h.id),name:h.type==='p'?PN[PK.indexOf(h.id)]:GN[GK.indexOf(h.id)]}));
+  HIST=D.history||{};
+  // a blob is every film on exactly the same set of services
+  COMBOS=new Map();for(const f of films){let c=COMBOS.get(f.m);if(!c)COMBOS.set(f.m,c={type:'c',m:f.m,p:f.p,list:[],cnt:[0,0,0,0]});c.list.push(f)}
+  for(const c of COMBOS.values()){
+    c.name=c.p.length===1?PN[c.p[0]]+' only':c.p.map(p=>PN[p]).join(' + ');c.short=c.p.length===1?SHORT(c.p[0])+' only':c.p.map(SHORT).join(' + ')}
+}
+// The second country loaded is turned (and mirrored if that fits better) so the services both countries
+// share start close to where they were: switching countries then reads as films moving, not a new picture.
+function align(d){if(d.aligned)return;d.aligned=true;
+  const P=new Map(d.hubs.filter(h=>h.type==='p').map(h=>[h.id,h]));
+  if(!REF){REF=P;return}
+  let best=null;for(const fl of [1,-1]){let s1=0,s2=0;
+    for(const [id,a] of REF){const b=P.get(id);if(!b)continue;const by=fl*b.y;s1+=a.x*b.x+a.y*by;s2+=a.y*b.x-a.x*by}
+    const sc=Math.hypot(s1,s2);if(!best||sc>best.sc)best={sc,fl,th:Math.atan2(s2,s1)}}
+  if(!best.sc)return;
+  const c=Math.cos(best.th),s=Math.sin(best.th),fl=best.fl,T=(x,y)=>[x*c-fl*y*s,x*s+fl*y*c];
+  for(const r of d.films){const p=T(r[10],r[11]);r[10]=p[0];r[11]=p[1]}
+  for(const t of d.tiers||[])for(let i=0;i<t.xy.length;i+=2){const p=T(t.xy[i],t.xy[i+1]);t.xy[i]=p[0];t.xy[i+1]=p[1]}
+  for(const h of d.hubs){const p=T(h.x,h.y);h.x=p[0];h.y=p[1];h.a=Math.atan2(h.y,h.x)}
+}
+const posIn=(f,t)=>t===0?(f.p1000||f.pa):t===1?(f.p5000||f.pa):f.pa;
+function tierCombos(){const med=a=>{a.sort((x,y)=>x-y);return a[a.length>>1]};
+  for(const c of COMBOS.values()){const l=c.list.filter(f=>f.rk<TIER_N[TIER]);c.cnt=[0,0,0,0];l.forEach(f=>c.cnt[f.b]++);c.nT=l.length;
+    if(l.length){c.x=med(l.map(f=>f.x));c.y=med(l.map(f=>f.yy))}}
+  COMBOL=[...COMBOS.values()].filter(c=>c.nT).sort((a,b)=>b.nT-a.nT)}
+function applyTier(){SP=SPS[TIER];for(const f of films){const p=posIn(f,TIER);f.x=p[0];f.yy=p[1]}
+  qt=d3.quadtree(films.filter(f=>f.rk<TIER_N[TIER]),f=>f.x,f=>f.yy);tierCombos();
+  const cnt=[0,0,0,0];films.forEach(f=>{if(f.rk<TIER_N[TIER])cnt[f.b]++});document.querySelectorAll('.schip small').forEach((el,i)=>el.textContent=fmt(cnt[i]));
+  document.querySelectorAll('#tier button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===TIER))}
+let MORPH={on:false,t0:0,a:1e9,m:1};
+function setTier(t){if(t===TIER||!films.length||(MORPH.on&&MORPH.c))return;const old=TIER;
+  for(const f of films){f.ox=f.x;f.oy=f.yy}
+  TIER=t;applyTier();try{localStorage.setItem('smap-tier',t)}catch(e){}
+  if(sel&&!sel.type&&!vis(sel)){sel=null;setHash('');renderCard()}hov=null;
+  if(GL)glTier(old);
+  buildMini();drawBase();drawOver();
+}
+// where a film is drawn right now (between two layouts while the tiers morph)
+const at=f=>MORPH.on&&f.ox!=null?[f.ox+(f.x-f.ox)*MORPH.m,f.oy+(f.yy-f.oy)*MORPH.m]:[f.x,f.yy];
+let COMBOS=new Map(),COMBOL=[];
+const SHORT=i=>({prime:'Prime',movistar:'Movistar+',rtve:'RTVE',appletv:'Apple TV+',hbomax:'HBO Max',skyshowtime:'SkyShowtime',atresplayer:'Atresplayer',pluto:'Pluto TV'})[PK[i]]||PN[i];
+const comboN=c=>c.cnt.reduce((a,v,i)=>a+(statusOn[i]?v:0),0);
+const hubOf=(type,i)=>hubs.find(h=>h.type===type&&h.i===i);
+const nextText=f=>{
+  if(f.n<0)return {t:'No prediction',k:3};
+  if(f.b===0)return {t:'Stays on '+PN[f.n],k:0};
+  if(f.st==='exclusive')return {t:'Likely stays on '+PN[f.n],k:2};
+  return {t:(f.c==='medium'?'Likely → ':'Possible → ')+PN[f.n],k:1};
+};
+const why=f=>{const G=GN[f.g],P=f.n>=0?PN[f.n]:'';
+  if(f.st==='original')return `Made by ${G} for its own service.`;
+  if(f.st==='home')return `On ${P}, the service of its owner (${G}). Owners usually keep their films on their own service.`;
+  if(f.st==='exclusive')return `A recent film found only on ${P}: usually a platform original or a worldwide acquisition, which tends to stay put for years.`;
+  if(f.st==='licensed'&&f.n>=0&&GH[f.g]===f.n)return `${f.lead?'Made':'Co-produced'} by ${f.s||G}${f.s&&f.s!==G?` (${G})`:''}, which runs ${P}. Licensed films usually return to the owner's service when the deal ends.${f.lead?'':` Lower confidence: the group is not the lead producer, so it may not hold the rights in ${CN}.`}`;
+  if(f.st==='licensed'&&f.n>=0)return `${G} has no service in ${CN}; most of its other films here are on ${P}.`;
+  if(f.st==='licensed')return `${G} has no service in ${CN} and its films here are spread across services.`;
+  return 'An independent or local film: each licence is negotiated separately, so there is no pattern to predict from.';
+};
+const SRC=['studio credit on TMDB','Wikidata ownership chain','no owner match','manual correction'];
+
+// ---------- the web ----------
+const box=$('#netbox'),cb=$('#base'),co=$('#over'),xb=cb.getContext('2d'),xo=co.getContext('2d');
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+let C={},W=0,H=0,s0=1,tf=d3.zoomIdentity,qt=null,narrow=false,raf=0,EX={cx:0,cy:0,w:1,h:1};
+const readColors=()=>{C={ink:col('--ink'),mute:col('--mute'),bg:col('--soft'),hot:col('--hot'),k:['--s1','--s2','--s3','--s0'].map(col)}};
+const SX=x=>tf.applyX(W/2+s0*(x-EX.cx)),SY=y=>tf.applyY(H/2+s0*(y-EX.cy));
+const hubR=h=>(h.type==='p'?Math.max(13,7+Math.sqrt(h.n)*0.17):4+Math.sqrt(h.n)*0.09)*(narrow?0.8:1);
+const rawR=()=>Math.min(70,0.42*SP*s0*tf.k);   // a film's radius on screen if nothing capped it
+const dotR=()=>Math.min(7,Math.max(1.1,rawR()));
+const shortName=n=>narrow?n.replace(' Plus+','+').replace('Warner Bros. Discovery','Warner').replace('Comcast / NBCUniversal','Universal').replace('Paramount Skydance','Paramount').replace('Independent / other','Indies'):n;
+
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cf=$('#fade'),xf=cf.getContext('2d'),snap=document.createElement('canvas'),xsn=snap.getContext('2d');
+let snapT=null,idleT=0,lastFull=0;
+function resize(){
+  const dpr=devicePixelRatio||1;W=box.clientWidth;H=box.clientHeight;narrow=W<560;
+  for(const c of [cb,co,cf,snap,cg,cgl]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
+  xb.setTransform(dpr,0,0,dpr,0,0);xo.setTransform(dpr,0,0,dpr,0,0);
+  const pad=narrow?72:110,padY=narrow?150:130;s0=Math.min((W-2*pad)/EX.w,(H-2*padY)/EX.h);
+  buildMini();drawBase();drawOver();
+}
+const schedule=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;drawBase();drawOver()})};
+
+function strokeLinks(cx,list,color,alpha,width,dash,p=1){
+  cx.beginPath();for(const [a,b] of list){cx.moveTo(a[0],a[1]);cx.lineTo(a[0]+(b[0]-a[0])*p,a[1]+(b[1]-a[1])*p)}
+  cx.globalAlpha=alpha;cx.strokeStyle=color;cx.lineWidth=width;cx.setLineDash(dash||[]);cx.stroke();cx.setLineDash([]);cx.globalAlpha=1}
+
+function filmLinks(f,kinds,o=[0,0]){
+  const pp=at(f),out=[[],[],[]],fp=[SX(pp[0])+o[0],SY(pp[1])+o[1]];
+  if(kinds[0])for(const p of f.p){const h=hubOf('p',p);if(h)out[0].push([fp,[SX(h.x),SY(h.y)]])}
+  if(kinds[1]&&f.st==='licensed'&&f.n>=0&&!f.p.includes(f.n)){const h=hubOf('p',f.n);if(h)out[1].push([fp,[SX(h.x),SY(h.y)]])}
+  return out;
+}
+
+let FX=new Float32Array(0),FY=new Float32Array(0);
+function drawBase(){
+  if(!films.length)return;
+  clearTimeout(idleT);lastFull=performance.now();
+  if(GL){LBL=placeLabels(dotR());glFlags();needPosters();dirty=true;box.classList.add('ready');return}
+  const dpr=devicePixelRatio||1;xb.setTransform(dpr,0,0,dpr,0,0);xb.clearRect(0,0,W,H);
+  const dim=focus?0.35:1,n=films.length;
+  if(FX.length!==n){FX=new Float32Array(n);FY=new Float32Array(n)}
+  for(let i=0;i<n;i++){FX[i]=SX(films[i].x);FY[i]=SY(films[i].yy)}
+  const hx={},hy={};hubs.forEach(h=>{hx[h.type+h.i]=SX(h.x);hy[h.type+h.i]=SY(h.y)});
+  const x0=-20,y0=-20,x1=W+20,y1=H+20;
+  const seg=(ax,ay,bx,by)=>{if((ax<x0&&bx<x0)||(ax>x1&&bx>x1)||(ay<y0&&by<y0)||(ay>y1&&by>y1))return;xb.moveTo(ax,ay);xb.lineTo(bx,by)};
+  const a0=Math.min(0.12,3.5/Math.sqrt(n))*dim;
+  const pass=(on,color,alpha,width,dash,add)=>{if(!on)return;xb.beginPath();for(let i=0;i<n;i++){const f=films[i];if(statusOn[f.b])add(f,i)}
+    xb.globalAlpha=alpha;xb.strokeStyle=color;xb.lineWidth=width;xb.setLineDash(dash);xb.stroke();xb.setLineDash([]);xb.globalAlpha=1};
+  pass(lineOn.now,C.ink,a0,0.5,[],(f,i)=>{for(const p of f.p){const k='p'+p;if(k in hx)seg(FX[i],FY[i],hx[k],hy[k])}});
+  pass(lineOn.next,C.hot,Math.min(0.4,a0*3),0.7,[3,3],(f,i)=>{if(f.st==='licensed'&&f.n>=0&&!f.p.includes(f.n)){const k='p'+f.n;if(k in hx)seg(FX[i],FY[i],hx[k],hy[k])}});
+  // dots
+  const r=dotR();
+  for(let b=3;b>=0;b--){if(!statusOn[b])continue;xb.beginPath();for(let i=0;i<n;i++){if(films[i].b!==b)continue;const x=FX[i],y=FY[i],rr=r*films[i].sz;if(x<-rr||y<-rr||x>W+rr||y>H+rr)continue;xb.moveTo(x+rr,y);xb.arc(x,y,rr,0,7)}
+    xb.globalAlpha=focus?0.06:0.92;xb.fillStyle=C.k[b];xb.fill()}
+  xb.globalAlpha=1;
+  if(focus){xb.beginPath();for(const f of focus){if(!vis(f))continue;const x=SX(f.x),y=SY(f.yy);if(x<-9||y<-9||x>W+9||y>H+9)continue;xb.moveTo(x+r+0.6,y);xb.arc(x,y,r+0.6,0,7)}xb.fillStyle=C.hot;xb.fill();
+    for(let b=0;b<4;b++){if(!statusOn[b])continue;xb.beginPath();for(const f of focus){if(f.b!==b)continue;const x=SX(f.x),y=SY(f.yy);if(x<-9||y<-9||x>W+9||y>H+9)continue;xb.moveTo(x+r,y);xb.arc(x,y,r,0,7)}xb.fillStyle=C.k[b];xb.fill()}}
+  paintLabelList(placeLabels(r),0);
+  // keep this frame: during a gesture it is moved and scaled instead of redrawn
+  xsn.setTransform(1,0,0,1,0,0);xsn.clearRect(0,0,snap.width,snap.height);xsn.drawImage(cb,0,0);snapT=tf;
+  box.classList.add('ready');
+}
+function drawFast(){
+  if(GL)return;
+  if(!snapT)return drawBase();
+  const dpr=devicePixelRatio||1,r=tf.k/snapT.k,dx=tf.x-snapT.x*r,dy=tf.y-snapT.y*r;
+  xb.setTransform(dpr,0,0,dpr,0,0);xb.clearRect(0,0,W,H);
+  xb.setTransform(dpr*r,0,0,dpr*r,dpr*dx,dpr*dy);xb.drawImage(snap,0,0,W,H);
+  xb.setTransform(dpr,0,0,dpr,0,0);
+}
+function crossfade(fn){
+  if(GL||RM()||!snapT){fn();return}
+  xf.setTransform(1,0,0,1,0,0);xf.clearRect(0,0,cf.width,cf.height);xf.drawImage(cb,0,0);
+  cf.style.transition='none';cf.style.opacity=1;fn();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{cf.style.transition='opacity .32s ease';cf.style.opacity=0}));
+}
+
+// Titles appear once films are far enough apart; most-voted first, no overlaps.
+let LBL=[],lblK=1;
+function placeLabels(r){
+  const sep=tf.k*s0*SP;setHint(sep>=11);lblK=tf.k;if(sep<11)return [];
+  const fs=narrow?11:12;xb.font=`500 ${fs}px Archivo, sans-serif`;
+  const cell=fs+4,grid=new Set(),cand=[],out=[];
+  const pool=focus?[...focus]:films;
+  for(const f of pool){if(!vis(f))continue;const x=SX(f.x),y=SY(f.yy);if(x>0&&y>0&&x<W-20&&y<H)cand.push([f,x,y])}
+  cand.sort((a,b)=>b[0].v-a[0].v);
+  const max=narrow?120:320;
+  for(const [f,x,y] of cand){if(out.length>=max)break;if(f===sel||f===hov)continue;
+    const full=xb.measureText(f.t).width,w=Math.min(full,160),c0=Math.floor((x+r+3)/cell),c1=Math.floor((x+r+3+w)/cell),row=Math.floor(y/cell);
+    let free=true;for(let c=c0;c<=c1&&free;c++)for(const rr of [row-1,row,row+1])if(grid.has(c+','+rr))free=false;
+    if(!free)continue;for(let c=c0;c<=c1;c++)grid.add(c+','+row);
+    out.push([f,full>160?f.t.slice(0,Math.floor(f.t.length*160/full)-1)+'…':f.t])}
+  return out;
+}
+function paintLabelList(list,t){
+  if(!list.length)return;const r=dotR(),fs=narrow?11:12;
+  xb.font=`500 ${fs}px Archivo, sans-serif`;xb.textBaseline='middle';xb.textAlign='left';xb.lineWidth=3;xb.strokeStyle=C.bg;xb.fillStyle=C.ink;
+  for(const [f,txt] of list){if(!vis(f)||f===sel||f===hov)continue;const o=wob(f,t),x=SX(f.x)+o[0]+(postered(f)?rawR()*f.sz*0.87+4:r*f.sz+3),y=SY(f.yy)+o[1];
+    if(x<-200||y<-20||x>W+20||y>H+20)continue;xb.strokeText(txt,x,y);xb.fillText(txt,x,y)}
+}
+function paintLabels(t){
+  const dpr=devicePixelRatio||1;xb.setTransform(dpr,0,0,dpr,0,0);xb.clearRect(0,0,W,H);
+  const ratio=tf.k/lblK;if(ratio>1.3||ratio<0.77||MORPH.on)return;   // mid-zoom or mid-morph: titles return when the view settles
+  paintLabelList(LBL,t)}
+
+// ---------- the living layer: every film on the GPU, each wobbling on its own ----------
+const cg=$('#gl'),cgl=$('#gll');let GLL=null,lineKey='';
+let PS=null,MAXPT=64,PSLOT=[],PFLAG=null,LHUB=null,LPOS=null,LD=null;const PTEX=[],LOADED=new Float32Array(64);
+let GL=null,PT=null,LN=null,GB={},GLn=0,LR={},LFILM=null,FLAG=null,LFLAG=null,ORD=null,LOOP=false,dirty=true,glHl=undefined;
+const glT0=performance.now(),AN={on:[1,1,1,1],dim:0,line:[1,1],lm:1};
+const ampPx=()=>(!LOOP||RM())?0:Math.min(3.4,0.45*dotR()+0.9);
+function wob(f,t){const a=ampPx();if(!a)return [0,0];const ph=f.ph,fq=f.fq;
+  return [a*(Math.sin(t*2.0*fq+ph)+0.4*Math.sin(t*3.7*fq+ph*1.7))/1.4,a*(Math.cos(t*1.7*fq+ph*1.3)+0.4*Math.cos(t*3.3*fq+ph*0.6))/1.4]}
+const WOBGL=`vec2 wob(float ph,float fq){return uAmp*vec2(sin(uT*2.0*fq+ph)+0.4*sin(uT*3.7*fq+ph*1.7),cos(uT*1.7*fq+ph*1.3)+0.4*cos(uT*3.3*fq+ph*0.6))/1.4;}
+vec4 clip(vec2 p,vec2 o){vec2 s=uTf.xy+uTf.z*(0.5*uWH+uMap.z*(p-uMap.xy))+o;return vec4(s.x/uWH.x*2.0-1.0,1.0-s.y/uWH.y*2.0,0.0,1.0);}`;
+const GHEAD=`uniform vec2 uWH;uniform vec3 uTf;uniform vec3 uMap;uniform float uT,uAmp,uDim,uMix,uTopA,uTopB;uniform vec4 uOn;`;
+const TIERVIS=`float tierVis(float a,float b){return mix(step(a+0.5,uTopA),step(b+0.5,uTopB),uMix);}`;
+const VS_PT=`attribute vec2 aPosA,aPosB;attribute vec2 aWob;attribute float aB;attribute vec2 aFlag;attribute float aSz,aRkA,aRkB,aSheet;
+${GHEAD}uniform float uDpr,uR,uRp,uLoaded[64];uniform vec3 uC0,uC1,uC2,uC3,uHot;
+varying vec3 vCol,vHotC;varying float vA,vRing,vAA;
+${WOBGL}${TIERVIS}
+void main(){vec4 e=vec4(equal(vec4(aB),vec4(0.0,1.0,2.0,3.0)));
+ float hasP=aSheet>=0.0?uLoaded[int(max(aSheet,0.0))]:0.0,poster=hasP*smoothstep(7.0,10.0,uRp*aSz);
+ float on=dot(uOn,e)*tierVis(aRkA,aRkB)*(1.0-poster);vec2 aPos=mix(aPosA,aPosB,uMix);
+ float foc=aFlag.x*uDim,breathe=uAmp>0.0?1.0+0.12*sin(uT*1.3*aWob.y+aWob.x*2.0):1.0;
+ float r=uR*aSz*breathe+foc*0.6,ring=(foc>0.5&&uR>2.2)?min(1.4,0.3*uR):0.0,size=(r+ring)*2.0+1.5;
+ gl_Position=on<0.01?vec4(2.0,2.0,2.0,1.0):clip(aPos,wob(aWob.x,aWob.y));
+ gl_PointSize=on<0.01?0.0:size*uDpr;
+ vec3 c=uC0*e.x+uC1*e.y+uC2*e.z+uC3*e.w;vCol=mix(c,uHot,aFlag.y*0.6);vHotC=uHot;
+ vA=on*mix(0.92,foc>0.5?1.0:0.035,uDim);vRing=ring>0.0?r/(r+ring+0.75):2.0;vAA=1.5/size;}`;
+const FS_PT=`precision mediump float;varying vec3 vCol,vHotC;varying float vA,vRing,vAA;
+void main(){float d=length(gl_PointCoord*2.0-1.0);float a=(1.0-smoothstep(1.0-vAA*2.0,1.0,d))*vA;if(a<0.003)discard;
+ gl_FragColor=vec4((d>vRing?vHotC:vCol)*a,a);}`;
+const VS_LN=`attribute vec2 aPos;attribute vec3 aWob;attribute float aB;attribute float aD;attribute float aFoc;attribute float aRk;
+${GHEAD}varying float vA,vD;
+${WOBGL}
+void main(){vec4 e=vec4(equal(vec4(aB),vec4(0.0,1.0,2.0,3.0)));float on=dot(uOn,e)*step(aRk+0.5,uTopB);
+ gl_Position=clip(aPos,aWob.z*wob(aWob.x,aWob.y));
+ vA=on*mix(1.0,aFoc>0.5?1.6:0.0,uDim);vD=aD*uMap.z*uTf.z;}`;
+const FS_LN=`precision mediump float;uniform vec3 uCol;uniform float uAlpha,uDash;varying float vA,vD;
+void main(){if(uDash>0.5&&mod(vD,7.0)>3.5)discard;float a=min(1.0,uAlpha*vA);if(a<0.002)discard;gl_FragColor=vec4(uCol*a,a);}`;
+// posters: one texture per poster sheet (10 x 10 posters of 80 x 120), drawn where a film is big enough
+const VS_PS=`attribute vec2 aPosA,aPosB;attribute vec2 aWob;attribute float aB;attribute vec2 aFlag;attribute float aSz,aRkA,aRkB,aCell;
+${GHEAD}uniform float uDpr,uRp,uMaxPt;uniform vec3 uC0,uC1,uC2,uC3,uHot;
+varying vec3 vCol;varying float vA,vCell,vHl,vFr;
+${WOBGL}${TIERVIS}
+void main(){vec4 e=vec4(equal(vec4(aB),vec4(0.0,1.0,2.0,3.0)));
+ float breathe=uAmp>0.0?1.0+0.05*sin(uT*1.3*aWob.y+aWob.x*2.0):1.0,pr=uRp*aSz;
+ float on=dot(uOn,e)*tierVis(aRkA,aRkB)*smoothstep(7.0,10.0,pr),foc=aFlag.x*uDim;
+ float size=min(pr*2.6*breathe,uMaxPt/uDpr);
+ gl_Position=on<0.01?vec4(2.0,2.0,2.0,1.0):clip(mix(aPosA,aPosB,uMix),wob(aWob.x,aWob.y));
+ gl_PointSize=on<0.01?0.0:size*uDpr;
+ vCol=uC0*e.x+uC1*e.y+uC2*e.z+uC3*e.w;vA=on*mix(1.0,foc>0.5?1.0:0.035,uDim);vCell=aCell;vHl=aFlag.y;vFr=1.5/size;}`;
+const FS_PS=`precision mediump float;uniform sampler2D uTex;uniform vec3 uHot;varying vec3 vCol;varying float vA,vCell,vHl,vFr;
+void main(){vec2 pc=gl_PointCoord;float u=(pc.x-1.0/6.0)*1.5,v=pc.y;if(u<0.0||u>1.0)discard;
+ vec2 cell=vec2(mod(vCell,10.0),floor(vCell/10.0));vec3 c=texture2D(uTex,(cell+vec2(clamp(u,0.01,0.99),clamp(v,0.01,0.99)))/10.0).rgb;
+ if(v>0.9)c=vCol;                                    // status colour strip along the bottom
+ if(u<vFr*1.5||u>1.0-vFr*1.5||v<vFr)c*=0.55;          // thin dark frame
+ c=mix(c,uHot,vHl*0.5);gl_FragColor=vec4(c*vA,vA);}`;
+const rgb=c=>{const m=(c.match(/[\d.]+/g)||[0,0,0]).map(Number);return c.startsWith('color(')?m.slice(0,3):m.slice(0,3).map(v=>v/255)};
+function initGL(){
+  let g=null,gl2=null;const opt={antialias:true,alpha:true,premultipliedAlpha:true};
+  try{g=cg.getContext('webgl',opt);gl2=cgl.getContext('webgl',opt)}catch(e){}
+  if(!g||!gl2)return;
+  const prog=(vs,fs,g)=>{const p=g.createProgram();
+    for(const [t,src] of [[g.VERTEX_SHADER,vs],[g.FRAGMENT_SHADER,fs]]){const sh=g.createShader(t);g.shaderSource(sh,src);g.compileShader(sh);if(!g.getShaderParameter(sh,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(sh));g.attachShader(p,sh)}
+    g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw new Error(g.getProgramInfoLog(p));
+    const u={},a={};for(let i=0;i<g.getProgramParameter(p,g.ACTIVE_UNIFORMS);i++){const n=g.getActiveUniform(p,i).name;u[n]=g.getUniformLocation(p,n)}
+    for(let i=0;i<g.getProgramParameter(p,g.ACTIVE_ATTRIBUTES);i++){const n=g.getActiveAttrib(p,i).name;a[n]=g.getAttribLocation(p,n)}return {p,u,a}};
+  try{PT=prog(VS_PT,FS_PT,g);LN=prog(VS_LN,FS_LN,gl2);PS=prog(VS_PS,FS_PS,g)}catch(e){console.warn('WebGL off:',e.message);return}
+  MAXPT=g.getParameter(g.ALIASED_POINT_SIZE_RANGE)[1]||64;
+  GL=g;GLL=gl2;buildGL(null);
+  const lost=e=>{e.preventDefault();GL=GLL=null;LOOP=false;cg.style.display=cgl.style.display='none';drawBase();drawOver()};
+  cg.addEventListener('webglcontextlost',lost);cgl.addEventListener('webglcontextlost',lost);
+}
+// One vertex per film (plus, while countries switch, the films only the old country had, fading out).
+// T: null, or how the switch starts: T.from(f) the film's old position, T.rk(f) its old rank, T.ghosts.
+let RKB=null,PRKB=null,GLm=0;
+function buildGL(T){
+  const g=GL,gl2=GLL;for(const k in GB)(k[0]==='l'?gl2:g).deleteBuffer(GB[k]);
+  PTEX.forEach(t=>{if(t&&t!=='loading')g.deleteTexture(t)});PTEX.length=0;LOADED.fill(0);
+  const n=films.length,G=T?T.ghosts:[],m=n+G.length;ORD=Int32Array.from(films.keys()).sort((a,b)=>films[b].b-films[a].b);   // grey first, owner's films on top
+  const posA=new Float32Array(m*2),posB=new Float32Array(m*2),wb=new Float32Array(m*2),bk=new Float32Array(m),sz=new Float32Array(m),rkA=new Float32Array(m),sh=new Float32Array(m);RKB=new Float32Array(m);
+  ORD.forEach((fi,i)=>{const f=films[fi],a=T?T.from(f):[f.x,f.yy];posB[2*i]=f.x;posB[2*i+1]=f.yy;posA[2*i]=a[0];posA[2*i+1]=a[1];wb[2*i]=f.ph;wb[2*i+1]=f.fq;bk[i]=f.b;sz[i]=f.sz;RKB[i]=f.rk;rkA[i]=T?T.rk(f):f.rk;sh[i]=f.ps>=0?Math.floor(f.ps/100):-1});
+  G.forEach((o,j)=>{const i=n+j;posA[2*i]=posB[2*i]=o.x;posA[2*i+1]=posB[2*i+1]=o.yy;wb[2*i]=o.ph;wb[2*i+1]=o.fq;bk[i]=o.b;sz[i]=o.sz;rkA[i]=0;RKB[i]=1e9;sh[i]=-1});
+  // poster buffer: one vertex per poster slot, so poster sheet k is the range [100k, 100k+100)
+  PSLOT=[];films.forEach(f=>{if(f.ps>=0)PSLOT[f.ps]=f});const ns=PSLOT.length;
+  const ppA=new Float32Array(ns*2),ppB=new Float32Array(ns*2),pwb=new Float32Array(ns*2),pb=new Float32Array(ns),psz=new Float32Array(ns),prkA=new Float32Array(ns).fill(1e9),pcell=new Float32Array(ns);PRKB=new Float32Array(ns).fill(1e9);PFLAG=new Float32Array(ns*2);
+  PSLOT.forEach((f,i)=>{if(!f)return;const a=T?T.from(f):[f.x,f.yy];ppB[2*i]=f.x;ppB[2*i+1]=f.yy;ppA[2*i]=a[0];ppA[2*i+1]=a[1];pwb[2*i]=f.ph;pwb[2*i+1]=f.fq;pb[i]=f.b;psz[i]=f.sz;PRKB[i]=f.rk;prkA[i]=T?T.rk(f):f.rk;pcell[i]=i%100});
+  FLAG=new Float32Array(m*2);
+  // links: film end wobbles with its film, hub end stays put
+  const L={now:[],next:[]},hubXY={};hubs.forEach(h=>hubXY[h.type+h.i]=h);
+  films.forEach((f,fi)=>{const add=(k,h)=>{if(h)L[k].push(fi,h)};
+    for(const p of f.p)add('now',hubXY['p'+p]);
+    if(f.st==='licensed'&&f.n>=0&&!f.p.includes(f.n))add('next',hubXY['p'+f.n])});
+  const nv=(L.now.length+L.next.length);   // pairs -> 2 vertices each
+  const lw=new Float32Array(nv*3),lb=new Float32Array(nv),lrk=new Float32Array(nv);LFILM=new Int32Array(nv);LHUB=new Array(nv);LFLAG=new Float32Array(nv);
+  LPOS=new Float32Array(nv*2);LD=new Float32Array(nv);
+  let v=0;for(const k of ['now','next']){const start=v,a=L[k];
+    for(let i=0;i<a.length;i+=2){const f=films[a[i]],h=a[i+1];
+      for(const end of [0,1]){lw[3*v]=f.ph;lw[3*v+1]=f.fq;lw[3*v+2]=end?0:1;lb[v]=f.b;lrk[v]=f.rk;LFILM[v]=a[i];LHUB[v]=end?h:null;v++}}
+    LR[k]=[start,v-start]}
+  fillLinePos();
+  const buf=(g,d,dyn)=>{const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,d,dyn?g.DYNAMIC_DRAW:g.STATIC_DRAW);return b};
+  GB={posA:buf(g,posA,1),posB:buf(g,posB,1),wob:buf(g,wb),b:buf(g,bk),sz:buf(g,sz),rkA:buf(g,rkA,1),rkB:buf(g,RKB),sh:buf(g,sh),flag:buf(g,FLAG,1),
+      pposA:buf(g,ppA,1),pposB:buf(g,ppB,1),pwob:buf(g,pwb),pb:buf(g,pb),psz:buf(g,psz),prkA:buf(g,prkA,1),prkB:buf(g,PRKB),pcell:buf(g,pcell),pflag:buf(g,PFLAG,1),
+      lpos:buf(gl2,LPOS,1),lwob:buf(gl2,lw),lb:buf(gl2,lb),lrk:buf(gl2,lrk),ld:buf(gl2,LD,1),lfoc:buf(gl2,LFLAG,1)};
+  GLn=n;GLm=m;lineKey='';dirty=true;
+}
+function fillLinePos(){for(let v=0;v<LFILM.length;v++){const f=films[LFILM[v]],h=LHUB[v];
+    if(h){LPOS[2*v]=h.x;LPOS[2*v+1]=h.y;LD[v]=Math.hypot(h.x-f.x,h.y-f.yy)}else{LPOS[2*v]=f.x;LPOS[2*v+1]=f.yy;LD[v]=0}}}
+function glTier(old){
+  const n=GLn,A=new Float32Array(n*2),B=new Float32Array(n*2);
+  for(let i=0;i<n;i++){const f=films[ORD[i]];A[2*i]=f.ox;A[2*i+1]=f.oy;B[2*i]=f.x;B[2*i+1]=f.yy}
+  const set=(g,b,d)=>{g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferSubData(g.ARRAY_BUFFER,0,d)};
+  set(GL,GB.posA,A);set(GL,GB.posB,B);set(GL,GB.rkA,RKB);set(GL,GB.prkA,PRKB);
+  const ns=PSLOT.length,PA=new Float32Array(ns*2),PB=new Float32Array(ns*2);
+  PSLOT.forEach((f,i)=>{if(!f)return;PA[2*i]=f.ox;PA[2*i+1]=f.oy;PB[2*i]=f.x;PB[2*i+1]=f.yy});set(GL,GB.pposA,PA);set(GL,GB.pposB,PB);
+  fillLinePos();set(GLL,GB.lpos,LPOS);set(GLL,GB.ld,LD);
+  MORPH={on:!RM(),t0:performance.now(),a:TIER_N[old],m:RM()?1:0,d:1000};AN.lm=0;lineKey='';dirty=true;
+}
+// poster sheets load when films that need them come into view at poster size
+function needPosters(){
+  if(!GL||rawR()*2<7)return;const want=new Set();
+  for(const f of films){if(f.ps<0||!vis(f)||rawR()*f.sz<7)continue;const x=SX(f.x),y=SY(f.yy);if(x>-60&&y>-60&&x<W+60&&y<H+60)want.add(Math.floor(f.ps/100))}
+  const c=CUR;for(const k of want){if(PTEX[k])continue;PTEX[k]='loading';const im=new Image();
+    im.onload=()=>{if(!GL||c!==CUR)return;const g=GL,t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+      g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,im);
+      for(const [p,v] of [[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,p,v);
+      PTEX[k]=t;LOADED[k]=1;dirty=true};
+    im.onerror=()=>{if(c===CUR)PTEX[k]=null};im.src=`${BASE}posters/${String(k).padStart(2,'0')}.jpg`}
+}
+const postered=f=>f.ps>=0&&LOADED[Math.floor(f.ps/100)]&&rawR()*f.sz>=8.5;
+function glFlags(){
+  if(!GL)return;const hub=glHl||null,fset=focus;
+  if(fset||hub){for(let i=0;i<GLn;i++){const f=films[ORD[i]];
+      if(fset)FLAG[2*i]=fset.has(f)?1:0;
+      FLAG[2*i+1]=!hub?0:hub.type==='p'?(f.p.includes(hub.i)?1:0):(f.m===hub.m?0.38:0)}
+    if(fset){const fi=new Uint8Array(films.length);films.forEach((f,i)=>{if(fset.has(f))fi[i]=1});for(let v=0;v<LFILM.length;v++)LFLAG[v]=fi[LFILM[v]]}}
+  else for(let i=0;i<GLn;i++)FLAG[2*i+1]=0;   // focus cleared: keep the old flags while it fades out
+  {const idx=new Map();ORD.forEach((fi,i)=>idx.set(fi,i));const fiOf=new Map(films.map((f,i)=>[f,i]));
+   PSLOT.forEach((f,i)=>{if(!f)return;const j=idx.get(fiOf.get(f));PFLAG[2*i]=FLAG[2*j];PFLAG[2*i+1]=FLAG[2*j+1]})}
+  GL.bindBuffer(GL.ARRAY_BUFFER,GB.pflag);GL.bufferSubData(GL.ARRAY_BUFFER,0,PFLAG);
+  GL.bindBuffer(GL.ARRAY_BUFFER,GB.flag);GL.bufferSubData(GL.ARRAY_BUFFER,0,FLAG);
+  GLL.bindBuffer(GLL.ARRAY_BUFFER,GB.lfoc);GLL.bufferSubData(GLL.ARRAY_BUFFER,0,LFLAG);dirty=true;lineKey='';
+}
+function glUse(g,P,t,amp,attrs,on){g.useProgram(P.p);const U=P.u;
+  g.uniform2f(U.uWH,W,H);g.uniform3f(U.uTf,tf.x,tf.y,tf.k);g.uniform3f(U.uMap,EX.cx,EX.cy,s0);g.uniform1f(U.uT,t);g.uniform1f(U.uAmp,amp);g.uniform1f(U.uDim,AN.dim);g.uniform4f(U.uOn,...AN.on);
+  g.uniform1f(U.uMix,MORPH.on?MORPH.m:1);g.uniform1f(U.uTopA,MORPH.on?MORPH.a:TIER_N[TIER]);g.uniform1f(U.uTopB,TIER_N[TIER]);
+  for(const [name,b,size] of attrs){const l=P.a[name];if(l==null||l<0)continue;g.bindBuffer(g.ARRAY_BUFFER,b);g.enableVertexAttribArray(l);g.vertexAttribPointer(l,size,g.FLOAT,false,0,0);on.push(l)}}
+function glStart(g,c){g.viewport(0,0,c.width,c.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA)}
+// links: about 80,000 long lines, so they are redrawn only when the view, filters or colours change
+function renderLines(){
+  const key=[tf.x,tf.y,tf.k,W,H,AN.on,AN.dim,AN.line,AN.lm,TIER,CUR,C.ink,C.hot].join();if(key===lineKey)return;lineKey=key;
+  const g=GLL,dpr=devicePixelRatio||1,on=[];glStart(g,cgl);
+  glUse(g,LN,0,0,[['aPos',GB.lpos,2],['aWob',GB.lwob,3],['aB',GB.lb,1],['aD',GB.ld,1],['aFoc',GB.lfoc,1],['aRk',GB.lrk,1]],on);
+  const shown=Math.min(GLn,TIER_N[TIER]),a0=Math.min(0.12,3.5/Math.sqrt(shown))*(dpr>=1.5?1:0.7)*AN.lm;
+  for(const [k,c,a,dash] of [['now',C.ink,a0*AN.line[0],0],['next',C.hot,Math.min(0.4,a0*3)*AN.line[1],1]]){
+    if(a<0.001||!LR[k][1])continue;g.uniform3f(LN.u.uCol,...rgb(c));g.uniform1f(LN.u.uAlpha,a);g.uniform1f(LN.u.uDash,dash);g.drawArrays(g.LINES,LR[k][0],LR[k][1])}
+  while(on.length)g.disableVertexAttribArray(on.pop());
+}
+function renderGL(t){
+  renderLines();
+  const g=GL,dpr=devicePixelRatio||1,on=[];glStart(g,cg);
+  const cols=()=>{C.k.forEach((c,i)=>g.uniform3f(g.getUniformLocation(g.getParameter(g.CURRENT_PROGRAM),'uC'+i),...rgb(c)))};
+  glUse(g,PT,t,ampPx(),[['aPosA',GB.posA,2],['aPosB',GB.posB,2],['aWob',GB.wob,2],['aB',GB.b,1],['aFlag',GB.flag,2],['aSz',GB.sz,1],['aRkA',GB.rkA,1],['aRkB',GB.rkB,1],['aSheet',GB.sh,1]],on);
+  g.uniform1f(PT.u.uDpr,dpr);g.uniform1f(PT.u.uR,dotR());g.uniform1f(PT.u.uRp,rawR());g.uniform1fv(PT.u['uLoaded[0]'],LOADED);
+  cols();g.uniform3f(PT.u.uHot,...rgb(C.hot));
+  g.drawArrays(g.POINTS,0,GLm);while(on.length)g.disableVertexAttribArray(on.pop());
+  if(rawR()*2>=7&&PSLOT.length){   // posters, one sheet texture at a time
+    glUse(g,PS,t,ampPx(),[['aPosA',GB.pposA,2],['aPosB',GB.pposB,2],['aWob',GB.pwob,2],['aB',GB.pb,1],['aFlag',GB.pflag,2],['aSz',GB.psz,1],['aRkA',GB.prkA,1],['aRkB',GB.prkB,1],['aCell',GB.pcell,1]],on);
+    g.uniform1f(PS.u.uDpr,dpr);g.uniform1f(PS.u.uRp,rawR());g.uniform1f(PS.u.uMaxPt,MAXPT);cols();g.uniform3f(PS.u.uHot,...rgb(C.hot));
+    g.activeTexture(g.TEXTURE0);g.uniform1i(PS.u.uTex,0);
+    for(let k=0;k*100<PSLOT.length;k++){const tx=PTEX[k];if(!tx||tx==='loading')continue;g.bindTexture(g.TEXTURE_2D,tx);g.drawArrays(g.POINTS,k*100,Math.min(100,PSLOT.length-k*100))}
+    while(on.length)g.disableVertexAttribArray(on.pop())}
+}
+let lastF=0;
+function frame(now){
+  if(!LOOP)return;requestAnimationFrame(frame);
+  const dt=lastF?Math.min(100,now-lastF):16;lastF=now;const k=RM()?1:1-Math.exp(-dt/120);let moving=false;
+  const ease=(a,b)=>{const v=a+(b-a)*k;if(Math.abs(b-v)<0.003)return b;moving=true;return v};
+  for(let i=0;i<4;i++)AN.on[i]=ease(AN.on[i],statusOn[i]?1:0);
+  AN.dim=ease(AN.dim,focus?1:0);['now','next'].forEach((key,i)=>AN.line[i]=ease(AN.line[i],lineOn[key]?1:0));
+  if(MORPH.on){const p=Math.min(1,(now-MORPH.t0)/(MORPH.d||1000));MORPH.m=d3.easeCubicInOut(p);moving=true;if(p>=1){MORPH.on=false;MORPH.m=1;if(MORPH.c){MORPH.c=false;GLm=GLn;HGHOST=[]}drawBase()}}
+  AN.lm=MORPH.on?0:ease(AN.lm,1);
+  if(RM()&&!dirty&&!moving)return;     // reduced motion: draw only when something changed
+  dirty=false;const t=(now-glT0)/1000;
+  renderGL(t);paintLabels(t);paintOver(t);
+}
+function startLoop(){if(!GL||LOOP)return;LOOP=true;lastF=0;requestAnimationFrame(frame)}
+window.netState=()=>({webgl:!!GL,animating:LOOP,films:GLn,drawn:GLm,country:CUR,morph:MORPH.on,k:tf.k});
+
+const LOGOS=new Map();
+function drawHubs(cx,t=0){
+  const fs=narrow?12:14,boxes=[];
+  const fits=(x,y,w,h)=>{if(boxes.some(b=>x<b[0]+b[2]&&b[0]<x+w&&y<b[1]+b[3]&&b[1]<y+h))return false;boxes.push([x,y,w,h]);return true};
+  const live=LOOP&&!RM();
+  const cm=MORPH.on&&MORPH.c?MORPH.m:1;
+  [...hubs.map(h=>[h,cm<1&&h.ox==null?cm:1]),...(cm<1?HGHOST.map(h=>[h,1-cm]):[])].sort((a,b)=>b[0].n-a[0].n).forEach(([h,al])=>{if(al<0.02)return;
+    const mv=cm<1&&h.ox!=null,x=SX(mv?h.ox+(h.x-h.ox)*cm:h.x),y=SY(mv?h.oy+(h.y-h.oy)*cm:h.y),hot=(hov===h||sel===h);cx.globalAlpha=al;
+    const r=hubR(h)*(live?1+0.035*Math.sin(t*1.4+h.i*1.7):1)*(hot?1.15:1),img=h.type==='p'&&h.img;
+    boxes.push([x-r-2,y-r-2,2*r+4,2*r+4]);
+    if(img&&img.complete&&img.naturalWidth){const s=2*r,rad=s*0.24;
+      cx.save();cx.shadowColor='rgba(0,0,0,.28)';cx.shadowBlur=hot?14:6;cx.shadowOffsetY=2;cx.beginPath();cx.roundRect(x-r,y-r,s,s,rad);cx.fillStyle=C.ink;cx.fill();cx.restore();
+      cx.save();cx.beginPath();cx.roundRect(x-r,y-r,s,s,rad);cx.clip();cx.drawImage(img,x-r,y-r,s,s);cx.restore();
+      cx.beginPath();cx.roundRect(x-r,y-r,s,s,rad);cx.lineWidth=hot?3:1.5;cx.strokeStyle=hot?C.hot:C.ink;cx.stroke()}
+    else{cx.beginPath();cx.arc(x,y,r,0,7);
+    if(h.type==='p'){cx.fillStyle=hot?C.hot:C.ink;cx.fill()}else{cx.fillStyle=C.bg;cx.fill();cx.lineWidth=2;cx.strokeStyle=hot?C.hot:C.ink;cx.stroke()}}
+    const name=shortName(h.name);
+    cx.font=`${h.type==='p'?600:500} ${h.type==='p'?fs:fs-1}px Archivo, sans-serif`;cx.lineWidth=4;cx.strokeStyle=C.bg;cx.fillStyle=h.type==='p'?C.ink:C.mute;
+    if(h.type==='p'){const c=Math.cos(h.a),s=Math.sin(h.a);cx.textAlign=Math.abs(c)<0.3?'center':c>0?'left':'right';cx.textBaseline=Math.abs(c)<0.3?(s>0?'top':'bottom'):'middle';
+      const ro=img?r*1.25+5:r+7,lx=x+c*ro,ly=y+s*ro,w=cx.measureText(name).width;fits(cx.textAlign==='left'?lx:cx.textAlign==='right'?lx-w:lx-w/2,ly-fs,w,fs*2);cx.strokeText(name,lx,ly);cx.fillText(name,lx,ly)}
+    else{const w=cx.measureText(name).width;if(!(hot||fits(x-w/2,y+r+4,w,fs+2)))return;cx.textAlign='center';cx.textBaseline='top';cx.strokeText(name,x,y+r+4);cx.fillText(name,x,y+r+4)}});
+  cx.globalAlpha=1;return boxes;
+}
+
+// blob labels: which services a blob's films are on, while zoomed out enough to see blobs as wholes
+function drawCombos(cx,boxes){
+  if(labelsShown)return;const k=s0*tf.k,fs=narrow?11:12;
+  if(MORPH.on)return;
+  const iso=$('#hp').value===''?-1:+$('#hp').value;
+  for(const c of COMBOL){if(c.p.length<2||(iso>=0&&!c.p.includes(iso)))continue;const n=comboN(c);if(n<(TIER===0?8:30))continue;
+    const rpx=Math.sqrt(n)*SP*0.55*k;if(rpx<15)continue;
+    const x=SX(c.x),y=SY(c.y);if(x<-50||y<-20||x>W+50||y>H+20)continue;
+    const lic=c.cnt[1]&&statusOn[1]?Math.round(100*c.cnt[1]/n):0,l1=c.short,l2=fmt(n)+(n===1?' film':' films')+(lic>=5?` · ${lic}% likely to move`:'');
+    cx.font=`700 ${fs}px Archivo, sans-serif`;const w1=cx.measureText(l1).width;cx.font=`500 ${fs-1}px Archivo, sans-serif`;const w=Math.max(w1,cx.measureText(l2).width);
+    const bx=x-w/2-4,by=y-fs-2,bw=w+8,bh=2*fs+6;
+    if(boxes.some(b=>bx<b[0]+b[2]&&b[0]<bx+bw&&by<b[1]+b[3]&&b[1]<by+bh))continue;boxes.push([bx,by,bw,bh]);
+    cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=4;cx.strokeStyle=C.bg;cx.lineJoin='round';
+    cx.font=`700 ${fs}px Archivo, sans-serif`;cx.fillStyle=C.ink;cx.strokeText(l1,x,y-fs/2);cx.fillText(l1,x,y-fs/2);
+    cx.font=`500 ${fs-1}px Archivo, sans-serif`;cx.fillStyle=C.mute;cx.strokeText(l2,x,y+fs/2+1);cx.fillText(l2,x,y+fs/2+1)}
+}
+let animT0=0,animRaf=0,hovT0=0;
+function animateSel(){animT0=performance.now();if(RM())return;if(LOOP)return;cancelAnimationFrame(animRaf);const loop=()=>{drawOver();if(performance.now()-animT0<1500)animRaf=requestAnimationFrame(loop)};animRaf=requestAnimationFrame(loop)}
+const elastic=d3.easeElasticOut.amplitude(1).period(0.4);
+function drawOver(){if(LOOP){dirty=true;return}paintOver(0)}
+function paintOver(t){
+  xo.clearRect(0,0,W,H);
+  const now=performance.now(),r=dotR(),fs=narrow?12:14,el=RM()?9999:now-animT0;
+  const mark=(f,strong)=>{const o=wob(f,t),l=filmLinks(f,[1,1,1],o);const p=strong?d3.easeCubicOut(Math.min(1,el/480)):1;
+    strokeLinks(xo,l[2],C.mute,0.9,strong?1.4:1,null,p);strokeLinks(xo,l[0],C.ink,0.95,strong?2:1.4,null,p);strokeLinks(xo,l[1],C.hot,1,strong?2.4:1.8,[6,4],p);
+    const rr=r*f.sz,pp=at(f),x=SX(pp[0])+o[0],y=SY(pp[1])+o[1],pop=RM()?1:0.55+0.45*elastic(Math.min(1,(now-(strong?animT0:hovT0))/900));
+    if(strong&&el<1500){const ph=(el%750)/750;xo.beginPath();xo.arc(x,y,r+4+ph*18,0,7);xo.globalAlpha=1-ph;xo.lineWidth=2;xo.strokeStyle=C.hot;xo.stroke();xo.globalAlpha=1}
+    const pst=postered(f),pr=rawR()*f.sz;
+    if(pst){const w=pr*1.73*pop+4,h=pr*2.6*pop+4;xo.lineWidth=strong?3:2;xo.strokeStyle=strong?C.hot:C.ink;xo.strokeRect(x-w/2,y-h/2,w,h)}
+    else{xo.beginPath();xo.arc(x,y,(rr+3)*pop+(strong?1:0),0,7);xo.fillStyle=C.k[f.b];xo.fill();xo.lineWidth=2;xo.strokeStyle=C.ink;xo.stroke()}
+    const lx=pst?x+pr*0.87+6:x+rr+7,ly=pst?y-pr*1.3+8:y-12;
+    xo.font=`600 ${fs}px Archivo, sans-serif`;xo.textAlign='left';xo.textBaseline='middle';xo.lineWidth=5;xo.strokeStyle=C.bg;xo.strokeText(f.t,lx,ly);xo.fillStyle=C.ink;xo.fillText(f.t,lx,ly)};
+  const hub=hov&&hov.type?hov:(sel&&sel.type?sel:null);
+  const hl=hub||(hov&&!hov.type?COMBOS.get(hov.m):null);
+  if(GL){if(hl!==glHl){glHl=hl;glFlags()}}
+  else if(hub){const r2=Math.max(r,1.6);xo.beginPath();
+    for(const f of films){if(!vis(f)||!f.p.includes(hub.i))continue;const x=SX(f.x),y=SY(f.yy);if(x<0||y<0||x>W||y>H)continue;xo.moveTo(x+r2+1,y);xo.arc(x,y,r2+1,0,7)}
+    xo.fillStyle=C.hot;xo.globalAlpha=0.55;xo.fill();xo.globalAlpha=1}
+  if(sel&&sel.id!=null&&!sel.type)mark(sel,true);
+  if(hov&&!hov.type&&hov!==sel)mark(hov,false);
+  drawCombos(xo,drawHubs(xo,t));
+  drawMini();
+}
+
+// ---------- minimap ----------
+const mm=$('#mini'),xm=mm.getContext('2d'),mmImg=document.createElement('canvas');let MM={m:1,w:0,h:0};
+const MX=x=>MM.w/2+MM.m*(x-EX.cx),MY=y=>MM.h/2+MM.m*(y-EX.cy);
+function buildMini(){
+  const w=mm.clientWidth,h=mm.clientHeight;if(!w||!films.length)return;const dpr=devicePixelRatio||1;
+  for(const c of [mm,mmImg]){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
+  MM={m:Math.min(w/EX.w,h/EX.h)*0.9,w,h};
+  const c=mmImg.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+  for(let b=3;b>=0;b--){if(!statusOn[b])continue;c.fillStyle=C.k[b];c.globalAlpha=0.8;for(const f of films)if(f.b===b)c.fillRect(MX(f.x),MY(f.yy),1,1)}
+  c.globalAlpha=1;c.fillStyle=C.ink;for(const h of hubs)if(h.type==='p'){c.beginPath();c.arc(MX(h.x),MY(h.y),2.5,0,7);c.fill()}
+}
+function drawMini(){
+  if(!MM.w||mm.offsetParent===null)return;const dpr=devicePixelRatio||1;
+  xm.setTransform(1,0,0,1,0,0);xm.clearRect(0,0,mm.width,mm.height);xm.drawImage(mmImg,0,0);xm.setTransform(dpr,0,0,dpr,0,0);
+  const sx=X=>(tf.invertX(X)-W/2)/s0+EX.cx,sy=Y=>(tf.invertY(Y)-H/2)/s0+EX.cy;
+  let ax=MX(sx(0)),ay=MY(sy(0)),bx=MX(sx(W)),by=MY(sy(H));
+  ax=Math.max(1,ax);ay=Math.max(1,ay);bx=Math.min(MM.w-1,bx);by=Math.min(MM.h-1,by);
+  if(bx-ax<4){const c=(ax+bx)/2;ax=c-2;bx=c+2}if(by-ay<4){const c=(ay+by)/2;ay=c-2;by=c+2}
+  xm.fillStyle=C.hot;xm.globalAlpha=0.1;xm.fillRect(ax,ay,bx-ax,by-ay);xm.globalAlpha=1;xm.lineWidth=2;xm.strokeStyle=C.hot;xm.strokeRect(ax,ay,bx-ax,by-ay);
+}
+{let drag=false,moved=false;
+ const at=e=>{const r=mm.getBoundingClientRect();return [EX.cx+(e.clientX-r.left-MM.w/2)/MM.m,EX.cy+(e.clientY-r.top-MM.h/2)/MM.m]};
+ mm.addEventListener('pointerdown',e=>{e.stopPropagation();drag=true;moved=false;mm.setPointerCapture(e.pointerId)});
+ mm.addEventListener('pointermove',e=>{if(!drag)return;moved=true;const [x,y]=at(e);zsel.interrupt();zsel.call(zoom.transform,tFor(x,y,tf.k))});
+ mm.addEventListener('pointerup',e=>{if(!drag)return;drag=false;if(!moved){const [x,y]=at(e);flyTo(x,y,Math.max(tf.k,1.5))}});
+ mm.addEventListener('wheel',e=>e.stopPropagation());}
+
+function pick(e){
+  const rc=cb.getBoundingClientRect(),X=e.clientX-rc.left,Y=e.clientY-rc.top;
+  for(const h of hubs)if(Math.hypot(SX(h.x)-X,SY(h.y)-Y)<=hubR(h)+6)return h;
+  const sx=(tf.invertX(X)-W/2)/s0+EX.cx,sy=(tf.invertY(Y)-H/2)/s0+EX.cy,rad=Math.max(10,dotR()+4)/(s0*tf.k);
+  const f=qt.find(sx,sy,rad);return f&&vis(f)?f:null;
+}
+cb.addEventListener('mousemove',e=>{if(!films.length)return;const h=pick(e);if(h!==hov){hov=h;hovT0=performance.now();drawOver()}
+  if(!h)return hideTip();
+  if(h.type)showTip(e,`<b>${esc(h.name)}</b><br>${fmt(h.n)} films · click for details`);
+  else{const c=nextText(h),cb2=COMBOS.get(h.m);showTip(e,`<b>${esc(h.t)}</b> ${esc(h.y)}<br>Now on: ${esc(h.p.map(p=>PN[p]).join(', '))}<br>${esc(c.t)}<br><span style="opacity:.75">Blob: ${esc(cb2.name)} · ${fmt(cb2.list.length)} films</span>`)}});
+cb.addEventListener('mouseleave',()=>{hov=null;hideTip();drawOver()});
+cb.addEventListener('click',e=>{if(!films.length)return;const h=pick(e);if(!h)return;h.type?selectHub(h):selectFilm(h,false)});
+
+const coarse=matchMedia('(pointer: coarse)').matches;
+let vel=[],glideRaf=0;
+const stopGlide=()=>{if(glideRaf){cancelAnimationFrame(glideRaf);glideRaf=0}};
+function glide(vx,vy){if(RM())return;let last=performance.now();
+  const step=now=>{const dt=Math.min(32,now-last);last=now;const d=Math.pow(0.93,dt/16);vx*=d;vy*=d;
+    if(Math.hypot(vx,vy)<0.03){glideRaf=0;return}zsel.call(zoom.translateBy,vx*dt/tf.k,vy*dt/tf.k);glideRaf=requestAnimationFrame(step)};
+  glideRaf=requestAnimationFrame(step)}
+const zoom=d3.zoom().scaleExtent([0.6,60])
+  .filter(e=>e.type==='wheel'||e.type.startsWith('touch')||!e.button)
+  .on('start',e=>{if(e.sourceEvent){stopGlide();vel=[]}})
+  .on('zoom',e=>{tf=e.transform;hideTip();
+    const se=e.sourceEvent;if(se&&/move/.test(se.type)){vel.push([performance.now(),tf.x,tf.y]);if(vel.length>6)vel.shift()}
+    drawFast();drawOver();
+    if(performance.now()-lastFull>450&&snapT&&Math.abs(Math.log(tf.k/snapT.k))>0.8)drawBase();
+    clearTimeout(idleT);idleT=setTimeout(()=>{drawBase();drawOver()},120)})
+  .on('end',e=>{const se=e.sourceEvent;if(!se||!/up|end/.test(se.type)||vel.length<2)return;
+    const now=performance.now(),v=vel.filter(p=>now-p[0]<90);vel=[];if(v.length<2)return;
+    const [t0,x0,y0]=v[0],[t1,x1,y1]=v[v.length-1],dt=Math.max(8,t1-t0),vx=(x1-x0)/dt,vy=(y1-y0)/dt;
+    if(Math.hypot(vx,vy)>0.25)glide(vx,vy)});
+const zsel=d3.select(cb).call(zoom);
+const zhint=$('#zhint');let labelsShown=false;
+function setHint(labels){labelsShown=labels;
+  zhint.textContent=(coarse?'Drag to pan · pinch to zoom':'Scroll to zoom · drag to pan · arrow keys and + − also work · / to search')+(labels?'':' · zoom in to read titles')}
+const fsb=$('#fsb'),exEl=$('#ex');
+if(!document.fullscreenEnabled)fsb.style.display='none';
+const toggleFS=()=>{const p=document.fullscreenElement?document.exitFullscreen():exEl.requestFullscreen();p&&p.catch&&p.catch(()=>{fsb.style.display='none'})};
+fsb.addEventListener('click',toggleFS);
+document.addEventListener('fullscreenchange',()=>{fsb.textContent=document.fullscreenElement?'⤡':'⤢';fsb.setAttribute('aria-label',document.fullscreenElement?'Exit full screen':'Full screen');setHint(labelsShown)});
+// the part of the map not covered by the film card
+function viewArea(){const c=$('#card');if(c.hidden)return {cx:W/2,cy:H/2,w:W,h:H};
+  const r=c.getBoundingClientRect(),b=box.getBoundingClientRect();
+  if(r.width>=b.width*0.9){const top=Math.max(120,r.top-b.top);return {cx:W/2,cy:110+(top-110)/2,w:W,h:Math.max(80,top-110)}}
+  const left=r.left-b.left;return {cx:left/2,cy:H/2,w:left,h:H}}
+const tFor=(x,y,k,v=viewArea())=>d3.zoomIdentity.translate(v.cx-k*(W/2+s0*(x-EX.cx)),v.cy-k*(H/2+s0*(y-EX.cy))).scale(k);
+function goTo(t,ms){stopGlide();zsel.interrupt();if(RM())zsel.call(zoom.transform,t);else zsel.transition().duration(ms).ease(d3.easeCubicInOut).call(zoom.transform,t)}
+const flyTo=(x,y,k)=>{const t=tFor(x,y,k),d=Math.hypot(t.x-tf.x,t.y-tf.y)/Math.max(W,H)/Math.max(1,Math.min(t.k,tf.k))+Math.abs(Math.log2(k/tf.k))*0.35;goTo(t,Math.min(1600,Math.max(450,380+d*380)))};
+function fitFilms(list){
+  list=list.filter(vis);if(!list.length)return;
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(const f of list){if(f.x<x0)x0=f.x;if(f.x>x1)x1=f.x;if(f.yy<y0)y0=f.yy;if(f.yy>y1)y1=f.yy}
+  const v=viewArea(),k=Math.max(0.6,Math.min(40,0.8*Math.min(v.w/((x1-x0)*s0+40),(v.h-120)/((y1-y0)*s0+40))));flyTo((x0+x1)/2,(y0+y1)/2,k)}
+const zoomBy=(f,ms)=>{stopGlide();if(RM())zsel.call(zoom.scaleBy,f);else zsel.transition().duration(ms).ease(d3.easeCubicOut).call(zoom.scaleBy,f)};
+$('#zin').addEventListener('click',()=>zoomBy(1.8,320));
+$('#zout').addEventListener('click',()=>zoomBy(1/1.8,320));
+$('#zre').addEventListener('click',()=>goTo(d3.zoomIdentity,650));
+box.addEventListener('keydown',e=>{if(e.target!==box||!films.length)return;const st=Math.round(Math.min(W,H)/5),m={ArrowLeft:[st,0],ArrowRight:[-st,0],ArrowUp:[0,st],ArrowDown:[0,-st]};
+  if(m[e.key]){e.preventDefault();stopGlide();const [dx,dy]=m[e.key];if(RM())zsel.call(zoom.translateBy,dx/tf.k,dy/tf.k);else zsel.transition().duration(240).ease(d3.easeCubicOut).call(zoom.translateBy,dx/tf.k,dy/tf.k)}
+  else if(e.key==='+'||e.key==='='){e.preventDefault();zoomBy(1.6,260)}
+  else if(e.key==='-'||e.key==='_'){e.preventDefault();zoomBy(1/1.6,260)}
+  else if(e.key==='0'){e.preventDefault();goTo(d3.zoomIdentity,650)}
+  else if(e.key==='f'||e.key==='F'){e.preventDefault();toggleFS()}});
+$('#tier').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTier(+b.dataset.t)});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)){e.preventDefault();q.focus()}});
+
+// ---------- card ----------
+function setHash(h){try{history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}}
+function selectFilm(f,fly){if(!f)return;if(f.rk>=TIER_N[TIER])setTier(TIER_N.findIndex(n=>f.rk<n));if(!vis(f)){statusOn[f.b]=true;syncChips();buildMini()}sel=f;setHash('film-'+f.id);renderCard();drawBase();drawOver();animateSel();if(fly)flyTo(f.x,f.yy,Math.max(tf.k,16/(s0*SP)))}
+function clearSel(){sel=null;setHash('');$('#hp').value='';applyFocus();renderCard();drawOver()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sel&&document.activeElement!==q)clearSel()});
+function selectHub(h){if(sel===h){clearSel();goTo(d3.zoomIdentity,650);return}sel=h;setHash('');
+  $('#hp').value=h.i;
+  applyFocus();renderCard();drawOver();if(focus)fitFilms([...focus])}
+const sameRoute=f=>{
+  const pool=films.filter(x=>x!==f&&vis(x)&&(f.st==='licensed'&&f.n>=0?x.st==='licensed'&&x.n===f.n&&x.p.some(p=>f.p.includes(p)):x.m===f.m));
+  return {list:pool.sort((a,b)=>b.v-a.v).slice(0,6),n:pool.length,
+    label:f.st==='licensed'&&f.n>=0?`Also licensed on ${PN[f.p[0]]}${f.p.length>1?' and others':''}, heading to ${PN[f.n]}`:`Also on exactly ${COMBOS.get(f.m).name}`}};
+function renderCard(){
+  const c=$('#card');
+  c.hidden=!sel;if(!sel)return;
+  if(sel.type){const isP=true,list=films.filter(f=>f.p.includes(sel.i));
+    const cnt=[0,0,0,0];list.forEach(f=>cnt[f.b]++);
+    const extra=isP?(()=>{const leaving=list.filter(f=>f.st==='licensed'&&f.n>=0&&f.n!==sel.i).length,arriving=films.filter(f=>f.st==='licensed'&&f.n===sel.i&&!f.p.includes(sel.i)).length;
+      return `<div><dt>Licensed films likely to leave</dt><dd>${fmt(leaving)}</dd></div><div><dt>Films elsewhere likely heading here</dt><dd>${fmt(arriving)}</dd></div>`})()
+      :`<div><dt>Own service in ${CN}</dt><dd>${GH[sel.i]>=0?esc(PN[GH[sel.i]]):'None'}</dd></div>`;
+    const top=[...list].sort((a,b)=>b.v-a.v).slice(0,6);
+    c.innerHTML=`<button class="x" id="clearsel" aria-label="Close">×</button><h3>${esc(sel.name)}</h3><p class="sub">${isP?'Streaming service':'Owner group'} · ${fmt(list.length)} films</p><dl>
+      <div><dt>Make-up</dt><dd>${cnt.map((v,i)=>v?`<div><span class="dot k${i}"></span>${esc(STLABEL[i])}: ${fmt(v)} <span class="note">(${Math.round(100*v/list.length)}%)</span></div>`:'').join('')}</dd></div>${extra}
+      <div><dt>Most popular here</dt><dd><ul class="same">${top.map(f=>`<li><button data-id="${f.id}">${esc(f.t)} <small>${esc(f.y)}</small></button></li>`).join('')}</ul></dd></div></dl>`;return}
+  const f=sel,nt=nextText(f),h=HIST[f.id]||[],sr=sameRoute(f);
+  const to=f.n>=0?`<span class="to k${nt.k}"><span class="lab">${f.b===0||f.st==='exclusive'?'Stays on':f.c==='medium'?'Likely next':'Possibly next'}</span>${esc(PN[f.n])}</span>`:`<span class="to k3"><span class="lab">Next</span>No prediction</span>`;
+  c.innerHTML=`<button class="x" id="clearsel" aria-label="Close">×</button>
+   <div class="ficha"><div class="poster" id="poster" aria-hidden="true"><span>${esc(f.t.slice(0,1))}</span></div>
+    <div class="fhead"><h3>${esc(f.t)}</h3><p class="sub" id="fsub">${esc(f.y)}</p>
+     <div class="rate" id="rate"><b>–</b><span>Rating<br>loading…</span></div></div></div>
+   <dl class="facts" id="facts"></dl>
+   <dl>
+   <div class="route"><span><span class="lab">Now on</span><span class="chips">${f.p.map(p=>`<span class="pc">${esc(PN[p])}</span>`).join('')}</span></span><span class="arr" aria-hidden="true">→</span>${to}</div>
+   <div><dt>Why</dt><dd>${esc(why(f))}</dd></div>
+   <div><dt>Status</dt><dd><span class="dot k${f.b}"></span>${esc(STLABEL[f.b])}</dd></div>
+   <div><dt>Moves recorded</dt><dd>${h.length?`<ul class="hist">${h.map(m=>`<li><time>${esc(dfmt(m[0]))}</time>${m[2]>0?'Arrived on':'Left'} ${esc(PN[m[1]])}</li>`).join('')}</ul>`:`<span class="note">None since tracking began on ${esc(dfmt(D.first))}.</span>`}</dd></div>
+   ${sr.list.length?`<div><dt>${esc(sr.label)} (${fmt(sr.n)})</dt><dd><ul class="same">${sr.list.map(x=>`<li><button data-id="${x.id}">${esc(x.t)} <small>${esc(x.y)}</small></button></li>`).join('')}</ul></dd></div>`:''}
+  </dl><p class="note">Rating, poster and details from TMDB · link to this film: add <b>#film-${f.id}</b> to the page address</p>`;
+  fillSheet(f);
+}
+// the film sheet (poster, rating, credits) lives in 64 small files, fetched when a film is opened
+const SHEET=new Map(),REGION=(()=>{try{return new Intl.DisplayNames(['en'],{type:'region'})}catch(e){return null}})();
+const sheetFor=id=>{const k=CUR+String(id%64).padStart(2,'0');if(!SHEET.has(k))SHEET.set(k,fetch(`${BASE}sheet/${k.slice(-2)}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{SHEET.delete(k);return null}));return SHEET.get(k)};
+async function fillSheet(f){
+  const sh=await sheetFor(f.id);if(sel!==f)return;
+  const d=sh&&sh[f.id],rate=$('#rate');
+  if(!d){rate.innerHTML='<span>No rating available</span>';return}
+  const [orig,mins,ctry,dirs,cast,genres,rating,votes,pos]=d;
+  rate.innerHTML=votes>=5?`<b>${rating.toFixed(1)}</b><span>TMDB rating<br>${fmt(votes)} votes</span>`:`<b>–</b><span>Not enough<br>votes yet</span>`;
+  rate.classList.toggle('lo',votes>=5&&rating<5.5);rate.classList.toggle('hi',votes>=5&&rating>=7);
+  const parts=[f.y,mins?`${mins} min`:'',ctry.map(c=>REGION?REGION.of(c):c).join(', ')].filter(Boolean);$('#fsub').textContent=parts.join(' · ');
+  if(pos){const p=$('#poster');p.innerHTML='';p.style.backgroundImage=`url(${BASE}posters/${String(pos[0]).padStart(2,'0')}.jpg)`;p.style.backgroundPosition=`-${(pos[1]%10)*80}px -${Math.floor(pos[1]/10)*120}px`;p.classList.add('has')}
+  const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`:'';
+  $('#facts').innerHTML=row('Original title',orig)+row(dirs.length>1?'Directors':'Director',dirs.join(', '))+row('Cast',cast.join(', '))+row('Genre',genres.join(', '))+row('Production',[f.s,GK[f.g]!=='indie'&&GN[f.g]!==f.s?`part of ${GN[f.g]}`:''].filter(Boolean).join(', '));
+}
+$('#card').addEventListener('click',e=>{const a=e.target.closest('[data-id]');if(a){e.preventDefault();selectFilm(byId.get(+a.dataset.id),true)}
+  if(e.target.id==='clearsel')clearSel()});
+
+// ---------- search with suggestions ----------
+const q=$('#q'),sug=$('#sug');let sugItems=[],sugAt=-1;
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function suggest(){const t=norm(q.value.trim());
+  if(t.length<2){sug.classList.remove('on');q.setAttribute('aria-expanded','false');sugItems=[];return}
+  sugItems=films.filter(f=>norm(f.t).includes(t)).slice(0,8);sugAt=-1;
+  sug.innerHTML=sugItems.length?sugItems.map((f,i)=>`<li role="option" id="sg${i}" data-i="${i}" aria-selected="false">${esc(f.t)} <small>${esc(f.y)} · ${esc(f.p.map(p=>PN[p]).join(', '))}</small></li>`).join(''):'<li aria-disabled="true">No film with that title</li>';
+  sug.classList.add('on');q.setAttribute('aria-expanded','true')}
+q.addEventListener('input',suggest);
+q.addEventListener('keydown',e=>{if(!sugItems.length)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sugAt=(sugAt+(e.key==='ArrowDown'?1:-1)+sugItems.length)%sugItems.length;
+    sug.querySelectorAll('li').forEach((li,i)=>li.setAttribute('aria-selected',i===sugAt));q.setAttribute('aria-activedescendant','sg'+sugAt)}
+  if(e.key==='Enter'){e.preventDefault();choose(sugItems[Math.max(0,sugAt)])}
+  if(e.key==='Escape'){sug.classList.remove('on')}});
+sug.addEventListener('mousedown',e=>{const li=e.target.closest('li[data-i]');if(li){e.preventDefault();choose(sugItems[+li.dataset.i])}});
+q.addEventListener('blur',()=>setTimeout(()=>sug.classList.remove('on'),150));
+function choose(f){if(!f)return;sug.classList.remove('on');q.value=f.t;selectFilm(f,true);q.blur()}
+
+// ---------- highlight filters ----------
+function applyFocus(extra){
+  const p=$('#hp').value;
+  if(extra){focus=new Set(films.filter(extra.fn));focusLabel=extra.label}
+  else if(p===''){focus=null;focusLabel=''}
+  else{focus=new Set(films.filter(f=>f.p.includes(+p)));focusLabel=PN[+p]}
+  $('#hp').classList.toggle('on',p!=='');
+  crossfade(drawBase);drawOver();
+}
+['#hp'].forEach(s=>$(s).addEventListener('input',()=>{if(sel&&sel.type)sel=null;applyFocus();renderCard();drawOver();if(focus)fitFilms([...focus]);else goTo(d3.zoomIdentity,650)}));
+for(const [id,key] of [['#tnow','now'],['#tnext','next']])$(id).addEventListener('click',e=>{lineOn[key]=!lineOn[key];e.currentTarget.setAttribute('aria-pressed',lineOn[key]);crossfade(drawBase);drawOver()});
+function syncChips(){document.querySelectorAll('.schip').forEach(b=>b.setAttribute('aria-pressed',statusOn[+b.dataset.b]))}
+$('#stchips').addEventListener('click',e=>{const b=e.target.closest('.schip');if(!b)return;const i=+b.dataset.b;
+  if(statusOn[i]&&statusOn.filter(Boolean).length===1)return; // keep at least one status visible
+  statusOn[i]=!statusOn[i];syncChips();if(sel&&!sel.type&&!vis(sel)){sel=null;setHash('');renderCard()}hov=null;buildMini();crossfade(drawBase);drawOver()});
+
+async function getData(c,prog){if(DATA[c])return DATA[c];
+  const res=await fetch(COUNTRIES[c].base+'data.json');if(!res.ok)throw new Error(res.status);
+  const reader=res.body.getReader(),parts=[];let got=0;
+  for(;;){const {done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;prog&&prog(got)}
+  const buf=new Uint8Array(got);let o=0;parts.forEach(p=>{buf.set(p,o);o+=p.length});
+  return DATA[c]=JSON.parse(new TextDecoder().decode(buf))}
+// everything on the page that names the country or its services
+function setupCountry(){
+  CN=D.country||COUNTRIES[CUR].name;BASE=COUNTRIES[CUR].base;document.title='Streaming Map '+CN;
+  $('#brand').title=`Every film on ${D.platforms.length} streaming services in ${CN}: where it is, who owns it, and where it is likely to go next. Updated weekly.`;
+  document.querySelectorAll('#ctry button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===CUR));
+  $('#snap').textContent='updated '+dfmt(D.date);
+  $('#hp').innerHTML='<option value="">All services</option>'+PK.map((_,i)=>`<option value="${i}">${esc(PN[i])}</option>`).join('');
+  $('#stchips').innerHTML=STLABEL.map((l,i)=>`<button class="schip k${i}" data-b="${i}" aria-pressed="${statusOn[i]}" title="Show or hide these films"><i></i>${esc(l)} <small></small></button>`).join('');
+  hubs.forEach(h=>{const p=h.type==='p'&&D.platforms[h.i];if(!p||!p[2])return;const src=BASE+p[2];
+    if(!LOGOS.has(src)){const im=new Image();im.onload=()=>{dirty=true;if(!LOOP)drawOver()};im.src=src;LOGOS.set(src,im)}h.img=LOGOS.get(src)});
+  $('#tier [data-t="2"]').textContent='All '+fmt(films.length);
+}
+// Switching country: films on both move from where they were to where they are, the others fade
+async function switchCountry(c){
+  if(c===CUR||!COUNTRIES[c]||SWITCHING||!films.length)return;SWITCHING=true;
+  const btn=$(`#ctry [data-c="${c}"]`),label=btn.textContent;btn.setAttribute('aria-busy','true');
+  let d;try{d=await getData(c,got=>{btn.textContent=`${(got/1048576).toFixed(1)} MB`})}
+  catch(e){btn.textContent=label;btn.removeAttribute('aria-busy');SWITCHING=false;btn.title='Could not load. Try again.';return}
+  btn.textContent=label;btn.removeAttribute('aria-busy');btn.title='';
+  if(MORPH.on){MORPH.on=false;MORPH.m=1}
+  align(d);
+  const oldBy=byId,oldTop=TIER_N[TIER],oldHubs=hubs,hp=$('#hp').value,hpKey=hp===''?null:PK[+hp],
+        selId=sel&&!sel.type?sel.id:null,selKey=sel&&sel.type==='p'?PK[sel.i]:null;
+  CUR=c;D=d;decode();setupCountry();applyTier();
+  for(const f of films){const o=oldBy.get(f.id);f.ox=o?o.x:f.x;f.oy=o?o.yy:f.yy}
+  for(const h of hubs){const o=oldHubs.find(x=>x.type===h.type&&x.id===h.id);h.ox=o?o.x:null;h.oy=o?o.y:null}
+  const ghosts=[];if(!RM())for(const o of oldBy.values())if(o.rk<oldTop&&!byId.has(o.id))ghosts.push(o);
+  HGHOST=RM()?[]:oldHubs.filter(o=>!hubs.some(h=>h.type===o.type&&h.id===o.id));
+  if(GL){buildGL({ghosts,from:f=>[f.ox,f.oy],rk:f=>{const o=oldBy.get(f.id);return o?o.rk:1e9}});glHl=undefined;
+    MORPH={on:!RM(),t0:performance.now(),a:oldTop,m:RM()?1:0,d:1700,c:!RM()};AN.lm=0;if(RM())GLm=GLn}
+  else HGHOST=[];
+  // keep what was picked when the other country has it too
+  hov=null;sel=null;const f=selId!=null?byId.get(selId):null;if(f&&vis(f))sel=f;
+  const ki=k=>k==null?-1:PK.indexOf(k);
+  if(ki(selKey)>=0)sel=hubs.find(h=>h.type==='p'&&h.i===ki(selKey));
+  $('#hp').value=ki(hpKey)>=0?ki(hpKey):'';
+  setHash(sel&&!sel.type?'film-'+sel.id:'');
+  try{localStorage.setItem('smap-country',c)}catch(e){}
+  applyFocus();renderCard();buildMini();drawBase();drawOver();
+  SWITCHING=false;
+}
+$('#ctry').addEventListener('click',e=>{const b=e.target.closest('button');if(b)switchCountry(b.dataset.c)});
+for(const ev of ['pointerenter','focusin'])$('#ctry').addEventListener(ev,()=>{for(const c in COUNTRIES)if(c!==CUR)getData(c).catch(()=>{})});
+
+async function load(){
+  try{const c=localStorage.getItem('smap-country');if(COUNTRIES[c])CUR=c}catch(e){}
+  try{D=await getData(CUR,got=>{$('#load').textContent=`Loading film data… ${(got/1048576).toFixed(1)} MB`})}
+  catch(err){$('#load').textContent='The film data could not be loaded. Reload the page to try again.';return}
+  align(D);decode();$('#load').remove();setupCountry();
+  {const xs=[...films.map(f=>f.x),...hubs.map(h=>h.x)],ys=[...films.map(f=>f.yy),...hubs.map(h=>h.y)];
+   const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);EX={cx:(x0+x1)/2,cy:(y0+y1)/2,w:x1-x0,h:y1-y0}}
+  try{const t=+localStorage.getItem('smap-tier');if(t>=0&&t<=2)TIER=t}catch(e){}
+  applyTier();
+  readColors();
+  renderCard();
+  initGL();
+  const netRO=new ResizeObserver(resize);netRO.observe(box);
+  startLoop();
+  const themeMO=new MutationObserver(()=>{readColors();buildMini();drawBase();drawOver()});themeMO.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class','style']});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readColors();buildMini();drawBase();drawOver()});
+  document.fonts?.ready.then(()=>{drawBase();drawOver()});
+  const hm=/^#film-(\d+)$/.exec(location.hash);if(hm&&byId.get(+hm[1]))requestAnimationFrame(()=>selectFilm(byId.get(+hm[1]),true));
+}
+load();
+}
+</script>
+</body>
+</html>
