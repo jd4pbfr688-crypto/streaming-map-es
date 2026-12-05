@@ -45,6 +45,9 @@ Needs Python 3.11+ and Node 18+ (`npm install` once, for the layout).
 1. **Availability** (`smap/tmdb.py`): every film TMDB lists for each service in the country
    (subscription, free or ad-supported; rent and buy don't count). Listings are split by release
    date to get past TMDB's 10,000-result cap. Data comes from JustWatch via TMDB.
+   TMDB's listing does not tie the subscription filter to the service asked for (a film streaming
+   on Netflix shows up under every store that rents it), so every film found, and every film of the
+   previous week, is then confirmed against its own provider list; only confirmed services count.
 2. **Snapshot and moves** (`smap/history.py`): each run is saved as `data/snapshots/DATE.csv` and
    compared with the previous one. A film missing from a listing is double-checked against its own
    provider list before it counts as having left. Moves go to `data/moves.csv`. If a service loses

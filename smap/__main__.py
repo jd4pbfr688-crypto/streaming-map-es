@@ -30,28 +30,27 @@ def update(day, allow_drop=False):
     for p, ids in avail.items():
         for i in ids:
             by_film.setdefault(i, set()).add(p)
-    log(f"{len(by_film)} films on {len(avail)} services")
+    log(f"{len(by_film)} films listed on {len(avail)} services")
 
     prev_days = [d for d in history.snapshot_dates() if d < day]
-    if prev_days:
-        prev = history.read_snapshot(prev_days[-1])
-        prev_count = {p: 0 for p in PLATFORMS}
-        for ps in prev.values():
-            for p in ps:
-                prev_count[p] += 1
-        for p, ids in avail.items():
-            if prev_count[p] and len(ids) < (1 - MAX_DROP) * prev_count[p] and not allow_drop:
-                sys.exit(f"{PLATFORMS[p][0]} fell from {prev_count[p]} to {len(ids)} films in a week: "
+    prev = history.read_snapshot(prev_days[-1]) if prev_days else {}
+    # TMDB's listing does not tie the "subscription" filter to the service asked for: a film streaming on
+    # Netflix is listed under every service that only rents it. So every film found, and every film of last
+    # week (a listing can also skip a film), is confirmed against its own provider list, which is the truth.
+    check = sorted(set(by_film) | set(prev))
+    log(f"Confirming {len(check)} films against their own service lists")
+    now = dict(zip(check, tmdb.many(tmdb.current_platforms, check)))
+    listed = sum(len(ps) for ps in by_film.values())
+    by_film = {fid: ps for fid, ps in now.items() if ps}
+    log(f"{len(by_film)} films confirmed on a service ({listed} listings, {sum(map(len, by_film.values()))} confirmed)")
+
+    if prev:
+        count = lambda snap: {p: sum(1 for ps in snap.values() if p in ps) for p in PLATFORMS}
+        before, after = count(prev), count(by_film)
+        for p in PLATFORMS:
+            if before[p] and after[p] < (1 - MAX_DROP) * before[p] and not allow_drop:
+                sys.exit(f"{PLATFORMS[p][0]} fell from {before[p]} to {after[p]} films in a week: "
                          "probably a data glitch, so nothing was saved. Re-run later, or pass --allow-drop.")
-        arrivals, departures = history.diff(prev, by_film)
-        # A film missing from this week's listing may just have been skipped by paging:
-        # confirm each departure against the film's own provider list.
-        log(f"Checking {len(departures)} possible departures")
-        check = sorted({fid for fid, _ in departures})
-        now = dict(zip(check, tmdb.many(tmdb.current_platforms, check)))
-        for fid, p in departures:
-            if p in now.get(fid, set()):
-                by_film.setdefault(fid, set()).add(p)  # still there: keep it in the snapshot
         arrivals, departures = history.diff(prev, by_film)
         log(f"Moves since {prev_days[-1]}: {len(arrivals)} arrivals, {len(departures)} departures")
         history.append_moves(day, arrivals, departures)
