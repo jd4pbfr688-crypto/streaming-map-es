@@ -127,3 +127,10 @@ def current_platforms(mid):
 def many(fn, items, workers=12):
     with ThreadPoolExecutor(workers) as pool:
         return list(pool.map(fn, items))
+
+
+def provider_logos():
+    """{platform key: TMDB logo path} for the tracked services (first provider id of each)."""
+    res = (get("/watch/providers/movie", watch_region=REGION) or {}).get("results", [])
+    by_id = {r["provider_id"]: r.get("logo_path") for r in res}
+    return {key: by_id.get(pids[0]) for key, (_, pids) in PLATFORMS.items() if by_id.get(pids[0])}

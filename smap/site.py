@@ -1,8 +1,8 @@
 """Build site/data.json (compact) and the precomputed network layout."""
-import json, subprocess
+import json, subprocess, urllib.request
 from collections import defaultdict
 
-from . import history, store
+from . import history, store, tmdb
 from .config import DATA, PLATFORMS, ROOT, SITE, REGION
 from .model import Rules, predict
 
@@ -35,6 +35,7 @@ def build_site(day, log=print):
     pi, gi = {k: i for i, k in enumerate(pkeys)}, {k: i for i, k in enumerate(gkeys)}
 
     pos = layout(films, pkeys, gkeys, rules, log)
+    logos = ensure_logos(log)
 
     studios, si = [], {}
     rows = []
@@ -58,7 +59,7 @@ def build_site(day, log=print):
 
     out = {
         "region": REGION, "date": day, "first": dates[0], "snapshots": len(dates),
-        "platforms": [[k, PLATFORMS[k][0]] for k in pkeys],
+        "platforms": [[k, PLATFORMS[k][0], logos.get(k)] for k in pkeys],
         "groups": [[k, rules.name(k), rules.home(k)] for k in gkeys],
         "hubs": pos["hubs"], "ring": pos["ring"], "spacing": pos["spacing"],
         "statuses": STATUSES, "confs": CONFS, "studios": studios,
@@ -72,6 +73,28 @@ def build_site(day, log=print):
     SITE.mkdir(exist_ok=True)
     (SITE / "data.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
     log(f"Wrote site/data.json ({(SITE / 'data.json').stat().st_size // 1024} KB, {len(rows)} films)")
+
+
+LOGOS = SITE / "logos"
+IMG = "https://image.tmdb.org/t/p/w154"
+
+
+def ensure_logos(log):
+    """Service logos from TMDB, downloaded once into site/logos/. Returns {platform key: relative path}."""
+    LOGOS.mkdir(parents=True, exist_ok=True)
+    have = {p.stem: p for p in LOGOS.glob("*.png")}
+    missing = [k for k in PLATFORMS if k not in have]
+    if missing:
+        try:
+            paths = tmdb.provider_logos()
+            for k in missing:
+                if k in paths:
+                    with urllib.request.urlopen(IMG + paths[k], timeout=30) as r:
+                        (LOGOS / f"{k}.png").write_bytes(r.read())
+                    log(f"Logo saved for {k}")
+        except Exception as e:  # logos are decoration: never fail the build for them
+            log(f"Logos not updated: {e}")
+    return {p.stem: f"logos/{p.name}" for p in sorted(LOGOS.glob("*.png"))}
 
 
 def layout(films, pkeys, gkeys, rules, log):
