@@ -1,5 +1,5 @@
 """Build site/data.json (compact) and the precomputed network layout."""
-import json, shutil, subprocess, urllib.request
+import json, subprocess, urllib.request
 from collections import defaultdict
 
 from . import history, ring, store, tmdb
@@ -76,10 +76,6 @@ def build_site(day, log=print):
         "outcomes": sc["outcomes"][-300:],
     }
     SITE.mkdir(exist_ok=True)
-    page = ROOT / "site"
-    if SITE != page:  # one page for every country: it reads the country from data.json
-        for name in ("index.html", "d3.min.js"):
-            shutil.copyfile(page / name, SITE / name)
     (SITE / "data.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
     log(f"Wrote {SITE.name}/data.json ({(SITE / 'data.json').stat().st_size // 1024} KB, {len(rows)} films)")
 

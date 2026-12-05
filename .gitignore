@@ -8,8 +8,7 @@ site/data.json
 site/sheet/
 site-fr/data.json
 site-fr/sheet/
-# copied from site/ at build time: the one page serves every country
-site-fr/index.html
-site-fr/d3.min.js
+# local preview only: the published page serves France from fr/
+site/fr
 data-fr/layout-in.json
 data-fr/layout-out.json

@@ -32,7 +32,11 @@ h1,h3{font-family:"Archivo Narrow",Archivo,sans-serif;font-weight:700;line-heigh
 #fade{opacity:0;pointer-events:none}#over{pointer-events:none}
 .ovtop{position:absolute;left:12px;top:12px;right:72px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;z-index:3;pointer-events:none}
 .ovtop>*{pointer-events:auto}
-.brand{font-size:22px;background:var(--red);color:var(--onred);padding:0 14px;min-height:44px;display:flex;align-items:center;border-radius:8px;cursor:help;white-space:nowrap}
+.brand{font:700 22px/1.05 "Archivo Narrow",Archivo,sans-serif;background:var(--red);color:var(--onred);padding:0 5px 0 14px;min-height:44px;display:flex;align-items:center;gap:10px;border-radius:8px;white-space:nowrap}
+.brand h1{font:inherit;cursor:help}
+.cty{display:inline-flex;gap:2px;background:rgba(0,0,0,.22);border-radius:6px;padding:3px}
+.cty button{font:inherit;font-size:.82em;color:var(--onred);background:none;border:0;border-radius:4px;padding:0 9px;min-height:32px;cursor:pointer;opacity:.82}
+.cty button:hover{opacity:1}.cty button[aria-pressed=true]{background:var(--onred);color:var(--red);opacity:1}.cty button[aria-busy=true]{cursor:progress}
 .ovtop input,.ovtop select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.08)}
 .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);box-shadow:0 2px 10px rgba(0,0,0,.08);overflow:hidden}
 .seg button{font:inherit;font-size:14px;border:0;background:none;color:var(--ink);min-height:41px;padding:0 12px;cursor:pointer;white-space:nowrap}.seg button+button{border-left:1.5px solid var(--line)}
@@ -81,7 +85,7 @@ a{color:inherit}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);z-index:4;background:var(--soft)}
 .ex:fullscreen{background:var(--soft)}
 @media(max-width:900px){.brand{font-size:18px}.ovtop select{flex:1 1 30%}.search{flex-basis:100%;max-width:none;order:2}}
-@media(max-width:600px){.seg{flex:1 1 100%;order:2}.seg button{flex:1;padding:0 6px;font-size:13px}.ovtop{right:12px}.brand{font-size:16px;padding:0 10px}.search{order:0;flex:1 1 140px}.ovtop select{order:1;flex:1 1 40%}
+@media(max-width:600px){.seg{flex:1 1 100%;order:2}.seg button{flex:1;padding:0 6px;font-size:13px}.ovtop{right:12px}.brand{font-size:16px;padding:0 4px 0 10px;gap:6px}.search{order:0;flex:1 1 140px}.ovtop select{order:1;flex:1 1 40%}
  #mini{display:none}.zhint{display:none}
  .ovleg{right:0;left:0;padding:0 12px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;pointer-events:auto;gap:6px}.chiprow{flex-wrap:nowrap;flex:0 0 auto}.schip,.lchip{flex:0 0 auto}
  .zb{top:auto;bottom:80px;flex-direction:row}.zb .btn{min-width:40px;min-height:40px}
@@ -97,7 +101,7 @@ a{color:inherit}
    <canvas id="gll" aria-hidden="true"></canvas><canvas id="gl" aria-hidden="true"></canvas><canvas id="base" role="img" aria-label="Network of films connected to streaming services and owner groups. Search for a film to open its card."></canvas><canvas id="fade" aria-hidden="true"></canvas><canvas id="over" aria-hidden="true"></canvas>
    <canvas id="mini" title="Overview: click or drag to move the view" aria-label="Overview map: click or drag to move the view"></canvas>
    <div class="ovtop">
-    <h1 class="brand" id="brand" title="Every film on the main streaming services in Spain: where it is, who owns it, and where it is likely to go next. Updated weekly.">Films streaming in&nbsp;<span id="cname">Spain</span></h1>
+    <div class="brand"><h1 id="brand" title="Every film on the main streaming services: where it is, who owns it, and where it is likely to go next. Updated weekly.">Films streaming in</h1><span class="cty" id="ctry" role="group" aria-label="Country"><button data-c="es" aria-pressed="true">Spain</button><button data-c="fr" aria-pressed="false">France</button></span></div>
     <div class="search"><input id="q" type="search" placeholder="Find a film" aria-label="Find a film or studio" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug"><ul class="sug" id="sug" role="listbox"></ul></div>
     <select id="hp" aria-label="Highlight a service"></select>
     <div class="seg" id="tier" role="group" aria-label="How many films to show"><button data-t="0" aria-pressed="true">Top 1,000</button><button data-t="1" aria-pressed="false">Top 5,000</button><button data-t="2" aria-pressed="false">All</button></div>
@@ -131,6 +135,8 @@ const showTip=(e,html)=>{tip.innerHTML=html;tip.style.opacity=1;const x=Math.min
 const hideTip=()=>{tip.style.opacity=0};
 const dfmt=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 
+// each country is its own data set; the page starts on the last one viewed
+const COUNTRIES={es:{base:'',name:'Spain'},fr:{base:'fr/',name:'France'}},DATA={};let CUR='es',BASE='',REF=null,HGHOST=[],SWITCHING=false;
 let CN='Spain',D,PK=[],PN=[],GK=[],GN=[],GH=[],films=[],byId=new Map(),hubs=[],HIST={};
 let sel=null,hov=null,focus=null,focusLabel='',mapActive=true;
 const statusOn=[true,true,true,true],lineOn={now:true,next:true};
@@ -139,6 +145,7 @@ const vis=f=>statusOn[f.b]&&f.rk<TIER_N[TIER];
 
 // ---------- data ----------
 function decode(){
+  byId=new Map();
   PK=D.platforms.map(p=>p[0]);PN=D.platforms.map(p=>p[1]);
   GK=D.groups.map(g=>g[0]);GN=D.groups.map(g=>g[1]);GH=D.groups.map(g=>g[2]==null?-1:PK.indexOf(g[2]));
   films=D.films.map(r=>{const p=[];for(let i=0;i<PK.length;i++)if(r[5]&(1<<i))p.push(i);
@@ -156,6 +163,20 @@ function decode(){
   for(const c of COMBOS.values()){
     c.name=c.p.length===1?PN[c.p[0]]+' only':c.p.map(p=>PN[p]).join(' + ');c.short=c.p.length===1?SHORT(c.p[0])+' only':c.p.map(SHORT).join(' + ')}
 }
+// The second country loaded is turned (and mirrored if that fits better) so the services both countries
+// share start close to where they were: switching countries then reads as films moving, not a new picture.
+function align(d){if(d.aligned)return;d.aligned=true;
+  const P=new Map(d.hubs.filter(h=>h.type==='p').map(h=>[h.id,h]));
+  if(!REF){REF=P;return}
+  let best=null;for(const fl of [1,-1]){let s1=0,s2=0;
+    for(const [id,a] of REF){const b=P.get(id);if(!b)continue;const by=fl*b.y;s1+=a.x*b.x+a.y*by;s2+=a.y*b.x-a.x*by}
+    const sc=Math.hypot(s1,s2);if(!best||sc>best.sc)best={sc,fl,th:Math.atan2(s2,s1)}}
+  if(!best.sc)return;
+  const c=Math.cos(best.th),s=Math.sin(best.th),fl=best.fl,T=(x,y)=>[x*c-fl*y*s,x*s+fl*y*c];
+  for(const r of d.films){const p=T(r[10],r[11]);r[10]=p[0];r[11]=p[1]}
+  for(const t of d.tiers||[])for(let i=0;i<t.xy.length;i+=2){const p=T(t.xy[i],t.xy[i+1]);t.xy[i]=p[0];t.xy[i+1]=p[1]}
+  for(const h of d.hubs){const p=T(h.x,h.y);h.x=p[0];h.y=p[1];h.a=Math.atan2(h.y,h.x)}
+}
 const posIn=(f,t)=>t===0?(f.p1000||f.pa):t===1?(f.p5000||f.pa):f.pa;
 function tierCombos(){const med=a=>{a.sort((x,y)=>x-y);return a[a.length>>1]};
   for(const c of COMBOS.values()){const l=c.list.filter(f=>f.rk<TIER_N[TIER]);c.cnt=[0,0,0,0];l.forEach(f=>c.cnt[f.b]++);c.nT=l.length;
@@ -166,7 +187,7 @@ function applyTier(){SP=SPS[TIER];for(const f of films){const p=posIn(f,TIER);f.
   const cnt=[0,0,0,0];films.forEach(f=>{if(f.rk<TIER_N[TIER])cnt[f.b]++});document.querySelectorAll('.schip small').forEach((el,i)=>el.textContent=fmt(cnt[i]));
   document.querySelectorAll('#tier button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===TIER))}
 let MORPH={on:false,t0:0,a:1e9,m:1};
-function setTier(t){if(t===TIER||!films.length)return;const old=TIER;
+function setTier(t){if(t===TIER||!films.length||(MORPH.on&&MORPH.c))return;const old=TIER;
   for(const f of films){f.ox=f.x;f.oy=f.yy}
   TIER=t;applyTier();try{localStorage.setItem('smap-tier',t)}catch(e){}
   if(sel&&!sel.type&&!vis(sel)){sel=null;setHash('');renderCard()}hov=null;
@@ -189,7 +210,7 @@ const why=f=>{const G=GN[f.g],P=f.n>=0?PN[f.n]:'';
   if(f.st==='original')return `Made by ${G} for its own service.`;
   if(f.st==='home')return `On ${P}, the service of its owner (${G}). Owners usually keep their films on their own service.`;
   if(f.st==='exclusive')return `A recent film found only on ${P}: usually a platform original or a worldwide acquisition, which tends to stay put for years.`;
-  if(f.st==='licensed'&&f.n>=0&&GH[f.g]===f.n)return `${f.lead?'Made':'Co-produced'} by ${f.s||G}${f.s&&f.s!==G?` (${G})`:''}, which runs ${P}. Licensed films usually return to the owner's service when the deal ends.${f.lead?'':' Lower confidence: the group is not the lead producer, so it may not hold the rights in ${CN}.'}`;
+  if(f.st==='licensed'&&f.n>=0&&GH[f.g]===f.n)return `${f.lead?'Made':'Co-produced'} by ${f.s||G}${f.s&&f.s!==G?` (${G})`:''}, which runs ${P}. Licensed films usually return to the owner's service when the deal ends.${f.lead?'':` Lower confidence: the group is not the lead producer, so it may not hold the rights in ${CN}.`}`;
   if(f.st==='licensed'&&f.n>=0)return `${G} has no service in ${CN}; most of its other films here are on ${P}.`;
   if(f.st==='licensed')return `${G} has no service in ${CN} and its films here are spread across services.`;
   return 'An independent or local film: each licence is negotiated separately, so there is no pattern to predict from.';
@@ -314,14 +335,14 @@ function wob(f,t){const a=ampPx();if(!a)return [0,0];const ph=f.ph,fq=f.fq;
 const WOBGL=`vec2 wob(float ph,float fq){return uAmp*vec2(sin(uT*2.0*fq+ph)+0.4*sin(uT*3.7*fq+ph*1.7),cos(uT*1.7*fq+ph*1.3)+0.4*cos(uT*3.3*fq+ph*0.6))/1.4;}
 vec4 clip(vec2 p,vec2 o){vec2 s=uTf.xy+uTf.z*(0.5*uWH+uMap.z*(p-uMap.xy))+o;return vec4(s.x/uWH.x*2.0-1.0,1.0-s.y/uWH.y*2.0,0.0,1.0);}`;
 const GHEAD=`uniform vec2 uWH;uniform vec3 uTf;uniform vec3 uMap;uniform float uT,uAmp,uDim,uMix,uTopA,uTopB;uniform vec4 uOn;`;
-const TIERVIS=`float tierVis(float rk){return mix(step(rk+0.5,uTopA),step(rk+0.5,uTopB),uMix);}`;
-const VS_PT=`attribute vec2 aPosA,aPosB;attribute vec2 aWob;attribute float aB;attribute vec2 aFlag;attribute float aSz,aRk,aSheet;
+const TIERVIS=`float tierVis(float a,float b){return mix(step(a+0.5,uTopA),step(b+0.5,uTopB),uMix);}`;
+const VS_PT=`attribute vec2 aPosA,aPosB;attribute vec2 aWob;attribute float aB;attribute vec2 aFlag;attribute float aSz,aRkA,aRkB,aSheet;
 ${GHEAD}uniform float uDpr,uR,uRp,uLoaded[64];uniform vec3 uC0,uC1,uC2,uC3,uHot;
 varying vec3 vCol,vHotC;varying float vA,vRing,vAA;
 ${WOBGL}${TIERVIS}
 void main(){vec4 e=vec4(equal(vec4(aB),vec4(0.0,1.0,2.0,3.0)));
  float hasP=aSheet>=0.0?uLoaded[int(max(aSheet,0.0))]:0.0,poster=hasP*smoothstep(7.0,10.0,uRp*aSz);
- float on=dot(uOn,e)*tierVis(aRk)*(1.0-poster);vec2 aPos=mix(aPosA,aPosB,uMix);
+ float on=dot(uOn,e)*tierVis(aRkA,aRkB)*(1.0-poster);vec2 aPos=mix(aPosA,aPosB,uMix);
  float foc=aFlag.x*uDim,breathe=uAmp>0.0?1.0+0.12*sin(uT*1.3*aWob.y+aWob.x*2.0):1.0;
  float r=uR*aSz*breathe+foc*0.6,ring=(foc>0.5&&uR>2.2)?min(1.4,0.3*uR):0.0,size=(r+ring)*2.0+1.5;
  gl_Position=on<0.01?vec4(2.0,2.0,2.0,1.0):clip(aPos,wob(aWob.x,aWob.y));
@@ -340,13 +361,13 @@ void main(){vec4 e=vec4(equal(vec4(aB),vec4(0.0,1.0,2.0,3.0)));float on=dot(uOn,
 const FS_LN=`precision mediump float;uniform vec3 uCol;uniform float uAlpha,uDash;varying float vA,vD;
 void main(){if(uDash>0.5&&mod(vD,7.0)>3.5)discard;float a=min(1.0,uAlpha*vA);if(a<0.002)discard;gl_FragColor=vec4(uCol*a,a);}`;
 // posters: one texture per poster sheet (10 x 10 posters of 80 x 120), drawn where a film is big enough
-const VS_PS=`attribute vec2 aPosA,aPosB;attribute vec2 aWob;attribute float aB;attribute vec2 aFlag;attribute float aSz,aRk,aCell;
+const VS_PS=`attribute vec2 aPosA,aPosB;attribute vec2 aWob;attribute float aB;attribute vec2 aFlag;attribute float aSz,aRkA,aRkB,aCell;
 ${GHEAD}uniform float uDpr,uRp,uMaxPt;uniform vec3 uC0,uC1,uC2,uC3,uHot;
 varying vec3 vCol;varying float vA,vCell,vHl,vFr;
 ${WOBGL}${TIERVIS}
 void main(){vec4 e=vec4(equal(vec4(aB),vec4(0.0,1.0,2.0,3.0)));
  float breathe=uAmp>0.0?1.0+0.05*sin(uT*1.3*aWob.y+aWob.x*2.0):1.0,pr=uRp*aSz;
- float on=dot(uOn,e)*tierVis(aRk)*smoothstep(7.0,10.0,pr),foc=aFlag.x*uDim;
+ float on=dot(uOn,e)*tierVis(aRkA,aRkB)*smoothstep(7.0,10.0,pr),foc=aFlag.x*uDim;
  float size=min(pr*2.6*breathe,uMaxPt/uDpr);
  gl_Position=on<0.01?vec4(2.0,2.0,2.0,1.0):clip(mix(aPosA,aPosB,uMix),wob(aWob.x,aWob.y));
  gl_PointSize=on<0.01?0.0:size*uDpr;
@@ -369,14 +390,25 @@ function initGL(){
     for(let i=0;i<g.getProgramParameter(p,g.ACTIVE_ATTRIBUTES);i++){const n=g.getActiveAttrib(p,i).name;a[n]=g.getAttribLocation(p,n)}return {p,u,a}};
   try{PT=prog(VS_PT,FS_PT,g);LN=prog(VS_LN,FS_LN,gl2);PS=prog(VS_PS,FS_PS,g)}catch(e){console.warn('WebGL off:',e.message);return}
   MAXPT=g.getParameter(g.ALIASED_POINT_SIZE_RANGE)[1]||64;
-  const n=films.length;ORD=Int32Array.from(films.keys()).sort((a,b)=>films[b].b-films[a].b);   // grey first, owner's films on top
-  const pos=new Float32Array(n*2),wb=new Float32Array(n*2),bk=new Float32Array(n),sz=new Float32Array(n),rkA=new Float32Array(n),sh=new Float32Array(n);
-  ORD.forEach((fi,i)=>{const f=films[fi];pos[2*i]=f.x;pos[2*i+1]=f.yy;wb[2*i]=f.ph;wb[2*i+1]=f.fq;bk[i]=f.b;sz[i]=f.sz;rkA[i]=f.rk;sh[i]=f.ps>=0?Math.floor(f.ps/100):-1});
+  GL=g;GLL=gl2;buildGL(null);
+  const lost=e=>{e.preventDefault();GL=GLL=null;LOOP=false;cg.style.display=cgl.style.display='none';drawBase();drawOver()};
+  cg.addEventListener('webglcontextlost',lost);cgl.addEventListener('webglcontextlost',lost);
+}
+// One vertex per film (plus, while countries switch, the films only the old country had, fading out).
+// T: null, or how the switch starts: T.from(f) the film's old position, T.rk(f) its old rank, T.ghosts.
+let RKB=null,PRKB=null,GLm=0;
+function buildGL(T){
+  const g=GL,gl2=GLL;for(const k in GB)(k[0]==='l'?gl2:g).deleteBuffer(GB[k]);
+  PTEX.forEach(t=>{if(t&&t!=='loading')g.deleteTexture(t)});PTEX.length=0;LOADED.fill(0);
+  const n=films.length,G=T?T.ghosts:[],m=n+G.length;ORD=Int32Array.from(films.keys()).sort((a,b)=>films[b].b-films[a].b);   // grey first, owner's films on top
+  const posA=new Float32Array(m*2),posB=new Float32Array(m*2),wb=new Float32Array(m*2),bk=new Float32Array(m),sz=new Float32Array(m),rkA=new Float32Array(m),sh=new Float32Array(m);RKB=new Float32Array(m);
+  ORD.forEach((fi,i)=>{const f=films[fi],a=T?T.from(f):[f.x,f.yy];posB[2*i]=f.x;posB[2*i+1]=f.yy;posA[2*i]=a[0];posA[2*i+1]=a[1];wb[2*i]=f.ph;wb[2*i+1]=f.fq;bk[i]=f.b;sz[i]=f.sz;RKB[i]=f.rk;rkA[i]=T?T.rk(f):f.rk;sh[i]=f.ps>=0?Math.floor(f.ps/100):-1});
+  G.forEach((o,j)=>{const i=n+j;posA[2*i]=posB[2*i]=o.x;posA[2*i+1]=posB[2*i+1]=o.yy;wb[2*i]=o.ph;wb[2*i+1]=o.fq;bk[i]=o.b;sz[i]=o.sz;rkA[i]=0;RKB[i]=1e9;sh[i]=-1});
   // poster buffer: one vertex per poster slot, so poster sheet k is the range [100k, 100k+100)
   PSLOT=[];films.forEach(f=>{if(f.ps>=0)PSLOT[f.ps]=f});const ns=PSLOT.length;
-  const ppos=new Float32Array(ns*2),pwb=new Float32Array(ns*2),pb=new Float32Array(ns),psz=new Float32Array(ns),prk=new Float32Array(ns).fill(1e9),pcell=new Float32Array(ns);PFLAG=new Float32Array(ns*2);
-  PSLOT.forEach((f,i)=>{if(!f)return;ppos[2*i]=f.x;ppos[2*i+1]=f.yy;pwb[2*i]=f.ph;pwb[2*i+1]=f.fq;pb[i]=f.b;psz[i]=f.sz;prk[i]=f.rk;pcell[i]=i%100});
-  FLAG=new Float32Array(n*2);
+  const ppA=new Float32Array(ns*2),ppB=new Float32Array(ns*2),pwb=new Float32Array(ns*2),pb=new Float32Array(ns),psz=new Float32Array(ns),prkA=new Float32Array(ns).fill(1e9),pcell=new Float32Array(ns);PRKB=new Float32Array(ns).fill(1e9);PFLAG=new Float32Array(ns*2);
+  PSLOT.forEach((f,i)=>{if(!f)return;const a=T?T.from(f):[f.x,f.yy];ppB[2*i]=f.x;ppB[2*i+1]=f.yy;ppA[2*i]=a[0];ppA[2*i+1]=a[1];pwb[2*i]=f.ph;pwb[2*i+1]=f.fq;pb[i]=f.b;psz[i]=f.sz;PRKB[i]=f.rk;prkA[i]=T?T.rk(f):f.rk;pcell[i]=i%100});
+  FLAG=new Float32Array(m*2);
   // links: film end wobbles with its film, hub end stays put
   const L={now:[],next:[]},hubXY={};hubs.forEach(h=>hubXY[h.type+h.i]=h);
   films.forEach((f,fi)=>{const add=(k,h)=>{if(h)L[k].push(fi,h)};
@@ -391,12 +423,10 @@ function initGL(){
     LR[k]=[start,v-start]}
   fillLinePos();
   const buf=(g,d,dyn)=>{const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,d,dyn?g.DYNAMIC_DRAW:g.STATIC_DRAW);return b};
-  GB={posA:buf(g,pos,1),posB:buf(g,pos,1),wob:buf(g,wb),b:buf(g,bk),sz:buf(g,sz),rk:buf(g,rkA),sh:buf(g,sh),flag:buf(g,FLAG,1),
-      pposA:buf(g,ppos,1),pposB:buf(g,ppos,1),pwob:buf(g,pwb),pb:buf(g,pb),psz:buf(g,psz),prk:buf(g,prk),pcell:buf(g,pcell),pflag:buf(g,PFLAG,1),
+  GB={posA:buf(g,posA,1),posB:buf(g,posB,1),wob:buf(g,wb),b:buf(g,bk),sz:buf(g,sz),rkA:buf(g,rkA,1),rkB:buf(g,RKB),sh:buf(g,sh),flag:buf(g,FLAG,1),
+      pposA:buf(g,ppA,1),pposB:buf(g,ppB,1),pwob:buf(g,pwb),pb:buf(g,pb),psz:buf(g,psz),prkA:buf(g,prkA,1),prkB:buf(g,PRKB),pcell:buf(g,pcell),pflag:buf(g,PFLAG,1),
       lpos:buf(gl2,LPOS,1),lwob:buf(gl2,lw),lb:buf(gl2,lb),lrk:buf(gl2,lrk),ld:buf(gl2,LD,1),lfoc:buf(gl2,LFLAG,1)};
-  GLn=n;GL=g;GLL=gl2;
-  const lost=e=>{e.preventDefault();GL=GLL=null;LOOP=false;cg.style.display=cgl.style.display='none';drawBase();drawOver()};
-  cg.addEventListener('webglcontextlost',lost);cgl.addEventListener('webglcontextlost',lost);
+  GLn=n;GLm=m;lineKey='';dirty=true;
 }
 function fillLinePos(){for(let v=0;v<LFILM.length;v++){const f=films[LFILM[v]],h=LHUB[v];
     if(h){LPOS[2*v]=h.x;LPOS[2*v+1]=h.y;LD[v]=Math.hypot(h.x-f.x,h.y-f.yy)}else{LPOS[2*v]=f.x;LPOS[2*v+1]=f.yy;LD[v]=0}}}
@@ -404,22 +434,22 @@ function glTier(old){
   const n=GLn,A=new Float32Array(n*2),B=new Float32Array(n*2);
   for(let i=0;i<n;i++){const f=films[ORD[i]];A[2*i]=f.ox;A[2*i+1]=f.oy;B[2*i]=f.x;B[2*i+1]=f.yy}
   const set=(g,b,d)=>{g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferSubData(g.ARRAY_BUFFER,0,d)};
-  set(GL,GB.posA,A);set(GL,GB.posB,B);
+  set(GL,GB.posA,A);set(GL,GB.posB,B);set(GL,GB.rkA,RKB);set(GL,GB.prkA,PRKB);
   const ns=PSLOT.length,PA=new Float32Array(ns*2),PB=new Float32Array(ns*2);
   PSLOT.forEach((f,i)=>{if(!f)return;PA[2*i]=f.ox;PA[2*i+1]=f.oy;PB[2*i]=f.x;PB[2*i+1]=f.yy});set(GL,GB.pposA,PA);set(GL,GB.pposB,PB);
   fillLinePos();set(GLL,GB.lpos,LPOS);set(GLL,GB.ld,LD);
-  MORPH={on:!RM(),t0:performance.now(),a:TIER_N[old],m:RM()?1:0};AN.lm=0;lineKey='';dirty=true;
+  MORPH={on:!RM(),t0:performance.now(),a:TIER_N[old],m:RM()?1:0,d:1000};AN.lm=0;lineKey='';dirty=true;
 }
 // poster sheets load when films that need them come into view at poster size
 function needPosters(){
   if(!GL||rawR()*2<7)return;const want=new Set();
   for(const f of films){if(f.ps<0||!vis(f)||rawR()*f.sz<7)continue;const x=SX(f.x),y=SY(f.yy);if(x>-60&&y>-60&&x<W+60&&y<H+60)want.add(Math.floor(f.ps/100))}
-  for(const k of want){if(PTEX[k])continue;PTEX[k]='loading';const im=new Image();
-    im.onload=()=>{if(!GL)return;const g=GL,t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+  const c=CUR;for(const k of want){if(PTEX[k])continue;PTEX[k]='loading';const im=new Image();
+    im.onload=()=>{if(!GL||c!==CUR)return;const g=GL,t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
       g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,im);
       for(const [p,v] of [[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,p,v);
       PTEX[k]=t;LOADED[k]=1;dirty=true};
-    im.onerror=()=>{PTEX[k]=null};im.src=`posters/${String(k).padStart(2,'0')}.jpg`}
+    im.onerror=()=>{if(c===CUR)PTEX[k]=null};im.src=`${BASE}posters/${String(k).padStart(2,'0')}.jpg`}
 }
 const postered=f=>f.ps>=0&&LOADED[Math.floor(f.ps/100)]&&rawR()*f.sz>=8.5;
 function glFlags(){
@@ -442,7 +472,7 @@ function glUse(g,P,t,amp,attrs,on){g.useProgram(P.p);const U=P.u;
 function glStart(g,c){g.viewport(0,0,c.width,c.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA)}
 // links: about 80,000 long lines, so they are redrawn only when the view, filters or colours change
 function renderLines(){
-  const key=[tf.x,tf.y,tf.k,W,H,AN.on,AN.dim,AN.line,AN.lm,TIER,C.ink,C.hot].join();if(key===lineKey)return;lineKey=key;
+  const key=[tf.x,tf.y,tf.k,W,H,AN.on,AN.dim,AN.line,AN.lm,TIER,CUR,C.ink,C.hot].join();if(key===lineKey)return;lineKey=key;
   const g=GLL,dpr=devicePixelRatio||1,on=[];glStart(g,cgl);
   glUse(g,LN,0,0,[['aPos',GB.lpos,2],['aWob',GB.lwob,3],['aB',GB.lb,1],['aD',GB.ld,1],['aFoc',GB.lfoc,1],['aRk',GB.lrk,1]],on);
   const shown=Math.min(GLn,TIER_N[TIER]),a0=Math.min(0.12,3.5/Math.sqrt(shown))*(dpr>=1.5?1:0.7)*AN.lm;
@@ -454,12 +484,12 @@ function renderGL(t){
   renderLines();
   const g=GL,dpr=devicePixelRatio||1,on=[];glStart(g,cg);
   const cols=()=>{C.k.forEach((c,i)=>g.uniform3f(g.getUniformLocation(g.getParameter(g.CURRENT_PROGRAM),'uC'+i),...rgb(c)))};
-  glUse(g,PT,t,ampPx(),[['aPosA',GB.posA,2],['aPosB',GB.posB,2],['aWob',GB.wob,2],['aB',GB.b,1],['aFlag',GB.flag,2],['aSz',GB.sz,1],['aRk',GB.rk,1],['aSheet',GB.sh,1]],on);
+  glUse(g,PT,t,ampPx(),[['aPosA',GB.posA,2],['aPosB',GB.posB,2],['aWob',GB.wob,2],['aB',GB.b,1],['aFlag',GB.flag,2],['aSz',GB.sz,1],['aRkA',GB.rkA,1],['aRkB',GB.rkB,1],['aSheet',GB.sh,1]],on);
   g.uniform1f(PT.u.uDpr,dpr);g.uniform1f(PT.u.uR,dotR());g.uniform1f(PT.u.uRp,rawR());g.uniform1fv(PT.u['uLoaded[0]'],LOADED);
   cols();g.uniform3f(PT.u.uHot,...rgb(C.hot));
-  g.drawArrays(g.POINTS,0,GLn);while(on.length)g.disableVertexAttribArray(on.pop());
+  g.drawArrays(g.POINTS,0,GLm);while(on.length)g.disableVertexAttribArray(on.pop());
   if(rawR()*2>=7&&PSLOT.length){   // posters, one sheet texture at a time
-    glUse(g,PS,t,ampPx(),[['aPosA',GB.pposA,2],['aPosB',GB.pposB,2],['aWob',GB.pwob,2],['aB',GB.pb,1],['aFlag',GB.pflag,2],['aSz',GB.psz,1],['aRk',GB.prk,1],['aCell',GB.pcell,1]],on);
+    glUse(g,PS,t,ampPx(),[['aPosA',GB.pposA,2],['aPosB',GB.pposB,2],['aWob',GB.pwob,2],['aB',GB.pb,1],['aFlag',GB.pflag,2],['aSz',GB.psz,1],['aRkA',GB.prkA,1],['aRkB',GB.prkB,1],['aCell',GB.pcell,1]],on);
     g.uniform1f(PS.u.uDpr,dpr);g.uniform1f(PS.u.uRp,rawR());g.uniform1f(PS.u.uMaxPt,MAXPT);cols();g.uniform3f(PS.u.uHot,...rgb(C.hot));
     g.activeTexture(g.TEXTURE0);g.uniform1i(PS.u.uTex,0);
     for(let k=0;k*100<PSLOT.length;k++){const tx=PTEX[k];if(!tx||tx==='loading')continue;g.bindTexture(g.TEXTURE_2D,tx);g.drawArrays(g.POINTS,k*100,Math.min(100,PSLOT.length-k*100))}
@@ -472,22 +502,24 @@ function frame(now){
   const ease=(a,b)=>{const v=a+(b-a)*k;if(Math.abs(b-v)<0.003)return b;moving=true;return v};
   for(let i=0;i<4;i++)AN.on[i]=ease(AN.on[i],statusOn[i]?1:0);
   AN.dim=ease(AN.dim,focus?1:0);['now','next'].forEach((key,i)=>AN.line[i]=ease(AN.line[i],lineOn[key]?1:0));
-  if(MORPH.on){const p=Math.min(1,(now-MORPH.t0)/1000);MORPH.m=d3.easeCubicInOut(p);moving=true;if(p>=1){MORPH.on=false;MORPH.m=1;drawBase()}}
+  if(MORPH.on){const p=Math.min(1,(now-MORPH.t0)/(MORPH.d||1000));MORPH.m=d3.easeCubicInOut(p);moving=true;if(p>=1){MORPH.on=false;MORPH.m=1;if(MORPH.c){MORPH.c=false;GLm=GLn;HGHOST=[]}drawBase()}}
   AN.lm=MORPH.on?0:ease(AN.lm,1);
   if(RM()&&!dirty&&!moving)return;     // reduced motion: draw only when something changed
   dirty=false;const t=(now-glT0)/1000;
   renderGL(t);paintLabels(t);paintOver(t);
 }
 function startLoop(){if(!GL||LOOP)return;LOOP=true;lastF=0;requestAnimationFrame(frame)}
-window.netState=()=>({webgl:!!GL,animating:LOOP,films:GLn,k:tf.k});
+window.netState=()=>({webgl:!!GL,animating:LOOP,films:GLn,drawn:GLm,country:CUR,morph:MORPH.on,k:tf.k});
 
-const LOGO=[];
+const LOGOS=new Map();
 function drawHubs(cx,t=0){
   const fs=narrow?12:14,boxes=[];
   const fits=(x,y,w,h)=>{if(boxes.some(b=>x<b[0]+b[2]&&b[0]<x+w&&y<b[1]+b[3]&&b[1]<y+h))return false;boxes.push([x,y,w,h]);return true};
   const live=LOOP&&!RM();
-  [...hubs].sort((a,b)=>(a.type===b.type?b.n-a.n:a.type==='p'?-1:1)).forEach(h=>{const x=SX(h.x),y=SY(h.y),hot=(hov===h||sel===h);
-    const r=hubR(h)*(live?1+0.035*Math.sin(t*1.4+h.i*1.7):1)*(hot?1.15:1),img=h.type==='p'&&LOGO[h.i];
+  const cm=MORPH.on&&MORPH.c?MORPH.m:1;
+  [...hubs.map(h=>[h,cm<1&&h.ox==null?cm:1]),...(cm<1?HGHOST.map(h=>[h,1-cm]):[])].sort((a,b)=>b[0].n-a[0].n).forEach(([h,al])=>{if(al<0.02)return;
+    const mv=cm<1&&h.ox!=null,x=SX(mv?h.ox+(h.x-h.ox)*cm:h.x),y=SY(mv?h.oy+(h.y-h.oy)*cm:h.y),hot=(hov===h||sel===h);cx.globalAlpha=al;
+    const r=hubR(h)*(live?1+0.035*Math.sin(t*1.4+h.i*1.7):1)*(hot?1.15:1),img=h.type==='p'&&h.img;
     boxes.push([x-r-2,y-r-2,2*r+4,2*r+4]);
     if(img&&img.complete&&img.naturalWidth){const s=2*r,rad=s*0.24;
       cx.save();cx.shadowColor='rgba(0,0,0,.28)';cx.shadowBlur=hot?14:6;cx.shadowOffsetY=2;cx.beginPath();cx.roundRect(x-r,y-r,s,s,rad);cx.fillStyle=C.ink;cx.fill();cx.restore();
@@ -500,7 +532,7 @@ function drawHubs(cx,t=0){
     if(h.type==='p'){const c=Math.cos(h.a),s=Math.sin(h.a);cx.textAlign=Math.abs(c)<0.3?'center':c>0?'left':'right';cx.textBaseline=Math.abs(c)<0.3?(s>0?'top':'bottom'):'middle';
       const ro=img?r*1.25+5:r+7,lx=x+c*ro,ly=y+s*ro,w=cx.measureText(name).width;fits(cx.textAlign==='left'?lx:cx.textAlign==='right'?lx-w:lx-w/2,ly-fs,w,fs*2);cx.strokeText(name,lx,ly);cx.fillText(name,lx,ly)}
     else{const w=cx.measureText(name).width;if(!(hot||fits(x-w/2,y+r+4,w,fs+2)))return;cx.textAlign='center';cx.textBaseline='top';cx.strokeText(name,x,y+r+4);cx.fillText(name,x,y+r+4)}});
-  return boxes;
+  cx.globalAlpha=1;return boxes;
 }
 
 // blob labels: which services a blob's films are on, while zoomed out enough to see blobs as wholes
@@ -682,7 +714,7 @@ function renderCard(){
 }
 // the film sheet (poster, rating, credits) lives in 64 small files, fetched when a film is opened
 const SHEET=new Map(),REGION=(()=>{try{return new Intl.DisplayNames(['en'],{type:'region'})}catch(e){return null}})();
-const sheetFor=id=>{const k=String(id%64).padStart(2,'0');if(!SHEET.has(k))SHEET.set(k,fetch(`sheet/${k}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{SHEET.delete(k);return null}));return SHEET.get(k)};
+const sheetFor=id=>{const k=CUR+String(id%64).padStart(2,'0');if(!SHEET.has(k))SHEET.set(k,fetch(`${BASE}sheet/${k.slice(-2)}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{SHEET.delete(k);return null}));return SHEET.get(k)};
 async function fillSheet(f){
   const sh=await sheetFor(f.id);if(sel!==f)return;
   const d=sh&&sh[f.id],rate=$('#rate');
@@ -691,7 +723,7 @@ async function fillSheet(f){
   rate.innerHTML=votes>=5?`<b>${rating.toFixed(1)}</b><span>TMDB rating<br>${fmt(votes)} votes</span>`:`<b>–</b><span>Not enough<br>votes yet</span>`;
   rate.classList.toggle('lo',votes>=5&&rating<5.5);rate.classList.toggle('hi',votes>=5&&rating>=7);
   const parts=[f.y,mins?`${mins} min`:'',ctry.map(c=>REGION?REGION.of(c):c).join(', ')].filter(Boolean);$('#fsub').textContent=parts.join(' · ');
-  if(pos){const p=$('#poster');p.innerHTML='';p.style.backgroundImage=`url(posters/${String(pos[0]).padStart(2,'0')}.jpg)`;p.style.backgroundPosition=`-${(pos[1]%10)*80}px -${Math.floor(pos[1]/10)*120}px`;p.classList.add('has')}
+  if(pos){const p=$('#poster');p.innerHTML='';p.style.backgroundImage=`url(${BASE}posters/${String(pos[0]).padStart(2,'0')}.jpg)`;p.style.backgroundPosition=`-${(pos[1]%10)*80}px -${Math.floor(pos[1]/10)*120}px`;p.classList.add('has')}
   const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`:'';
   $('#facts').innerHTML=row('Original title',orig)+row(dirs.length>1?'Directors':'Director',dirs.join(', '))+row('Cast',cast.join(', '))+row('Genre',genres.join(', '))+row('Production',[f.s,GK[f.g]!=='indie'&&GN[f.g]!==f.s?`part of ${GN[f.g]}`:''].filter(Boolean).join(', '));
 }
@@ -732,26 +764,65 @@ $('#stchips').addEventListener('click',e=>{const b=e.target.closest('.schip');if
   if(statusOn[i]&&statusOn.filter(Boolean).length===1)return; // keep at least one status visible
   statusOn[i]=!statusOn[i];syncChips();if(sel&&!sel.type&&!vis(sel)){sel=null;setHash('');renderCard()}hov=null;buildMini();crossfade(drawBase);drawOver()});
 
-async function load(){
-  try{
-    const res=await fetch('data.json');if(!res.ok)throw new Error(res.status);
-    const reader=res.body.getReader(),parts=[];let got=0;
-    for(;;){const {done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;$('#load').textContent=`Loading film data… ${(got/1048576).toFixed(1)} MB`}
-    const buf=new Uint8Array(got);let o=0;parts.forEach(p=>{buf.set(p,o);o+=p.length});
-    D=JSON.parse(new TextDecoder().decode(buf));
-  }catch(err){$('#load').textContent='The film data could not be loaded. Reload the page to try again.';return}
-  decode();$('#load').remove();
-  CN=D.country||'Spain';$('#cname').textContent=CN;document.title='Streaming Map '+CN;
+async function getData(c,prog){if(DATA[c])return DATA[c];
+  const res=await fetch(COUNTRIES[c].base+'data.json');if(!res.ok)throw new Error(res.status);
+  const reader=res.body.getReader(),parts=[];let got=0;
+  for(;;){const {done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;prog&&prog(got)}
+  const buf=new Uint8Array(got);let o=0;parts.forEach(p=>{buf.set(p,o);o+=p.length});
+  return DATA[c]=JSON.parse(new TextDecoder().decode(buf))}
+// everything on the page that names the country or its services
+function setupCountry(){
+  CN=D.country||COUNTRIES[CUR].name;BASE=COUNTRIES[CUR].base;document.title='Streaming Map '+CN;
   $('#brand').title=`Every film on ${D.platforms.length} streaming services in ${CN}: where it is, who owns it, and where it is likely to go next. Updated weekly.`;
+  document.querySelectorAll('#ctry button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===CUR));
   $('#snap').textContent='updated '+dfmt(D.date);
   $('#hp').innerHTML='<option value="">All services</option>'+PK.map((_,i)=>`<option value="${i}">${esc(PN[i])}</option>`).join('');
-  {const cnt=[0,0,0,0];films.forEach(f=>cnt[f.b]++);
-   $('#stchips').innerHTML=STLABEL.map((l,i)=>`<button class="schip k${i}" data-b="${i}" aria-pressed="true" title="Show or hide these films"><i></i>${esc(l)} <small>${fmt(cnt[i])}</small></button>`).join('')}
-  D.platforms.forEach((p,i)=>{if(p[2]){const im=new Image();im.onload=()=>{dirty=true;if(!LOOP)drawOver()};im.src=p[2];LOGO[i]=im}});
+  $('#stchips').innerHTML=STLABEL.map((l,i)=>`<button class="schip k${i}" data-b="${i}" aria-pressed="${statusOn[i]}" title="Show or hide these films"><i></i>${esc(l)} <small></small></button>`).join('');
+  hubs.forEach(h=>{const p=h.type==='p'&&D.platforms[h.i];if(!p||!p[2])return;const src=BASE+p[2];
+    if(!LOGOS.has(src)){const im=new Image();im.onload=()=>{dirty=true;if(!LOOP)drawOver()};im.src=src;LOGOS.set(src,im)}h.img=LOGOS.get(src)});
+  $('#tier [data-t="2"]').textContent='All '+fmt(films.length);
+}
+// Switching country: films on both move from where they were to where they are, the others fade
+async function switchCountry(c){
+  if(c===CUR||!COUNTRIES[c]||SWITCHING||!films.length)return;SWITCHING=true;
+  const btn=$(`#ctry [data-c="${c}"]`),label=btn.textContent;btn.setAttribute('aria-busy','true');
+  let d;try{d=await getData(c,got=>{btn.textContent=`${(got/1048576).toFixed(1)} MB`})}
+  catch(e){btn.textContent=label;btn.removeAttribute('aria-busy');SWITCHING=false;btn.title='Could not load. Try again.';return}
+  btn.textContent=label;btn.removeAttribute('aria-busy');btn.title='';
+  if(MORPH.on){MORPH.on=false;MORPH.m=1}
+  align(d);
+  const oldBy=byId,oldTop=TIER_N[TIER],oldHubs=hubs,hp=$('#hp').value,hpKey=hp===''?null:PK[+hp],
+        selId=sel&&!sel.type?sel.id:null,selKey=sel&&sel.type==='p'?PK[sel.i]:null;
+  CUR=c;D=d;decode();setupCountry();applyTier();
+  for(const f of films){const o=oldBy.get(f.id);f.ox=o?o.x:f.x;f.oy=o?o.yy:f.yy}
+  for(const h of hubs){const o=oldHubs.find(x=>x.type===h.type&&x.id===h.id);h.ox=o?o.x:null;h.oy=o?o.y:null}
+  const ghosts=[];if(!RM())for(const o of oldBy.values())if(o.rk<oldTop&&!byId.has(o.id))ghosts.push(o);
+  HGHOST=RM()?[]:oldHubs.filter(o=>!hubs.some(h=>h.type===o.type&&h.id===o.id));
+  if(GL){buildGL({ghosts,from:f=>[f.ox,f.oy],rk:f=>{const o=oldBy.get(f.id);return o?o.rk:1e9}});glHl=undefined;
+    MORPH={on:!RM(),t0:performance.now(),a:oldTop,m:RM()?1:0,d:1700,c:!RM()};AN.lm=0;if(RM())GLm=GLn}
+  else HGHOST=[];
+  // keep what was picked when the other country has it too
+  hov=null;sel=null;const f=selId!=null?byId.get(selId):null;if(f&&vis(f))sel=f;
+  const ki=k=>k==null?-1:PK.indexOf(k);
+  if(ki(selKey)>=0)sel=hubs.find(h=>h.type==='p'&&h.i===ki(selKey));
+  $('#hp').value=ki(hpKey)>=0?ki(hpKey):'';
+  setHash(sel&&!sel.type?'film-'+sel.id:'');
+  try{localStorage.setItem('smap-country',c)}catch(e){}
+  applyFocus();renderCard();buildMini();drawBase();drawOver();
+  SWITCHING=false;
+}
+$('#ctry').addEventListener('click',e=>{const b=e.target.closest('button');if(b)switchCountry(b.dataset.c)});
+for(const ev of ['pointerenter','focusin'])$('#ctry').addEventListener(ev,()=>{for(const c in COUNTRIES)if(c!==CUR)getData(c).catch(()=>{})});
+
+async function load(){
+  try{const c=localStorage.getItem('smap-country');if(COUNTRIES[c])CUR=c}catch(e){}
+  try{D=await getData(CUR,got=>{$('#load').textContent=`Loading film data… ${(got/1048576).toFixed(1)} MB`})}
+  catch(err){$('#load').textContent='The film data could not be loaded. Reload the page to try again.';return}
+  align(D);decode();$('#load').remove();setupCountry();
   {const xs=[...films.map(f=>f.x),...hubs.map(h=>h.x)],ys=[...films.map(f=>f.yy),...hubs.map(h=>h.y)];
    const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);EX={cx:(x0+x1)/2,cy:(y0+y1)/2,w:x1-x0,h:y1-y0}}
   try{const t=+localStorage.getItem('smap-tier');if(t>=0&&t<=2)TIER=t}catch(e){}
-  $('#tier [data-t="2"]').textContent='All '+fmt(films.length);applyTier();
+  applyTier();
   readColors();
   renderCard();
   initGL();

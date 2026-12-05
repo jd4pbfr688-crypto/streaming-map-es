@@ -5,14 +5,21 @@ where it is likely to move next, and a weekly record of the moves that actually 
 
 ## Countries
 
-Each country is a separate map with its own data; nothing is shared between them.
+Both countries are on one page: the Spain / France switch in the title loads the other country and
+morphs the map. Films on both move from their place in one country to their place in the other,
+films only one country has fade out or in, and services both have (Netflix, Prime Video, Disney+,
+HBO Max, Apple TV+, MUBI, Pluto TV) slide to their new spot. To keep that readable the second
+country is turned, and mirrored if that fits better, so shared services start close to where they
+were. A picked film or service stays picked if the other country has it.
+
+The data stays separate: each country has its own crawl, history, layout and rules.
 
 | | Spain (default) | France (`--country fr`) |
 |---|---|---|
 | Services | `smap/config.py`, `COUNTRIES["es"]` | `COUNTRIES["fr"]` |
 | Owner rules | `rules/owners.json` | `rules/owners-fr.json` |
 | Data, history | `data/` | `data-fr/` |
-| Page | `site/` | `site-fr/` (the build copies `site/index.html` there) |
+| Page data | `site/` | `site-fr/`, published as `fr/` beside Spain's files |
 | Titles and posters | Spanish | French |
 
 France tracks Netflix, Prime Video, Disney+, Canal+ (with Ciné+ OCS), HBO Max, Paramount+,
