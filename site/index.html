@@ -25,22 +25,35 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,syste
 h1,h2,h3{font-family:"Archivo Narrow",Archivo,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
 h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}h3{font-size:20px}
 .band{padding:clamp(28px,4vw,56px) max(4vw,16px)}.wrap{max-width:1400px;margin:0 auto}
-.top{background:var(--red);color:var(--onred);padding-bottom:26px}
-.top p{max-width:72ch;margin:12px 0 0;opacity:.92}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px;margin-top:22px;background:rgba(255,255,255,.25);border:2px solid rgba(255,255,255,.25)}
-.kpi{background:var(--red);padding:10px 14px}.kpi b{display:block;font:700 clamp(24px,3.2vw,34px)/1.1 "Archivo Narrow",sans-serif}.kpi span{font-size:14px;opacity:.9}
+.top{background:var(--red);color:var(--onred);padding:20px max(2vw,14px) 18px}
+.topin{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 36px;align-items:end;max-width:none}
+.top h1{font-size:clamp(26px,3vw,40px)}.top p{max-width:70ch;margin:8px 0 0;opacity:.92;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:rgba(255,255,255,.25);border:2px solid rgba(255,255,255,.25)}
+.kpi{background:var(--red);padding:8px 12px}.kpi b{display:block;font:700 clamp(20px,2.2vw,28px)/1.1 "Archivo Narrow",sans-serif}.kpi span{font-size:13px;opacity:.9}
 .lede{color:var(--mute);max-width:74ch;margin:0 0 16px}
 .note{font-size:14px;color:var(--mute)}
 #tip{position:fixed;pointer-events:none;z-index:9;background:var(--ink);color:var(--bg);font-size:14px;padding:8px 10px;border-radius:6px;max-width:300px;opacity:0;transition:opacity .12s}
 /* web */
-.webgrid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
-.netbox{position:relative;background:var(--soft);border-radius:8px;height:min(82vh,900px);min-height:440px;overflow:hidden;cursor:grab}
+.explorer{padding:12px max(2vw,12px) 0}
+.ex{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px;height:calc(100svh - var(--hh,180px) - 24px);min-height:560px;max-height:1100px;background:var(--bg)}
+.ex:fullscreen{height:100vh;max-height:none;padding:10px}
+.netbox{position:relative;background:var(--soft);border-radius:10px;height:100%;overflow:hidden;cursor:grab;touch-action:pan-y}
+.ovtop{position:absolute;left:12px;top:12px;right:72px;display:flex;flex-wrap:wrap;gap:8px;z-index:3;pointer-events:none}
+.ovtop>*{pointer-events:auto}
+.ovtop input,.ovtop select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.ovtop .search{flex:1 1 280px;max-width:420px}.ovtop select{flex:0 1 190px}
+.ovleg{position:absolute;left:12px;bottom:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px 16px;z-index:3;pointer-events:none}
+.chiprow{display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto}
+.schip,.lchip{font:inherit;font-size:14px;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.schip[aria-pressed=false],.lchip[aria-pressed=false]{opacity:.5;text-decoration:line-through;box-shadow:none}
+.schip i{width:11px;height:11px;border-radius:50%;background:var(--c)}.schip small{color:var(--mute);font-variant-numeric:tabular-nums}
+.ln{width:20px;height:0;border-top:2px solid var(--c)}.ln.l1{border-top-style:dashed}
+.zhint{align-self:center;font-size:13px;color:var(--mute);pointer-events:none;background:var(--soft);padding:2px 6px;border-radius:4px}
 .netbox:active{cursor:grabbing}.netbox canvas{position:absolute;inset:0;width:100%;height:100%}
-.zb{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.zb{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px;z-index:3}
 .btn{font:inherit;border:0;background:var(--ink);color:var(--bg);border-radius:6px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
 .btn.ghost{background:none;color:var(--ink);border:1.5px solid var(--ink)}
 .zb .btn{font-size:18px}.zb .btn.sm{font-size:14px}
-.zhint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute);pointer-events:none}
 .tools{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px;align-items:center}
 .tools input,.tools select{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 .search{position:relative;flex:1 1 260px}.search input{width:100%}
@@ -49,9 +62,16 @@ h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(24px,3vw,32px);margin-botto
 .sug.on{display:block}.sug li{padding:8px 10px;border-radius:4px;cursor:pointer;min-height:40px}.sug li[aria-selected=true],.sug li:hover{background:var(--soft)}
 .sug small{color:var(--mute)}
 .tog{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-height:44px;cursor:pointer}.tog input{width:18px;height:18px;accent-color:var(--hot)}
-input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,.tog input:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
-.card{background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:16px 18px;position:sticky;top:12px}
-.card h3{font-size:26px;margin-bottom:4px}.card .sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+input:focus-visible,select:focus-visible,button:focus-visible,.schip:focus-visible,summary:focus-visible,.tog input:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
+.card{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:16px 18px;height:100%;overflow:auto;position:relative}
+.card h3{font-size:28px;margin:0 40px 4px 0}
+.x{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:8px;border:0;background:var(--soft);color:var(--ink);font-size:20px;cursor:pointer}
+.route{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;background:var(--soft);border-radius:8px;padding:10px}
+.route .arr{font-size:20px;color:var(--mute)}.route .to{font-weight:600;border-left:4px solid var(--c);padding-left:8px}
+.route .lab{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.same{list-style:none;margin:0;padding:0;display:grid;gap:2px}.same button{all:unset;cursor:pointer;display:block;padding:6px 8px;border-radius:6px;font-size:14px}.same button:hover,.same button:focus-visible{background:var(--soft);outline:none}
+.same small{color:var(--mute)}
+.guide{font-size:14px;color:var(--mute);margin:0 0 14px}.guide b{color:var(--ink)}.card .sub{color:var(--mute);font-size:14px;margin:0 0 12px}
 .card dl{margin:0;display:grid;gap:10px}.card dt{font-size:13px;color:var(--mute)}.card dd{margin:0}
 .chips{display:flex;flex-wrap:wrap;gap:4px}.pc{font-size:13px;border:1px solid var(--line);border-radius:4px;padding:1px 7px;white-space:nowrap}
 .nxt{font-weight:600}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px}
@@ -82,48 +102,50 @@ details{margin-top:12px}summary{cursor:pointer;min-height:44px;display:flex;alig
 .more{margin:16px 0}
 .method{background:var(--soft)}.method h3{margin:22px 0 4px}.method p,.method li{max-width:76ch}
 a{color:inherit}
-#load{padding:30px 0;color:var(--mute)}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);z-index:4;background:var(--soft)}
 pre,.scroll{overflow-x:auto}
-@media(max-width:980px){.webgrid{grid-template-columns:1fr}.card{position:static}.two{grid-template-columns:1fr}}
-@media(max-width:700px){.tools select{flex:1 1 140px}.film>button{grid-template-columns:1fr;gap:6px}.row{grid-template-columns:96px minmax(0,1fr) 48px;gap:8px}.rn{font-size:14px}.netbox{height:72vh}}
+@media(max-width:980px){.ex{grid-template-columns:1fr;height:auto;max-height:none}.netbox{height:72svh;min-height:460px}.card{height:auto;overflow:visible}.two{grid-template-columns:1fr}.topin{grid-template-columns:1fr}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ovtop{right:12px;left:12px;top:12px}
+ .ovtop .search{flex-basis:100%;max-width:none}.ovtop select{flex:1 1 40%}.zb{top:auto;bottom:110px}.zhint{display:none}
+ .schip,.lchip{font-size:13px;min-height:36px;padding:0 10px}.schip small{display:none}}
+@media(max-width:700px){.film>button{grid-template-columns:1fr;gap:6px}.row{grid-template-columns:96px minmax(0,1fr) 48px;gap:8px}.rn{font-size:14px}.netbox{height:72vh}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="band top"><div class="wrap">
- <h1 id="h1">Every film streaming in Spain, wired to where it is and where it is likely to go</h1>
- <p>Each film on 13 Spanish streaming services, who owns it, and where it is likely to move next. Contracts are private, so "likely next" is a prediction from ownership and patterns. Since the map is updated every week, real moves are recorded and the predictions are checked against them.</p>
+<header class="top"><div class="wrap topin">
+ <div><h1>Every film streaming in Spain, wired to where it is and where it's likely to go</h1>
+ <p>13 services, weekly snapshots. Contracts are private, so "likely next" is a prediction from ownership and patterns, checked against the moves that actually happen.</p></div>
  <div class="kpis" id="kpis"></div>
 </div></header>
 
 <main>
-<section class="band" id="web"><div class="wrap">
- <h2>The web</h2>
- <p class="lede">Services sit on the outer ring and owner groups on the inner ring, with independents in the centre. Every dot is a film. Zoom in and titles appear; hover a dot to see its links; click it, or search, for its card.</p>
- <div class="tools">
-  <div class="search"><input id="q" type="search" placeholder="Find a film or studio" aria-label="Find a film or studio" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug"><ul class="sug" id="sug" role="listbox"></ul></div>
-  <select id="hp" aria-label="Highlight a service"></select>
-  <select id="hg" aria-label="Highlight an owner"></select>
-  <select id="hs" aria-label="Highlight a status"></select>
-  <label class="tog"><input type="checkbox" id="tnext" checked> Likely-next lines</label>
-  <label class="tog"><input type="checkbox" id="town"> Owner lines</label>
- </div>
- <div class="webgrid">
-  <div>
-   <div class="netbox" id="netbox">
-    <canvas id="base" role="img" aria-label="Network of films connected to streaming services and owner groups. The same films are listed in the film board further down."></canvas><canvas id="over" aria-hidden="true"></canvas>
-    <div class="zb"><button class="btn" id="zin" aria-label="Zoom in">+</button><button class="btn" id="zout" aria-label="Zoom out">−</button><button class="btn sm" id="zre">Reset</button></div>
-    <div class="zhint">Drag to pan · pinch or Ctrl/⌘ + scroll to zoom</div>
+<section id="web" class="explorer">
+ <div class="ex" id="ex">
+  <div class="netbox" id="netbox">
+   <canvas id="base" role="img" aria-label="Network of films connected to streaming services and owner groups. The same films are listed in the film board further down."></canvas><canvas id="over" aria-hidden="true"></canvas>
+   <div class="ovtop">
+    <div class="search"><input id="q" type="search" placeholder="Find a film, e.g. Oppenheimer" aria-label="Find a film or studio" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug"><ul class="sug" id="sug" role="listbox"></ul></div>
+    <select id="hp" aria-label="Highlight a service"></select>
+    <select id="hg" aria-label="Highlight an owner"></select>
    </div>
-   <div class="legend"><span class="k0">On its owner's service</span><span class="k1">Licensed from another group</span><span class="k2">Recent exclusive</span><span class="k3">Independent / other</span></div>
-   <div class="legend lines"><span class="l0">Now on (service)</span><span class="l2">Owner group</span><span class="l1">Likely next</span></div>
+   <div class="zb"><button class="btn" id="zin" aria-label="Zoom in" title="Zoom in">+</button><button class="btn" id="zout" aria-label="Zoom out" title="Zoom out">−</button><button class="btn sm" id="zre" title="Show the whole web">Fit</button><button class="btn sm" id="fsb" title="Full screen" aria-label="Full screen">⤢</button></div>
+   <div class="ovleg" aria-label="Legend and filters">
+    <div class="chiprow" id="stchips" role="group" aria-label="Show films by status"></div>
+    <div class="chiprow" role="group" aria-label="Lines">
+     <button class="lchip" id="tnow" aria-pressed="true"><i class="ln l0"></i>Now on</button>
+     <button class="lchip" id="tnext" aria-pressed="true"><i class="ln l1"></i>Likely next</button>
+     <button class="lchip" id="town" aria-pressed="false"><i class="ln l2"></i>Owner</button>
+    </div>
+    <span class="zhint" id="zhint">Click the map, then scroll to zoom · drag to pan</span>
+   </div>
+   <div id="load">Loading film data…</div>
   </div>
   <aside class="card" id="card" aria-live="polite"></aside>
  </div>
- <div id="load">Loading film data…</div>
-</div></section>
+</section>
 
 <section class="band" style="padding-top:0"><div class="wrap two">
  <div>
@@ -197,7 +219,9 @@ const hideTip=()=>{tip.style.opacity=0};
 const dfmt=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 
 let D,PK=[],PN=[],GK=[],GN=[],GH=[],films=[],byId=new Map(),hubs=[],HIST={};
-let sel=null,hov=null,focus=null,focusLabel='',shown=40;
+let sel=null,hov=null,focus=null,focusLabel='',shown=40,mapActive=false;
+const statusOn=[true,true,true,true],lineOn={now:true,next:true,own:false};
+const vis=f=>statusOn[f.b];
 
 // ---------- data ----------
 function decode(){
@@ -262,40 +286,40 @@ function filmLinks(f,kinds){
 function drawBase(){
   if(!films.length)return;
   xb.clearRect(0,0,W,H);
-  const dim=focus?0.35:1,showNext=$('#tnext').checked,showOwn=$('#town').checked;
+  const dim=focus?0.35:1,showNext=lineOn.next,showOwn=lineOn.own,showNow=lineOn.now;
   // links, batched per kind; hub screen positions computed once
   const hp={};hubs.forEach(h=>hp[h.type+h.i]=[SX(h.x),SY(h.y)]);
   const L0=[],L1=[],L2=[];
-  for(const f of films){const fp=[SX(f.x),SY(f.yy)];
-    for(const p of f.p)if(hp['p'+p])L0.push([fp,hp['p'+p]]);
+  for(const f of films){if(!vis(f))continue;const fp=[SX(f.x),SY(f.yy)];
+    if(showNow)for(const p of f.p)if(hp['p'+p])L0.push([fp,hp['p'+p]]);
     if(showOwn&&hp['g'+f.g])L2.push([fp,hp['g'+f.g]]);
     if(showNext&&f.st==='licensed'&&f.n>=0&&!f.p.includes(f.n)&&hp['p'+f.n])L1.push([fp,hp['p'+f.n]])}
   const a0=Math.min(0.12,3.5/Math.sqrt(films.length))*dim;
   if(showOwn)strokeLinks(xb,L2,C.mute,a0*0.6,0.5);
-  strokeLinks(xb,L0,C.ink,a0,0.5);
+  if(showNow)strokeLinks(xb,L0,C.ink,a0,0.5);
   if(showNext)strokeLinks(xb,L1,C.hot,Math.min(0.4,a0*3),0.7,[3,3]);
   // dots
   const r=dotR();
-  for(let b=3;b>=0;b--){xb.beginPath();for(const f of films){if(f.b!==b)continue;const x=SX(f.x),y=SY(f.yy);if(x<-r||y<-r||x>W+r||y>H+r)continue;xb.moveTo(x+r,y);xb.arc(x,y,r,0,7)}
+  for(let b=3;b>=0;b--){xb.beginPath();for(const f of films){if(f.b!==b||!statusOn[b])continue;const x=SX(f.x),y=SY(f.yy);if(x<-r||y<-r||x>W+r||y>H+r)continue;xb.moveTo(x+r,y);xb.arc(x,y,r,0,7)}
     xb.globalAlpha=focus?0.18:0.92;xb.fillStyle=C.k[b];xb.fill()}
   xb.globalAlpha=1;
-  if(focus){xb.beginPath();for(const f of focus){const x=SX(f.x),y=SY(f.yy);xb.moveTo(x+r+0.6,y);xb.arc(x,y,r+0.6,0,7)}xb.fillStyle=C.hot;xb.fill();
-    for(let b=0;b<4;b++){xb.beginPath();for(const f of focus){if(f.b!==b)continue;const x=SX(f.x),y=SY(f.yy);xb.moveTo(x+r,y);xb.arc(x,y,r,0,7)}xb.fillStyle=C.k[b];xb.fill()}}
+  if(focus){xb.beginPath();for(const f of focus){if(!vis(f))continue;const x=SX(f.x),y=SY(f.yy);xb.moveTo(x+r+0.6,y);xb.arc(x,y,r+0.6,0,7)}xb.fillStyle=C.hot;xb.fill();
+    for(let b=0;b<4;b++){xb.beginPath();for(const f of focus){if(f.b!==b||!statusOn[b])continue;const x=SX(f.x),y=SY(f.yy);xb.moveTo(x+r,y);xb.arc(x,y,r,0,7)}xb.fillStyle=C.k[b];xb.fill()}}
   drawLabels(r);
   drawHubs(xb);
 }
 
 // Titles appear once films are far enough apart; most-voted first, no overlaps.
 function drawLabels(r){
-  const sep=tf.k*s0*D.spacing;if(sep<11)return;
+  const sep=tf.k*s0*D.spacing;setHint(sep>=11);if(sep<11)return;
   const fs=narrow?11:12;xb.font=`500 ${fs}px Archivo, sans-serif`;xb.textBaseline='middle';xb.textAlign='left';
-  const cell=fs+4,grid=new Set(),vis=[];
+  const cell=fs+4,grid=new Set(),cand=[];
   const pool=focus?[...focus]:films;
-  for(const f of pool){const x=SX(f.x),y=SY(f.yy);if(x>0&&y>0&&x<W-20&&y<H)vis.push([f,x,y])}
-  vis.sort((a,b)=>b[0].v-a[0].v);
+  for(const f of pool){if(!vis(f))continue;const x=SX(f.x),y=SY(f.yy);if(x>0&&y>0&&x<W-20&&y<H)cand.push([f,x,y])}
+  cand.sort((a,b)=>b[0].v-a[0].v);
   let n=0;const max=narrow?120:320;
   xb.lineWidth=3;xb.strokeStyle=C.bg;xb.fillStyle=C.ink;
-  for(const [f,x,y] of vis){if(n>=max)break;
+  for(const [f,x,y] of cand){if(n>=max)break;
     const w=Math.min(xb.measureText(f.t).width,160),c0=Math.floor((x+r+3)/cell),c1=Math.floor((x+r+3+w)/cell),row=Math.floor(y/cell);
     if(f===sel||f===hov)continue;
     let free=true;for(let c=c0;c<=c1&&free;c++)for(const rr of [row-1,row,row+1])if(grid.has(c+','+rr))free=false;
@@ -326,14 +350,17 @@ function drawOver(){
     xo.font=`600 ${fs}px Archivo, sans-serif`;xo.textAlign='left';xo.textBaseline='middle';xo.lineWidth=5;xo.strokeStyle=C.bg;xo.strokeText(f.t,x+r+7,y-12);xo.fillStyle=C.ink;xo.fillText(f.t,x+r+7,y-12)};
   if(sel&&sel.id!=null&&!sel.type)mark(sel,true);
   if(hov&&!hov.type&&hov!==sel)mark(hov,false);
-  if((hov&&hov.type)||(sel&&sel.type))drawHubs(xo);
+  const hub=hov&&hov.type?hov:(sel&&sel.type?sel:null);
+  if(hub){const r2=Math.max(r,1.6);xo.beginPath();
+    for(const f of films){if(!vis(f)||(hub.type==='p'?!f.p.includes(hub.i):f.g!==hub.i))continue;const x=SX(f.x),y=SY(f.yy);if(x<0||y<0||x>W||y>H)continue;xo.moveTo(x+r2+1,y);xo.arc(x,y,r2+1,0,7)}
+    xo.fillStyle=C.hot;xo.globalAlpha=0.55;xo.fill();xo.globalAlpha=1;drawHubs(xo)}
 }
 
 function pick(e){
   const rc=cb.getBoundingClientRect(),X=e.clientX-rc.left,Y=e.clientY-rc.top;
   for(const h of hubs)if(Math.hypot(SX(h.x)-X,SY(h.y)-Y)<=hubR(h)+6)return h;
   const sx=(tf.invertX(X)-W/2)/s0+EX.cx,sy=(tf.invertY(Y)-H/2)/s0+EX.cy,rad=Math.max(10,dotR()+4)/(s0*tf.k);
-  return qt.find(sx,sy,rad)||null;
+  const f=qt.find(sx,sy,rad);return f&&vis(f)?f:null;
 }
 cb.addEventListener('mousemove',e=>{if(!films.length)return;const h=pick(e);if(h!==hov){hov=h;drawOver()}
   if(!h)return hideTip();
@@ -343,42 +370,63 @@ cb.addEventListener('mouseleave',()=>{hov=null;hideTip();drawOver()});
 cb.addEventListener('click',e=>{if(!films.length)return;const h=pick(e);if(!h)return;h.type?selectHub(h):selectFilm(h,false)});
 
 const zoom=d3.zoom().scaleExtent([0.6,60])
-  .filter(e=>e.type==='wheel'?(e.ctrlKey||e.metaKey):e.type==='touchstart'?e.touches.length>1:!e.button)
+  .filter(e=>e.type==='wheel'?(e.ctrlKey||e.metaKey||mapActive||!!document.fullscreenElement):e.type==='touchstart'?e.touches.length>1:!e.button)
   .on('zoom',e=>{tf=e.transform;hideTip();schedule()});
 const zsel=d3.select(cb).call(zoom);cb.style.touchAction='pan-y';
+const zhint=$('#zhint');let labelsShown=false;
+function setHint(labels){labelsShown=labels;zhint.textContent=(mapActive||document.fullscreenElement?'Scroll to zoom':'Click the map, then scroll to zoom')+' · drag to pan'+(labels?'':' · zoom in to read titles')}
+box.addEventListener('pointerdown',()=>{if(!mapActive){mapActive=true;setHint(labelsShown)}});
+box.addEventListener('pointerleave',()=>{if(mapActive){mapActive=false;setHint(labelsShown)}});
+const fsb=$('#fsb'),exEl=$('#ex');
+if(!document.fullscreenEnabled)fsb.style.display='none';
+fsb.addEventListener('click',()=>{const p=document.fullscreenElement?document.exitFullscreen():exEl.requestFullscreen();p&&p.catch&&p.catch(()=>{fsb.style.display='none'})});
+document.addEventListener('fullscreenchange',()=>{fsb.textContent=document.fullscreenElement?'⤡':'⤢';fsb.setAttribute('aria-label',document.fullscreenElement?'Exit full screen':'Full screen');setHint(labelsShown)});
 $('#zin').addEventListener('click',()=>zsel.transition().duration(250).call(zoom.scaleBy,1.8));
 $('#zout').addEventListener('click',()=>zsel.transition().duration(250).call(zoom.scaleBy,1/1.8));
 $('#zre').addEventListener('click',()=>zsel.transition().duration(350).call(zoom.transform,d3.zoomIdentity));
 const flyTo=(x,y,k)=>zsel.transition().duration(matchMedia('(prefers-reduced-motion: reduce)').matches?0:700).call(zoom.transform,d3.zoomIdentity.translate(W/2-k*(W/2+s0*(x-EX.cx)),H/2-k*(H/2+s0*(y-EX.cy))).scale(k));
 
 // ---------- card ----------
-function selectFilm(f,fly){sel=f;renderCard();drawBase();drawOver();if(fly)flyTo(f.x,f.yy,Math.max(tf.k,16/(s0*D.spacing)))}
-function selectHub(h){sel=h;
+function setHash(h){try{history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}}
+function selectFilm(f,fly){if(!f)return;if(!vis(f)){statusOn[f.b]=true;syncChips()}sel=f;setHash('film-'+f.id);renderCard();drawBase();drawOver();if(fly)flyTo(f.x,f.yy,Math.max(tf.k,16/(s0*D.spacing)))}
+function clearSel(){sel=null;setHash('');$('#hp').value='';$('#hg').value='';applyFocus();renderCard();drawOver()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sel&&document.activeElement!==q)clearSel()});
+function selectHub(h){sel=h;setHash('');
   if(h.type==='p'){$('#hp').value=h.i;$('#hg').value=''}else{$('#hg').value=h.i;$('#hp').value=''}
   applyFocus();renderCard();drawOver()}
+const sameRoute=f=>{
+  const pool=films.filter(x=>x!==f&&vis(x)&&(f.st==='licensed'&&f.n>=0?x.st==='licensed'&&x.n===f.n&&x.p.some(p=>f.p.includes(p)):x.g===f.g&&x.p.some(p=>f.p.includes(p))));
+  return {list:pool.sort((a,b)=>b.v-a.v).slice(0,6),n:pool.length,
+    label:f.st==='licensed'&&f.n>=0?`Also licensed on ${PN[f.p[0]]}${f.p.length>1?' and others':''}, heading to ${PN[f.n]}`:`More from ${GN[f.g]} on the same service`}};
 function renderCard(){
   const c=$('#card');
-  if(!sel){c.innerHTML=`<h3>Pick a film</h3><p class="sub">Click a dot, a service or an owner in the web, or search above.</p>
-    <p class="note">The most popular films right now:</p><ul class="hist">${films.slice(0,8).map(f=>`<li><a href="#web" data-id="${f.id}">${esc(f.t)}</a></li>`).join('')}</ul>`;return}
+  if(!sel){const top=films.filter(vis).slice(0,6);
+    c.innerHTML=`<h3>Explore the web</h3>
+     <p class="guide"><b>Every dot is a film.</b> Solid hubs on the outer ring are services; ring-shaped hubs inside are the groups that own the films. Grey lines show where a film streams now; dashed red lines show where it's likely to go next.</p>
+     <p class="guide">Click a dot or search for a film to see its card. Click a hub to light up all its films. Use the chips at the bottom to hide statuses or lines.</p>
+     <p class="note">Most popular right now:</p><ul class="same">${top.map(f=>`<li><button data-id="${f.id}">${esc(f.t)} <small>${esc(f.y)} · ${esc(f.p.map(p=>PN[p]).join(', '))}</small></button></li>`).join('')}</ul>`;return}
   if(sel.type){const isP=sel.type==='p',list=films.filter(f=>isP?f.p.includes(sel.i):f.g===sel.i);
     const cnt=[0,0,0,0];list.forEach(f=>cnt[f.b]++);
     const extra=isP?(()=>{const leaving=list.filter(f=>f.st==='licensed'&&f.n>=0&&f.n!==sel.i).length,arriving=films.filter(f=>f.st==='licensed'&&f.n===sel.i&&!f.p.includes(sel.i)).length;
       return `<div><dt>Licensed films likely to leave</dt><dd>${fmt(leaving)}</dd></div><div><dt>Films elsewhere likely heading here</dt><dd>${fmt(arriving)}</dd></div>`})()
       :`<div><dt>Own service in Spain</dt><dd>${GH[sel.i]>=0?esc(PN[GH[sel.i]]):'None'}</dd></div>`;
-    c.innerHTML=`<h3>${esc(sel.name)}</h3><p class="sub">${isP?'Streaming service':'Owner group'} · ${fmt(list.length)} films</p><dl>
-      <div><dt>Make-up</dt><dd>${cnt.map((v,i)=>v?`<div><span class="dot k${i}"></span>${esc(STLABEL[i])}: ${fmt(v)}</div>`:'').join('')}</dd></div>${extra}</dl>
-      <p><button class="btn ghost" id="clearsel">Clear highlight</button></p>`;return}
-  const f=sel,nt=nextText(f),h=HIST[f.id]||[];
-  c.innerHTML=`<h3>${esc(f.t)}</h3><p class="sub">${esc(f.y)} · ${esc(f.s||'Studio unknown')}</p><dl>
+    const top=[...list].sort((a,b)=>b.v-a.v).slice(0,6);
+    c.innerHTML=`<button class="x" id="clearsel" aria-label="Close">×</button><h3>${esc(sel.name)}</h3><p class="sub">${isP?'Streaming service':'Owner group'} · ${fmt(list.length)} films</p><dl>
+      <div><dt>Make-up</dt><dd>${cnt.map((v,i)=>v?`<div><span class="dot k${i}"></span>${esc(STLABEL[i])}: ${fmt(v)} <span class="note">(${Math.round(100*v/list.length)}%)</span></div>`:'').join('')}</dd></div>${extra}
+      <div><dt>Most popular here</dt><dd><ul class="same">${top.map(f=>`<li><button data-id="${f.id}">${esc(f.t)} <small>${esc(f.y)}</small></button></li>`).join('')}</ul></dd></div></dl>`;return}
+  const f=sel,nt=nextText(f),h=HIST[f.id]||[],sr=sameRoute(f);
+  const to=f.n>=0?`<span class="to k${nt.k}"><span class="lab">${f.b===0||f.st==='exclusive'?'Stays on':f.c==='medium'?'Likely next':'Possibly next'}</span>${esc(PN[f.n])}</span>`:`<span class="to k3"><span class="lab">Next</span>No prediction</span>`;
+  c.innerHTML=`<button class="x" id="clearsel" aria-label="Close">×</button><h3>${esc(f.t)}</h3><p class="sub">${esc(f.y)} · ${esc(f.s||'Studio unknown')}</p><dl>
+   <div class="route"><span><span class="lab">Now on</span><span class="chips">${f.p.map(p=>`<span class="pc">${esc(PN[p])}</span>`).join('')}</span></span><span class="arr" aria-hidden="true">→</span>${to}</div>
+   <div><dt>Why</dt><dd>${esc(why(f))}</dd></div>
    <div><dt>Owner</dt><dd>${esc(GN[f.g])} <span class="note">(${esc(SRC[f.src])})</span></dd></div>
-   <div><dt>Now on</dt><dd class="chips">${f.p.map(p=>`<span class="pc">${esc(PN[p])}</span>`).join('')}</dd></div>
    <div><dt>Status</dt><dd><span class="dot k${f.b}"></span>${esc(STLABEL[f.b])}</dd></div>
-   <div><dt>Likely next</dt><dd class="nxt">${esc(nt.t)}</dd><dd class="note">${esc(why(f))}</dd></div>
    <div><dt>Moves recorded</dt><dd>${h.length?`<ul class="hist">${h.map(m=>`<li><time>${esc(dfmt(m[0]))}</time>${m[2]>0?'Arrived on':'Left'} ${esc(PN[m[1]])}</li>`).join('')}</ul>`:`<span class="note">None since tracking began on ${esc(dfmt(D.first))}.</span>`}</dd></div>
-  </dl><p class="note"><a href="https://www.themoviedb.org/movie/${f.id}">See it on TMDB</a></p>`;
+   ${sr.list.length?`<div><dt>${esc(sr.label)} (${fmt(sr.n)})</dt><dd><ul class="same">${sr.list.map(x=>`<li><button data-id="${x.id}">${esc(x.t)} <small>${esc(x.y)}</small></button></li>`).join('')}</ul></dd></div>`:''}
+  </dl><p class="note"><a href="https://www.themoviedb.org/movie/${f.id}">See it on TMDB</a> · link to this film: add <b>#film-${f.id}</b> to the page address</p>`;
 }
-$('#card').addEventListener('click',e=>{const a=e.target.closest('a[data-id]');if(a){e.preventDefault();selectFilm(byId.get(+a.dataset.id),true)}
-  if(e.target.id==='clearsel'){sel=null;$('#hp').value='';$('#hg').value='';$('#hs').value='';applyFocus();renderCard();drawOver()}});
+$('#card').addEventListener('click',e=>{const a=e.target.closest('[data-id]');if(a){e.preventDefault();selectFilm(byId.get(+a.dataset.id),true)}
+  if(e.target.id==='clearsel')clearSel()});
 
 // ---------- search with suggestions ----------
 const q=$('#q'),sug=$('#sug');let sugItems=[],sugAt=-1;
@@ -400,15 +448,19 @@ function choose(f){if(!f)return;sug.classList.remove('on');q.value=f.t;selectFil
 
 // ---------- highlight filters ----------
 function applyFocus(extra){
-  const p=$('#hp').value,g=$('#hg').value,s=$('#hs').value;
+  const p=$('#hp').value,g=$('#hg').value;
   if(extra){focus=new Set(films.filter(extra.fn));focusLabel=extra.label}
-  else if(p===''&&g===''&&s===''){focus=null;focusLabel=''}
-  else{focus=new Set(films.filter(f=>(p===''||f.p.includes(+p))&&(g===''||f.g===+g)&&(s===''||f.b===+s)));
-    focusLabel=[p!==''?PN[+p]:'',g!==''?GN[+g]:'',s!==''?STLABEL[+s]:''].filter(Boolean).join(' · ')}
+  else if(p===''&&g===''){focus=null;focusLabel=''}
+  else{focus=new Set(films.filter(f=>(p===''||f.p.includes(+p))&&(g===''||f.g===+g)));
+    focusLabel=[p!==''?PN[+p]:'',g!==''?GN[+g]:''].filter(Boolean).join(' · ')}
   shown=40;drawBase();board();
 }
-['#hp','#hg','#hs'].forEach(s=>$(s).addEventListener('input',()=>{if(sel&&sel.type)sel=null;applyFocus();renderCard()}));
-['#tnext','#town'].forEach(s=>$(s).addEventListener('input',drawBase));
+['#hp','#hg'].forEach(s=>$(s).addEventListener('input',()=>{if(sel&&sel.type)sel=null;applyFocus();renderCard();drawOver()}));
+for(const [id,key] of [['#tnow','now'],['#tnext','next'],['#town','own']])$(id).addEventListener('click',e=>{lineOn[key]=!lineOn[key];e.currentTarget.setAttribute('aria-pressed',lineOn[key]);drawBase()});
+function syncChips(){document.querySelectorAll('.schip').forEach(b=>b.setAttribute('aria-pressed',statusOn[+b.dataset.b]))}
+$('#stchips').addEventListener('click',e=>{const b=e.target.closest('.schip');if(!b)return;const i=+b.dataset.b;
+  if(statusOn[i]&&statusOn.filter(Boolean).length===1)return; // keep at least one status visible
+  statusOn[i]=!statusOn[i];syncChips();if(sel&&!sel.type&&!vis(sel)){sel=null;setHash('');renderCard()}hov=null;shown=40;drawBase();drawOver();board()});
 
 // ---------- moves + scorecard ----------
 function renderMoves(){
@@ -464,7 +516,7 @@ function drawFlow(){
 svg.addEventListener('mousemove',e=>{const r=e.target.closest('.rib');if(r){const f=flows[+r.dataset.i];showTip(e,`<b>${esc(PN[f.s])} → ${esc(PN[f.t])}</b><br>${fmt(f.v)} films · click to highlight`)}else hideTip()});
 svg.addEventListener('mouseleave',hideTip);
 svg.addEventListener('click',e=>{const r=e.target.closest('.rib');if(!r)return;const f=flows[+r.dataset.i];
-  $('#hp').value='';$('#hg').value='';$('#hs').value='';sel=null;renderCard();
+  $('#hp').value='';$('#hg').value='';sel=null;setHash('');renderCard();
   applyFocus({fn:x=>x.st==='licensed'&&x.n===f.t&&x.p.includes(f.s),label:`${PN[f.s]} → ${PN[f.t]}`});$('#web').scrollIntoView({behavior:'smooth'})});
 const flowRO=new ResizeObserver(drawFlow);flowRO.observe(svg);
 
@@ -479,7 +531,7 @@ $('#rows').addEventListener('click',e=>{const b=e.target.closest('.row');if(!b)r
 
 // ---------- board ----------
 function boardList(){const t=norm(q.value.trim());
-  return (focus?films.filter(f=>focus.has(f)):films).filter(f=>t.length<2||norm(f.t).includes(t)||norm(f.s).includes(t))}
+  return (focus?films.filter(f=>focus.has(f)):films).filter(vis).filter(f=>t.length<2||norm(f.t).includes(t)||norm(f.s).includes(t))}
 function board(){
   const list=boardList();
   $('#count').textContent=(list.length?`${fmt(list.length)} film${list.length>1?'s':''}`:'No films match. Clear the search or the highlight above.')+(focusLabel?` · highlighted: ${focusLabel}`:'');
@@ -495,7 +547,7 @@ $('#more').addEventListener('click',()=>{shown+=40;board()});
 function kpis(){
   const n=films.length,c=[0,0,0,0];films.forEach(f=>c[f.b]++);const pct=x=>Math.round(100*x/n)+'%';
   const moved=Object.values(HIST).reduce((a,ms)=>a+ms.length,0);
-  $('#kpis').innerHTML=[[fmt(n),'films on 13 services'],[pct(c[0]),'on their owner\'s service'],[pct(c[1]),'licensed from another group'],[pct(c[3]),'independent / other'],[D.snapshots>1?fmt(moved):'—',D.snapshots>1?'moves recorded':'moves: first update next week']]
+  $('#kpis').innerHTML=[[fmt(n),'films on 13 services'],[pct(c[0]),'on their owner\'s service'],[pct(c[1]),'licensed from another group'],[D.snapshots>1?fmt(moved):'—',D.snapshots>1?'moves recorded':'moves: first update next week']]
    .map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
 }
 
@@ -508,11 +560,13 @@ async function load(){
     D=JSON.parse(new TextDecoder().decode(buf));
   }catch(err){$('#load').textContent='The film data could not be loaded. Reload the page to try again.';return}
   decode();$('#load').remove();
+  const setHH=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header.top').offsetHeight+'px');setHH();addEventListener('resize',setHH);
   $('#snap').textContent=dfmt(D.date);$('#first').textContent=dfmt(D.first);$('#nsnap').textContent=D.snapshots===1?'first weekly snapshot':`latest of ${D.snapshots} weekly snapshots`;
-  $('#hp').innerHTML='<option value="">Highlight a service</option>'+PK.map((_,i)=>`<option value="${i}">${esc(PN[i])}</option>`).join('');
+  $('#hp').innerHTML='<option value="">Any service</option>'+PK.map((_,i)=>`<option value="${i}">${esc(PN[i])}</option>`).join('');
   const gc=GK.map((_,i)=>films.filter(f=>f.g===i).length);
-  $('#hg').innerHTML='<option value="">Highlight an owner</option>'+GK.map((_,i)=>i).filter(i=>gc[i]).sort((a,b)=>gc[b]-gc[a]).map(i=>`<option value="${i}">${esc(GN[i])} (${fmt(gc[i])})</option>`).join('');
-  $('#hs').innerHTML='<option value="">Highlight a status</option>'+STLABEL.map((s,i)=>`<option value="${i}">${esc(s)}</option>`).join('');
+  $('#hg').innerHTML='<option value="">Any owner</option>'+GK.map((_,i)=>i).filter(i=>gc[i]).sort((a,b)=>gc[b]-gc[a]).map(i=>`<option value="${i}">${esc(GN[i])} (${fmt(gc[i])})</option>`).join('');
+  {const cnt=[0,0,0,0];films.forEach(f=>cnt[f.b]++);
+   $('#stchips').innerHTML=STLABEL.map((l,i)=>`<button class="schip k${i}" data-b="${i}" aria-pressed="true" title="Show or hide these films"><i></i>${esc(l)} <small>${fmt(cnt[i])}</small></button>`).join('')}
   qt=d3.quadtree(films,f=>f.x,f=>f.yy);
   {const xs=[...films.map(f=>f.x),...hubs.map(h=>h.x)],ys=[...films.map(f=>f.yy),...hubs.map(h=>h.y)];
    const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);EX={cx:(x0+x1)/2,cy:(y0+y1)/2,w:x1-x0,h:y1-y0}}
@@ -522,6 +576,7 @@ async function load(){
   const themeMO=new MutationObserver(()=>{readColors();drawBase();drawOver()});themeMO.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class','style']});
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readColors();drawBase();drawOver()});
   document.fonts?.ready.then(()=>{drawBase();drawOver()});
+  const hm=/^#film-(\d+)$/.exec(location.hash);if(hm&&byId.get(+hm[1]))requestAnimationFrame(()=>selectFilm(byId.get(+hm[1]),true));
 }
 load();
 }
