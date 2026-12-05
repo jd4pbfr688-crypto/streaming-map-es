@@ -3,12 +3,17 @@
   python -m smap update        crawl, record snapshot + moves, predict, build the site
   python -m smap build         rebuild the site from saved data only (no network)
   python -m smap score         print how past predictions did
+
+  Add --country fr for France (default es, Spain).
 """
-import argparse, sys, time
+import argparse, os, sys, time
 from datetime import date
 
+if "--country" in sys.argv[:-1]:  # config is read at import, so set the country before importing the package
+    os.environ["SMAP_COUNTRY"] = sys.argv[sys.argv.index("--country") + 1]
+
 from . import history, store, tmdb, wikidata
-from .config import PLATFORMS
+from .config import COUNTRY_NAME, PLATFORMS
 from .site import build_site
 
 MAX_DROP = 0.30  # a service losing more than this share in one week is treated as a data glitch
@@ -19,7 +24,7 @@ def log(*a):
 
 
 def update(day, allow_drop=False):
-    log(f"Crawling availability in Spain for {day}")
+    log(f"Crawling availability in {COUNTRY_NAME} for {day}")
     avail = tmdb.crawl_availability(lambda m: log(m))
     by_film = {}
     for p, ids in avail.items():
@@ -86,6 +91,7 @@ def main():
     ap.add_argument("cmd", choices=["update", "build", "score", "details"])
     ap.add_argument("--date", default=date.today().isoformat())
     ap.add_argument("--allow-drop", action="store_true")
+    ap.add_argument("--country", default=os.environ.get("SMAP_COUNTRY", "es"), help="es (default) or fr")
     a = ap.parse_args()
     if a.cmd == "update":
         update(a.date, a.allow_drop)

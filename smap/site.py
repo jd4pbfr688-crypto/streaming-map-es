@@ -1,9 +1,9 @@
 """Build site/data.json (compact) and the precomputed network layout."""
-import json, subprocess, urllib.request
+import json, shutil, subprocess, urllib.request
 from collections import defaultdict
 
 from . import history, ring, store, tmdb
-from .config import DATA, PLATFORMS, ROOT, SITE, REGION
+from .config import COUNTRY_NAME, DATA, PLATFORMS, ROOT, SITE, REGION
 from .model import Rules, predict
 
 STATUSES = ["home", "original", "licensed", "exclusive", "indie"]
@@ -60,7 +60,7 @@ def build_site(day, log=print):
     dates = history.snapshot_dates()
 
     out = {
-        "region": REGION, "date": day, "first": dates[0], "snapshots": len(dates),
+        "region": REGION, "country": COUNTRY_NAME, "date": day, "first": dates[0], "snapshots": len(dates),
         "platforms": [[k, PLATFORMS[k][0], logos.get(k)] for k in pkeys],
         "groups": [[k, rules.name(k), rules.home(k)] for k in gkeys],
         "hubs": pos["all"]["hubs"], "ring": NORM, "spacing": pos["all"]["spacing"],
@@ -76,8 +76,12 @@ def build_site(day, log=print):
         "outcomes": sc["outcomes"][-300:],
     }
     SITE.mkdir(exist_ok=True)
+    page = ROOT / "site"
+    if SITE != page:  # one page for every country: it reads the country from data.json
+        for name in ("index.html", "d3.min.js"):
+            shutil.copyfile(page / name, SITE / name)
     (SITE / "data.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
-    log(f"Wrote site/data.json ({(SITE / 'data.json').stat().st_size // 1024} KB, {len(rows)} films)")
+    log(f"Wrote {SITE.name}/data.json ({(SITE / 'data.json').stat().st_size // 1024} KB, {len(rows)} films)")
 
 
 SHEETS, SHARDS = SITE / "sheet", 64

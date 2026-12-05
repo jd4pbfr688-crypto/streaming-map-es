@@ -2,15 +2,15 @@
 import json, re
 from collections import Counter, defaultdict
 
-from .config import RULES, PLATFORMS
+from .config import OWNERS, OVERRIDES, PLATFORMS
 
 STATUS_BUCKET = {"home": 0, "original": 0, "licensed": 1, "exclusive": 2, "indie": 3}
 
 
 class Rules:
     def __init__(self, owners=None, overrides=None):
-        owners = owners or json.loads((RULES / "owners.json").read_text())
-        overrides = overrides or json.loads((RULES / "overrides.json").read_text())
+        owners = owners or json.loads(OWNERS.read_text())
+        overrides = overrides or (json.loads(OVERRIDES.read_text()) if OVERRIDES.exists() else {})
         self.groups = owners["groups"]
         self.by_key = {g["key"]: g for g in self.groups}
         self.regional = re.compile(owners["regional_branch"], re.I)

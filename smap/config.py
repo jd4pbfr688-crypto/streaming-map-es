@@ -1,32 +1,70 @@
-"""Static configuration: region and the services tracked."""
+"""Static configuration: the country mapped and the services tracked there.
+
+The country comes from SMAP_COUNTRY (es or fr; `python -m smap --country fr ...` sets it).
+Spain keeps the original folders (data/, site/, rules/owners.json); other countries get their own
+(data-fr/, site-fr/, rules/owners-fr.json), so the two never share caches, layouts or history."""
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "data"
-SITE = ROOT / "site"
-RULES = ROOT / "rules"
-
-REGION = "ES"
 TMDB_API = "https://api.themoviedb.org/3"
 WIKIDATA_SPARQL = "https://query.wikidata.org/sparql"
-USER_AGENT = "streaming-map-spain/1.0 (personal, non-commercial research)"
+USER_AGENT = "streaming-map/1.0 (personal, non-commercial research)"
 
 # key -> (display name, TMDB watch-provider ids merged into it)
-PLATFORMS = {
-    "netflix":     ("Netflix",        [8]),
-    "prime":       ("Prime Video",    [119]),
-    "disney":      ("Disney+",        [337]),
-    "hbomax":      ("HBO Max",        [1899]),
-    "movistar":    ("Movistar Plus+", [2241, 149]),
-    "skyshowtime": ("SkyShowtime",    [1773]),
-    "filmin":      ("Filmin",         [63, 64]),
-    "appletv":     ("Apple TV+",      [350]),
-    "atresplayer": ("Atresplayer",    [62]),
-    "rtve":        ("RTVE Play",      [541]),
-    "flixole":     ("FlixOlé",        [393]),
-    "mubi":        ("MUBI",           [11]),
-    "pluto":       ("Pluto TV",       [300]),
+COUNTRIES = {
+    "es": {
+        "region": "ES", "language": "es-ES", "name": "Spain",
+        "platforms": {
+            "netflix":     ("Netflix",        [8]),
+            "prime":       ("Prime Video",    [119]),
+            "disney":      ("Disney+",        [337]),
+            "hbomax":      ("HBO Max",        [1899]),
+            "movistar":    ("Movistar Plus+", [2241, 149]),
+            "skyshowtime": ("SkyShowtime",    [1773]),
+            "filmin":      ("Filmin",         [63, 64]),
+            "appletv":     ("Apple TV+",      [350]),
+            "atresplayer": ("Atresplayer",    [62]),
+            "rtve":        ("RTVE Play",      [541]),
+            "flixole":     ("FlixOlé",        [393]),
+            "mubi":        ("MUBI",           [11]),
+            "pluto":       ("Pluto TV",       [300]),
+        },
+    },
+    "fr": {
+        "region": "FR", "language": "fr-FR", "name": "France",
+        "platforms": {
+            "netflix":   ("Netflix",     [8, 1796]),      # with the ad tier
+            "prime":     ("Prime Video", [119]),
+            "disney":    ("Disney+",     [337]),
+            "canal":     ("Canal+",      [381, 685]),     # Ciné+ OCS is part of the Canal+ group
+            "hbomax":    ("HBO Max",     [1899]),
+            "paramount": ("Paramount+",  [531, 2303]),
+            "appletv":   ("Apple TV+",   [350]),
+            "tf1":       ("TF1+",        [1754]),
+            "m6":        ("M6+",         [147]),
+            "arte":      ("Arte",        [234]),
+            "mubi":      ("MUBI",        [11]),
+            "lacinetek": ("LaCinetek",   [310]),
+            "sooner":    ("Sooner",      [389]),
+            "pluto":     ("Pluto TV",    [300]),
+        },
+    },
 }
+
+COUNTRY = os.environ.get("SMAP_COUNTRY", "es").lower()
+if COUNTRY not in COUNTRIES:
+    raise SystemExit(f"Unknown country {COUNTRY!r}: choose one of {', '.join(COUNTRIES)}")
+_C = COUNTRIES[COUNTRY]
+REGION, LANGUAGE, COUNTRY_NAME, PLATFORMS = _C["region"], _C["language"], _C["name"], _C["platforms"]
+
+_suffix = "" if COUNTRY == "es" else f"-{COUNTRY}"
+DATA = ROOT / f"data{_suffix}"
+SITE = ROOT / f"site{_suffix}"
+RULES = ROOT / "rules"
+OWNERS = RULES / f"owners{_suffix}.json"
+OVERRIDES = RULES / f"overrides{_suffix}.json"
+
 PROVIDER_TO_PLATFORM = {pid: key for key, (_, pids) in PLATFORMS.items() for pid in pids}
 
 # Subscription, free and ad-supported count as "on" a service; rent/buy does not.

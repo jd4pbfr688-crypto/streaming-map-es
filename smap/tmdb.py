@@ -8,7 +8,7 @@ import json, os, threading, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 
-from .config import TMDB_API, REGION, PLATFORMS, PROVIDER_TO_PLATFORM, MONETIZATION
+from .config import TMDB_API, REGION, LANGUAGE, PLATFORMS, PROVIDER_TO_PLATFORM, MONETIZATION
 
 _TOKEN = os.environ.get("TMDB_TOKEN")
 _lock = threading.Lock()
@@ -96,7 +96,7 @@ def _crawl_undated(pids, pool):
 
 
 def details(mid):
-    d = get(f"/movie/{mid}", language="es-ES", append_to_response="external_ids,credits")
+    d = get(f"/movie/{mid}", language=LANGUAGE, append_to_response="external_ids,credits")
     if not d:
         return None
     ext = d.get("external_ids") or {}

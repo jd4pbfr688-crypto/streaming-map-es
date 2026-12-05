@@ -97,7 +97,7 @@ a{color:inherit}
    <canvas id="gll" aria-hidden="true"></canvas><canvas id="gl" aria-hidden="true"></canvas><canvas id="base" role="img" aria-label="Network of films connected to streaming services and owner groups. Search for a film to open its card."></canvas><canvas id="fade" aria-hidden="true"></canvas><canvas id="over" aria-hidden="true"></canvas>
    <canvas id="mini" title="Overview: click or drag to move the view" aria-label="Overview map: click or drag to move the view"></canvas>
    <div class="ovtop">
-    <h1 class="brand" title="Every film on 13 streaming services in Spain: where it is, who owns it, and where it is likely to go next. Updated weekly.">Films streaming in&nbsp;Spain</h1>
+    <h1 class="brand" id="brand" title="Every film on the main streaming services in Spain: where it is, who owns it, and where it is likely to go next. Updated weekly.">Films streaming in&nbsp;<span id="cname">Spain</span></h1>
     <div class="search"><input id="q" type="search" placeholder="Find a film" aria-label="Find a film or studio" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug"><ul class="sug" id="sug" role="listbox"></ul></div>
     <select id="hp" aria-label="Highlight a service"></select>
     <div class="seg" id="tier" role="group" aria-label="How many films to show"><button data-t="0" aria-pressed="true">Top 1,000</button><button data-t="1" aria-pressed="false">Top 5,000</button><button data-t="2" aria-pressed="false">All</button></div>
@@ -131,7 +131,7 @@ const showTip=(e,html)=>{tip.innerHTML=html;tip.style.opacity=1;const x=Math.min
 const hideTip=()=>{tip.style.opacity=0};
 const dfmt=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 
-let D,PK=[],PN=[],GK=[],GN=[],GH=[],films=[],byId=new Map(),hubs=[],HIST={};
+let CN='Spain',D,PK=[],PN=[],GK=[],GN=[],GH=[],films=[],byId=new Map(),hubs=[],HIST={};
 let sel=null,hov=null,focus=null,focusLabel='',mapActive=true;
 const statusOn=[true,true,true,true],lineOn={now:true,next:true};
 const TIER_N=[1000,5000,1e9];let TIER=0,SP=1,SPS=[1,1,1];
@@ -189,9 +189,9 @@ const why=f=>{const G=GN[f.g],P=f.n>=0?PN[f.n]:'';
   if(f.st==='original')return `Made by ${G} for its own service.`;
   if(f.st==='home')return `On ${P}, the service of its owner (${G}). Owners usually keep their films on their own service.`;
   if(f.st==='exclusive')return `A recent film found only on ${P}: usually a platform original or a worldwide acquisition, which tends to stay put for years.`;
-  if(f.st==='licensed'&&f.n>=0&&GH[f.g]===f.n)return `${f.lead?'Made':'Co-produced'} by ${f.s||G}${f.s&&f.s!==G?` (${G})`:''}, which runs ${P}. Licensed films usually return to the owner's service when the deal ends.${f.lead?'':' Lower confidence: the group is not the lead producer, so it may not hold the rights in Spain.'}`;
-  if(f.st==='licensed'&&f.n>=0)return `${G} has no service in Spain; most of its other films here are on ${P}.`;
-  if(f.st==='licensed')return `${G} has no service in Spain and its films here are spread across services.`;
+  if(f.st==='licensed'&&f.n>=0&&GH[f.g]===f.n)return `${f.lead?'Made':'Co-produced'} by ${f.s||G}${f.s&&f.s!==G?` (${G})`:''}, which runs ${P}. Licensed films usually return to the owner's service when the deal ends.${f.lead?'':' Lower confidence: the group is not the lead producer, so it may not hold the rights in ${CN}.'}`;
+  if(f.st==='licensed'&&f.n>=0)return `${G} has no service in ${CN}; most of its other films here are on ${P}.`;
+  if(f.st==='licensed')return `${G} has no service in ${CN} and its films here are spread across services.`;
   return 'An independent or local film: each licence is negotiated separately, so there is no pattern to predict from.';
 };
 const SRC=['studio credit on TMDB','Wikidata ownership chain','no owner match','manual correction'];
@@ -659,7 +659,7 @@ function renderCard(){
     const cnt=[0,0,0,0];list.forEach(f=>cnt[f.b]++);
     const extra=isP?(()=>{const leaving=list.filter(f=>f.st==='licensed'&&f.n>=0&&f.n!==sel.i).length,arriving=films.filter(f=>f.st==='licensed'&&f.n===sel.i&&!f.p.includes(sel.i)).length;
       return `<div><dt>Licensed films likely to leave</dt><dd>${fmt(leaving)}</dd></div><div><dt>Films elsewhere likely heading here</dt><dd>${fmt(arriving)}</dd></div>`})()
-      :`<div><dt>Own service in Spain</dt><dd>${GH[sel.i]>=0?esc(PN[GH[sel.i]]):'None'}</dd></div>`;
+      :`<div><dt>Own service in ${CN}</dt><dd>${GH[sel.i]>=0?esc(PN[GH[sel.i]]):'None'}</dd></div>`;
     const top=[...list].sort((a,b)=>b.v-a.v).slice(0,6);
     c.innerHTML=`<button class="x" id="clearsel" aria-label="Close">×</button><h3>${esc(sel.name)}</h3><p class="sub">${isP?'Streaming service':'Owner group'} · ${fmt(list.length)} films</p><dl>
       <div><dt>Make-up</dt><dd>${cnt.map((v,i)=>v?`<div><span class="dot k${i}"></span>${esc(STLABEL[i])}: ${fmt(v)} <span class="note">(${Math.round(100*v/list.length)}%)</span></div>`:'').join('')}</dd></div>${extra}
@@ -741,6 +741,8 @@ async function load(){
     D=JSON.parse(new TextDecoder().decode(buf));
   }catch(err){$('#load').textContent='The film data could not be loaded. Reload the page to try again.';return}
   decode();$('#load').remove();
+  CN=D.country||'Spain';$('#cname').textContent=CN;document.title='Streaming Map '+CN;
+  $('#brand').title=`Every film on ${D.platforms.length} streaming services in ${CN}: where it is, who owns it, and where it is likely to go next. Updated weekly.`;
   $('#snap').textContent='updated '+dfmt(D.date);
   $('#hp').innerHTML='<option value="">All services</option>'+PK.map((_,i)=>`<option value="${i}">${esc(PN[i])}</option>`).join('');
   {const cnt=[0,0,0,0];films.forEach(f=>cnt[f.b]++);

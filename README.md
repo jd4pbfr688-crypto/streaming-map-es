@@ -1,7 +1,24 @@
-# Streaming Map Spain
+# Streaming Map (Spain and France)
 
-Every film on 13 Spanish streaming services, who owns it, where it is likely to move next,
-and a weekly record of the moves that actually happen.
+Every film on the main streaming services of Spain (13 services) and France (14), who owns it,
+where it is likely to move next, and a weekly record of the moves that actually happen.
+
+## Countries
+
+Each country is a separate map with its own data; nothing is shared between them.
+
+| | Spain (default) | France (`--country fr`) |
+|---|---|---|
+| Services | `smap/config.py`, `COUNTRIES["es"]` | `COUNTRIES["fr"]` |
+| Owner rules | `rules/owners.json` | `rules/owners-fr.json` |
+| Data, history | `data/` | `data-fr/` |
+| Page | `site/` | `site-fr/` (the build copies `site/index.html` there) |
+| Titles and posters | Spanish | French |
+
+France tracks Netflix, Prime Video, Disney+, Canal+ (with Ciné+ OCS), HBO Max, Paramount+,
+Apple TV+, TF1+, M6+, Arte, MUBI, LaCinetek, Sooner and Pluto TV. Its rules add the French groups
+(Canal+/StudioCanal, TF1, M6, Arte, France Télévisions, Gaumont, Pathé). France's release windows
+(Canal+ first, then the other subscription services, then free TV) are not modelled yet.
 
 The output is a single full-window interactive page (`site/`): a network ("the web") where every
 film is a node wired to the services it is on, its owner group and its likely next service. Pick a
@@ -19,12 +36,13 @@ How past predictions did is reported by `python -m smap score`.
 python -m smap update        # weekly: crawl, snapshot, record moves, predict, build the site
 python -m smap build         # rebuild site/ from saved data only (no network)
 python -m smap score         # how past predictions did
+python -m smap update --country fr   # the same for France (also: SMAP_COUNTRY=fr)
 python -m unittest discover -s tests -t .
 ```
 
 Needs Python 3.11+ and Node 18+ (`npm install` once, for the layout).
 
-1. **Availability** (`smap/tmdb.py`): every film TMDB lists for each service in Spain
+1. **Availability** (`smap/tmdb.py`): every film TMDB lists for each service in the country
    (subscription, free or ad-supported; rent and buy don't count). Listings are split by release
    date to get past TMDB's 10,000-result cap. Data comes from JustWatch via TMDB.
 2. **Snapshot and moves** (`smap/history.py`): each run is saved as `data/snapshots/DATE.csv` and

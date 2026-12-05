@@ -6,3 +6,10 @@ data/layout-out.json
 *.tmp
 site/data.json
 site/sheet/
+site-fr/data.json
+site-fr/sheet/
+# copied from site/ at build time: the one page serves every country
+site-fr/index.html
+site-fr/d3.min.js
+data-fr/layout-in.json
+data-fr/layout-out.json
