@@ -211,7 +211,7 @@ function decode(){
   films.forEach(f=>f.pa=[f.x,f.yy]);const tn={};
   for(const T of D.tiers||[]){tn[T.n]=T;for(let i=0;i<T.n&&i<rk.length;i++)rk[i]['p'+T.n]=[T.xy[2*i],T.xy[2*i+1]]}
   SPS=[(tn[1000]||D).spacing,(tn[5000]||D).spacing,D.spacing];TIER_N[2]=films.length+1;
-  hubs=D.hubs.map(h=>({...h,i:h.type==='p'?PK.indexOf(h.id):GK.indexOf(h.id),name:h.type==='p'?PN[PK.indexOf(h.id)]:GN[GK.indexOf(h.id)]}));
+  hubs=D.hubs.map(h=>({...h,bx:h.x,by:h.y,ba:h.a,i:h.type==='p'?PK.indexOf(h.id):GK.indexOf(h.id),name:h.type==='p'?PN[PK.indexOf(h.id)]:GN[GK.indexOf(h.id)]}));
   HIST=D.history||{};
   // a blob is every film on exactly the same set of services
   COMBOS=new Map();for(const f of films){let c=COMBOS.get(f.m);if(!c)COMBOS.set(f.m,c={type:'c',m:f.m,p:f.p,list:[],cnt:[0,0,0,0]});c.list.push(f)}
@@ -237,7 +237,7 @@ function tierCombos(){const med=a=>{a.sort((x,y)=>x-y);return a[a.length>>1]};
   for(const c of COMBOS.values()){const l=c.list.filter(f=>f.rk<TIER_N[TIER]&&KON[f.tv]&&rateOk(f));c.cnt=[0,0,0,0];l.forEach(f=>c.cnt[f.b]++);c.nT=l.length;
     if(l.length){c.x=med(l.map(f=>f.x));c.y=med(l.map(f=>f.yy))}}
   COMBOL=[...COMBOS.values()].filter(c=>c.nT).sort((a,b)=>b.nT-a.nT)}
-function applyTier(){SP=SPS[TIER];sizeTarget();placeFilms();
+function applyTier(){SP=SPS[TIER];for(const h of hubs){h.ox=h.x;h.oy=h.y}sizeTarget();placeFilms();
   const cnt=[0,0,0,0];films.forEach(f=>{if(f.rk<TIER_N[TIER]&&KON[f.tv]&&rateOk(f))cnt[f.b]++});document.querySelectorAll('.schip small').forEach((el,i)=>el.textContent=fmt(cnt[i]));
   document.querySelectorAll('#tier button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===TIER));syncBadge()}
 // The fewer titles a filter leaves, the bigger they are drawn (up to 3x), and back as titles return.
@@ -245,20 +245,77 @@ function applyTier(){SP=SPS[TIER];sizeTarget();placeFilms();
 // visible titles that would take too long, so they keep their size.
 let SZT=1,sizeTO=0;const RELAX_MAX=6000;
 function sizeTarget(){const nA=films.filter(f=>f.rk<TIER_N[TIER]).length,nV=films.filter(vis).length;
-  SZT=nV>RELAX_MAX?1:Math.min(3,Math.max(1,Math.pow(nA/Math.max(1,nV),0.4)));if(!LOOP||RM())AN.szk=SZT;
+  SZT=nV>RELAX_MAX?1:Math.min(3,Math.max(1,Math.pow(nA/Math.max(1,nV),0.3)));if(!LOOP||RM())AN.szk=SZT;
   dirty=true;clearTimeout(sizeTO);sizeTO=setTimeout(()=>{drawBase();drawOver()},LOOP&&!RM()?700:0)}   // labels and posters once the size settles
 let MORPH={on:false,t0:0,a:1e9,m:1};
+// ---------- the ring follows what is shown ----------
+// With a filter on, each service gets room round the ring for the titles it still shows, and the ring shrinks
+// to what they need (never past the full map): services glide closer and their titles travel with them.
+// The rule is the build's (smap/ring.py, layout/layout.mjs), worked out for both countries at once so the
+// services they share keep one place in each; the other country's data is fetched quietly after load.
+const RGAP=0.02,RFIT=0.7,RMINARC=0.04;   // RMINARC: the least room between two services (every built arc is wider)
+const filtersOn=()=>!!RMIN||!KON[0]||!KON[1]||statusOn.some(v=>!v);
+function ringNeeds(d){   // per service of country d: its share of the ring in the build, and its blob now and unfiltered
+  const R=d.films,np=d.platforms.length,s2=r=>{const s=Math.min(2,Math.max(0.75,0.75+0.28*Math.log10(1+r[12])));return s*s};
+  if(!d.rk){const ix=R.map((r,i)=>i).sort((a,b)=>R[b][12]-R[a][12]||R[a][0]-R[b][0]);d.rk=new Int32Array(R.length);ix.forEach((i,k)=>d.rk[i]=k)}
+  const ps=r=>{const o=[];for(let j=0;j<np;j++)if(r[5]&(1<<j))o.push(j);return o};
+  const add=(b,r,a)=>{const p=ps(r);for(const j of p)b[j]+=p.length===1?a:a/p.length/2};
+  if(!d.wBase){const w=new Float64Array(np);   // as ring_shares in smap/site.py: the largest share over the tiers
+    for(const n of [Infinity,5000,1000]){const b=new Float64Array(np);R.forEach((r,i)=>{if(d.rk[i]<n)add(b,r,s2(r))});
+      const q=Array.from(b,Math.sqrt),t=q.reduce((a,v)=>a+v,0)||1;q.forEach((v,j)=>w[j]=Math.max(w[j],v/t))}
+    d.wBase=w}
+  const cut=TIER===2?Infinity:TIER_N[TIER],all=new Float64Array(np),shown=new Float64Array(np);let nA=0,nV=0;
+  R.forEach((r,i)=>{if(d.rk[i]>=cut)return;nA++;const a=s2(r);add(all,r,a);
+    if(!statusOn[BUCKET[d.statuses[r[6]]]]||!KON[r[0]>=1e8?1:0])return;
+    if(RMIN&&!(r[12]>=MINV&&(r[15]??-1)>0&&r[15]>=RMIN*10))return;nV++;add(shown,r,a)});
+  const szt=nV>RELAX_MAX?1:Math.min(3,Math.max(1,Math.pow(nA/Math.max(1,nV),0.3)));
+  return {P:d.platforms.map(p=>p[0]),w:d.wBase,all:Array.from(all,Math.sqrt),shown:Array.from(shown,v=>Math.sqrt(v)*szt)}}
+// angles for country me from every country in plan ({c:{order,w}}): ring.angles in smap/ring.py
+function ringAngles(plan,me,ref){
+  const arcs=p=>p.order.map((k,i)=>Math.max(RMINARC,(p.w[k]+p.w[p.order[(i+1)%p.order.length]])/2+RGAP)),sum=a=>a.reduce((x,v)=>x+v,0);
+  const Ro=(plan[ref]||plan[me]).order;
+  const compat=o=>{const a=o.filter(k=>Ro.includes(k)),b=Ro.filter(k=>o.includes(k));if(!a.length)return true;const i=b.indexOf(a[0]);return a.every((k,j)=>b[(i+j)%b.length]===k)};
+  let peers=Object.keys(plan).filter(c=>compat(plan[c].order));if(!peers.includes(me))peers=[me];
+  const common=Ro.filter(k=>peers.every(c=>plan[c].order.includes(k))),out={};
+  if(peers.length<2||common.length<2){const p=plan[me],A=arcs(p),t=sum(A);let acc=0;p.order.forEach((k,i)=>{out[k]=-Math.PI/2+2*Math.PI*acc/t;acc+=A[i]});return out}
+  const legs=p=>{const o=p.order,A=arcs(p);return common.map((s,g)=>{const e=common[(g+1)%common.length];let j=o.indexOf(s);const inside=[],run=[A[j]];j=(j+1)%o.length;
+    while(o[j]!==e){inside.push(o[j]);run.push(A[j]);j=(j+1)%o.length}return [inside,run]})};
+  const L={};peers.forEach(c=>L[c]=legs(plan[c]));
+  const G=common.map((_,g)=>Math.max(...peers.map(c=>sum(L[c][g][1])))),T=sum(G);let acc=0;
+  common.forEach((s,g)=>{const b=-Math.PI/2+2*Math.PI*acc/T,[inside,run]=L[me][g],span=2*Math.PI*G[g]/T,need=sum(run);out[s]=b;
+    let a=0;inside.forEach((k,j)=>{a+=run[j];out[k]=b+span*a/need});acc+=G[g]});
+  return out}
+// {ang: service -> angle, f: ring scale} for the shown titles, or null (no filter: the built layout as it is)
+function ringPlan(){
+  if(!filtersOn()||!D)return null;
+  const cs=Object.keys(COUNTRIES).filter(c=>DATA[c]),N={},base={},now={};
+  for(const c of cs){const d=DATA[c],n=ringNeeds(d),ix=k=>n.P.indexOf(k);
+    const order=d.hubs.filter(h=>h.type==='p').map(h=>[h.id,((Math.atan2(h.y,h.x)+Math.PI/2)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]);
+    const sh=order.map(k=>{const j=ix(k);return n.w[j]*(n.all[j]>0?n.shown[j]/n.all[j]:1)}),t0=order.reduce((a,k)=>a+n.w[ix(k)],0),t1=sh.reduce((a,v)=>a+v,0)||1;
+    N[c]={n,order,ix};base[c]={order,w:Object.fromEntries(order.map(k=>[k,n.w[ix(k)]]))};
+    now[c]={order,w:Object.fromEntries(order.map((k,i)=>[k,sh[i]*t0/t1]))}}   // same total: a filter that thins every service alike keeps the angles
+  const ref=DATA.es?'es':CUR,need=(c,ang,b)=>{const {order:o,ix}=N[c];let R=0;
+    o.forEach((k,i)=>{const k2=o[(i+1)%o.length],st=((ang[k2]-ang[k])%(2*Math.PI)+2*Math.PI)%(2*Math.PI)||2*Math.PI;R=Math.max(R,RFIT*(b[ix(k)]+b[ix(k2)])/st)});return R};
+  let f=0,ang=null;
+  for(const c of cs){const a0=ringAngles(base,c,ref),a1=ringAngles(now,c,ref),r0=need(c,a0,N[c].n.all),r1=need(c,a1,N[c].n.shown);
+    f=Math.max(f,r0?r1/r0:1);if(c===CUR)ang=a1}   // one scale for both countries, so shared services stay put
+  return {ang,f:Math.min(1,Math.max(0.35,f))}}
 // Posters never cover one another. A title's popularity size is sz0; sz is the size it is drawn at.
 // When a filter leaves few titles they grow (SZT), so first they move apart (the same pass the build runs on
 // the full layouts, layout/relax.mjs: keep the two copies the same). Then a poster still too close to a
 // neighbour shrinks just enough to clear it, so whatever the filters, no two posters overlap.
 const PHW=0.865,PHH=1.3,PGAP=1.04;   // a poster's half width and half height in radii; the gap between posters
 function placeFilms(){
-  for(const f of films){const p=posIn(f,TIER);f.x=p[0];f.yy=p[1];f.sz=f.sz0}
+  const plan=ringPlan(),dx=new Float64Array(PK.length),dy=new Float64Array(PK.length),has=new Uint8Array(PK.length);
+  for(const h of hubs){if(plan&&h.type==='p'&&plan.ang[h.id]!=null){const a=plan.ang[h.id],r=plan.f*Math.hypot(h.bx,h.by);h.x=r*Math.cos(a);h.y=r*Math.sin(a);h.a=a}
+    else{h.x=h.bx;h.y=h.by;h.a=h.ba}
+    if(h.type==='p'&&h.i>=0){dx[h.i]=h.x-h.bx;dy[h.i]=h.y-h.by;has[h.i]=1}}
+  for(const f of films){const p=posIn(f,TIER);f.x=p[0];f.yy=p[1];f.sz=f.sz0;
+    if(plan){let sx=0,sy=0,k=0;for(const i of f.p)if(has[i]){sx+=dx[i];sy+=dy[i];k++}if(k){f.x+=sx/k;f.yy+=sy/k}}}   // titles travel with their services
   const V=films.filter(vis),u=0.42*SP*SZT,n=V.length;
   if(n){const X=Float64Array.from(V,f=>f.x),Y=Float64Array.from(V,f=>f.yy),
       HW=Float64Array.from(V,f=>PHW*u*f.sz0*PGAP),HH=Float64Array.from(V,f=>PHH*u*f.sz0*PGAP);
-    if(SZT>1.04){relaxRects(X,Y,HW,HH,{iters:n>2500?40:70,pull:0.05,free:15});V.forEach((f,i)=>{f.x=X[i];f.yy=Y[i]})}
+    if((SZT>1.04||plan)&&n<=RELAX_MAX){relaxRects(X,Y,HW,HH,{iters:n>2500?40:70,pull:0.05,free:15});V.forEach((f,i)=>{f.x=X[i];f.yy=Y[i]})}
     const fit=fitRects(X,Y,HW,HH);V.forEach((f,i)=>f.sz=f.sz0*fit[i])}
   qt=d3.quadtree(films.filter(f=>f.rk<TIER_N[TIER]&&KON[f.tv]&&rateOk(f)),f=>f.x,f=>f.yy);tierCombos()}
 // for each rectangle, the scale (at most 1, at least 0.12) at which it clears every neighbour scaled the same way
@@ -355,7 +412,11 @@ const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color
 let C={},W=0,H=0,s0=1,tf=d3.zoomIdentity,qt=null,narrow=false,raf=0,EX={cx:0,cy:0,w:1,h:1};
 const readColors=()=>{C={ink:col('--ink'),mute:col('--mute'),bg:col('--soft'),hot:col('--hot'),k:['--s1','--s2','--s3','--s0'].map(col)}};
 const SX=x=>tf.applyX(W/2+s0*(x-EX.cx)),SY=y=>tf.applyY(H/2+s0*(y-EX.cy));
-const hubR=h=>(h.type==='p'?Math.max(13,7+Math.sqrt(h.n)*0.17):4+Math.sqrt(h.n)*0.09)*(narrow?0.8:1);
+const hubR=h=>(h.type==='p'?Math.max(13,7+Math.sqrt(h.n)*0.17):4+Math.sqrt(h.n)*0.09)*(narrow?0.8:1)*(h.cr||1);
+// services drawn close together (zoomed out, or the ring drawn in by a filter) shrink their logos to fit
+function hubCrowd(){for(const h of hubs)h.cr=1;const P=hubs.filter(h=>h.type==='p'),R=P.map(hubR);
+  P.forEach((a,i)=>P.forEach((b,j)=>{if(j<=i)return;const d=Math.hypot(SX(a.x)-SX(b.x),SY(a.y)-SY(b.y)),c=Math.max(0.45,Math.min(1,(d-4)/(R[i]+R[j])));
+    if(c<a.cr)a.cr=c;if(c<b.cr)b.cr=c}))}
 const rawR=()=>Math.min(70,0.42*SP*s0*tf.k*AN.szk);   // a film's radius on screen if nothing capped it
 const dotR=()=>Math.min(7*Math.min(2,AN.szk),Math.max(1.1*AN.szk,rawR()));
 const shortName=n=>narrow?n.replace(' Plus+','+').replace('Warner Bros. Discovery','Warner').replace('Comcast / NBCUniversal','Universal').replace('Paramount Skydance','Paramount').replace('Independent / other','Indies'):n;
@@ -690,10 +751,10 @@ function drawHubs(cx,t=0){
   const fs=narrow?12:14,boxes=[];
   const fits=(x,y,w,h)=>{if(boxes.some(b=>x<b[0]+b[2]&&b[0]<x+w&&y<b[1]+b[3]&&b[1]<y+h))return false;boxes.push([x,y,w,h]);return true};
   const live=LOOP&&!RM();
-  const cm=MORPH.on&&MORPH.c?MORPH.m:1;
+  const cm=MORPH.on&&MORPH.c?MORPH.m:1;hubCrowd();
   [...hubs.map(h=>[h,cm<1&&h.ox==null?cm:1]),...(cm<1?HGHOST.map(h=>[h,1-cm]):[])].sort((a,b)=>b[0].n-a[0].n).forEach(([h,al])=>{if(al<0.02)return;
     if(MINEI.size&&h.type==='p'&&!MINEI.has(h.i)&&sel!==h)al*=0.4;
-    const mv=cm<1&&h.ox!=null,x=SX(mv?h.ox+(h.x-h.ox)*cm:h.x),y=SY(mv?h.oy+(h.y-h.oy)*cm:h.y),hot=(hov===h||sel===h);cx.globalAlpha=al;
+    const hm=MORPH.on?MORPH.m:1,mv=hm<1&&h.ox!=null,x=SX(mv?h.ox+(h.x-h.ox)*hm:h.x),y=SY(mv?h.oy+(h.y-h.oy)*hm:h.y),hot=(hov===h||sel===h);cx.globalAlpha=al;
     const r=hubR(h)*(live?1+0.035*Math.sin(t*1.4+h.i*1.7):1)*(hot?1.15:1),img=h.type==='p'&&h.img;
     boxes.push([x-r-2,y-r-2,2*r+4,2*r+4]);
     if(img&&img.complete&&img.naturalWidth){const s=2*r,rad=s*0.24;
@@ -1057,6 +1118,8 @@ async function load(){
   readColors();
   renderCard();
   initGL();
+  // the other country, fetched quietly: the ring is planned for both at once so shared services keep their place
+  setTimeout(()=>{for(const c in COUNTRIES)if(c!==CUR)getData(c).then(d=>{align(d);if(filtersOn())refilter()}).catch(()=>{})},2500);
   const netRO=new ResizeObserver(resize);netRO.observe(box);
   startLoop();
   const themeMO=new MutationObserver(()=>{readColors();buildMini();drawBase();drawOver()});themeMO.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class','style']});

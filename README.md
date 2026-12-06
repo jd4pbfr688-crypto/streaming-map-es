@@ -41,7 +41,11 @@ Films are drawn with WebGL, each with its own gentle wobble (still when the syst
 motion; plain canvas drawing if WebGL is unavailable). The fewer titles the filters leave, the bigger
 they are drawn (up to 3x), and they move apart to make room; under the pointer a lens magnifies the
 nearest posters and eases their neighbours aside. Posters never cover one another: where a crowd is
-still too tight, a poster shrinks just enough to clear its neighbours. Services are shown with their logos, which
+still too tight, a poster shrinks just enough to clear its neighbours. Filters also redraw the ring:
+each service gets room for the titles it still shows and the ring draws in to fit them, so services
+glide closer with their titles (worked out for both countries at once, from the same rule as the
+build, so shared services still keep one place; the page fetches the other country quietly after
+loading). Services are shown with their logos, which
 the build downloads once from TMDB into `site/logos/`.
 How past predictions did is reported by `python -m smap score`.
 
