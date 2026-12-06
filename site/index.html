@@ -63,7 +63,16 @@ h1,h3{font-family:"Archivo Narrow",Archivo,sans-serif;font-weight:700;line-heigh
 .fpanel h4{margin:0 0 6px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);display:flex;justify-content:space-between;align-items:center;min-height:24px}
 .fpanel .seg{display:flex;width:100%;box-shadow:none}.fpanel .seg button{flex:1;padding:0 6px}
 .fpanel select{width:100%;box-shadow:none}
-#ratenote{margin:6px 0 0}
+#ratenote,#yearnote{margin:6px 0 0}
+.yrange{position:relative;height:30px;--a:0%;--b:100%}
+.yrange::before{content:"";position:absolute;left:9px;right:9px;top:12px;height:6px;border-radius:3px;background:linear-gradient(to right,var(--line) var(--a),var(--hot) var(--a),var(--hot) var(--b),var(--line) var(--b))}
+.yrange input[type=range]{position:absolute;inset:0;pointer-events:none;-webkit-appearance:none;appearance:none;background:transparent}
+.yrange input[type=range]::-webkit-slider-runnable-track{background:transparent;height:30px}
+.yrange input[type=range]::-moz-range-track{background:transparent}
+.yrange input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:18px;height:18px;margin-top:6px;border-radius:50%;background:var(--hot);border:2px solid #fff;box-shadow:0 0 0 1px var(--hot)}
+.yrange input[type=range]::-moz-range-thumb{pointer-events:auto;width:14px;height:14px;border-radius:50%;background:var(--hot);border:2px solid #fff;box-shadow:0 0 0 1px var(--hot)}
+.yrange input[type=range]:focus-visible::-webkit-slider-thumb{outline:2px solid var(--ink);outline-offset:2px}
+.yticks{position:relative;height:14px;font-size:11px;color:var(--mute)}.yticks span{position:absolute;transform:translateX(-50%)}.yticks span:first-child{transform:none;left:0}.yticks span:last-child{transform:none;right:0}
 .fpanel input[type=range]{width:100%;min-height:30px;padding:0;margin:0;border:0;box-shadow:none;background:none;accent-color:var(--hot);cursor:pointer}
 .rval{font-size:15px;font-weight:700;color:var(--ink);text-transform:none;letter-spacing:0;font-variant-numeric:tabular-nums}
 .rticks{position:relative;height:14px;font-size:11px;color:var(--mute)}.rticks span{position:absolute;transform:translateX(-50%)}.rticks span:nth-child(1){left:8px;transform:none}.rticks span:nth-child(2){left:calc(8px + (100% - 16px)*5/9.5)}.rticks span:nth-child(3){left:calc(8px + (100% - 16px)*7/9.5)}.rticks span:nth-child(4){right:0;transform:none}.fnote{margin:0 0 8px;font-size:13px;color:var(--mute)}.fnote b{color:var(--ink)}
@@ -158,9 +167,10 @@ a{color:inherit}
     <div class="seg" id="kind" role="group" aria-label="Show films, series or both"><button data-k="0" aria-pressed="true" title="Show or hide films">Films</button><button data-k="1" aria-pressed="true" title="Show or hide series (the rounded squares)">Series</button></div>
     </div>
       <div class="fsec"><h4>TMDB rating <span class="rval" id="rval">Any</span></h4><input type="range" id="rmin" min="0" max="9.5" step="0.5" value="0" aria-label="Minimum TMDB rating" aria-valuetext="Any"><div class="rticks" aria-hidden="true"><span>Any</span><span>5</span><span>7</span><span>9.5</span></div><p class="fnote" id="ratenote" hidden></p></div>
+      <div class="fsec"><h4>Year <span class="rval" id="yval">Any</span></h4><div class="yrange"><input type="range" id="ylo" min="1950" max="2026" step="1" value="1950" aria-label="From year"><input type="range" id="yhi" min="1950" max="2026" step="1" value="2026" aria-label="To year"></div><div class="yticks" aria-hidden="true"><span>1950</span><span data-y="1970">1970</span><span data-y="1990">1990</span><span data-y="2010">2010</span><span id="ynow">2026</span></div><p class="fnote" id="yearnote" hidden></p></div>
       <div class="fsec"><h4>How many</h4><div class="seg" id="tier" role="group" aria-label="How many titles to show"><button data-t="0" aria-pressed="true">Top 1,000</button><button data-t="1" aria-pressed="false">Top 5,000</button><button data-t="2" aria-pressed="false">All</button></div></div>
       <div class="fsec"><h4>My services <button class="linkbtn" id="mineclr" hidden>Clear</button></h4><p class="fnote" id="minesum"></p><div class="mine" id="mine" role="group" aria-label="The services you have"></div></div>
-      <div class="fsec"><h4>Show one service</h4><select id="hp" aria-label="Show one service"></select></div>
+      <div class="fsec" hidden><h4>Show one service</h4><select id="hp" aria-label="Show one service"></select></div>
      </div></div>
    </div>
    <div class="zb"><button class="btn" id="zin" aria-label="Zoom in" title="Zoom in">+</button><button class="btn" id="zout" aria-label="Zoom out" title="Zoom out">−</button><button class="btn sm" id="zre" title="Show the whole web">Fit</button><button class="btn sm" id="fsb" title="Full screen" aria-label="Full screen">⤢</button></div>
@@ -203,8 +213,11 @@ let MINE=new Set(),MINEI=new Set();try{MINE=new Set(JSON.parse(localStorage.getI
 const yours=f=>!MINEI.size||f.p.some(p=>MINEI.has(p));
 const TIER_N=[1000,5000,1e9];let TIER=0,SP=1,SPS=[1,1,1];
 let KON=[1,1];   // films, series shown
-let RMIN=0;const MINV=50;   // RMIN: minimum TMDB rating, 0 = any, in half points
-const rateOf=f=>f.v>=MINV&&f.r>0?f.r:-1,rateOk=f=>!RMIN||rateOf(f)>=RMIN*10;
+let RMIN=0,YLO=0,YHI=0;const MINV=50,YMIN=1950;let YMAX=2026;   // RMIN: minimum TMDB rating, 0 = any, in half points
+// YLO, YHI: release years shown (0 = no limit); a title with no known year shows only when no year is set
+const yearIn=y=>!(YLO||YHI)||(y>0&&(!YLO||y>=YLO)&&(!YHI||y<=YHI)),yearOk=f=>yearIn(f.yr);
+const rateOf=f=>f.v>=MINV&&f.r>0?f.r:-1,rateOk=f=>(!RMIN||rateOf(f)>=RMIN*10)&&yearOk(f);
+const packRY=f=>(f.yr||0)*1000+rateOf(f)+1;   // year and rating in one GPU attribute (exact in a float)
 let SVCI=-1;   // the one service shown (its index in PK), or -1 for all: a filter like the others, chosen in the panel or by clicking a logo
 const svcOk=f=>SVCI<0||f.p.includes(SVCI),erk=f=>svcOk(f)?f.rk:1e9;   // erk: the rank the GPU sees, out of every tier when filtered out
 const vis=f=>statusOn[f.b]&&KON[f.tv]&&rateOk(f)&&svcOk(f)&&f.rk<TIER_N[TIER];
@@ -215,7 +228,7 @@ function decode(){
   PK=D.platforms.map(p=>p[0]);PN=D.platforms.map(p=>p[1]);
   GK=D.groups.map(g=>g[0]);GN=D.groups.map(g=>g[1]);GH=D.groups.map(g=>g[2]==null?-1:PK.indexOf(g[2]));
   films=D.films.map(r=>{const p=[];for(let i=0;i<PK.length;i++)if(r[5]&(1<<i))p.push(i);
-    const st=D.statuses[r[6]];return {id:r[0],t:r[1],t0:r[1],y:r[2],s:D.studios[r[3]],g:r[4],p,st,b:BUCKET[st],n:r[7],c:D.confs[r[8]],lead:r[9],x:r[10],yy:r[11],v:r[12],src:r[13],m:r[5],ps:r[14]??-1,r:r[15]??-1,sz0:SZF(r[12]),sz:1,tv:r[0]>=1e8?1:0,ph:((r[0]*0.6180339887)%1)*6.2831853,fq:0.75+((r[0]*0.7548776662)%1)*0.5}});
+    const st=D.statuses[r[6]];return {id:r[0],t:r[1],t0:r[1],y:r[2],yr:parseInt(r[2])||0,s:D.studios[r[3]],g:r[4],p,st,b:BUCKET[st],n:r[7],c:D.confs[r[8]],lead:r[9],x:r[10],yy:r[11],v:r[12],src:r[13],m:r[5],ps:r[14]??-1,r:r[15]??-1,sz0:SZF(r[12]),sz:1,tv:r[0]>=1e8?1:0,ph:((r[0]*0.6180339887)%1)*6.2831853,fq:0.75+((r[0]*0.7548776662)%1)*0.5}});
   films.forEach(f=>byId.set(f.id,f));
   // tiers: the 1,000 and 5,000 most-voted films each have their own layout on the same ring
   const rk=[...films].sort((a,b)=>b.v-a.v||a.id-b.id);rk.forEach((f,i)=>f.rk=i);
@@ -268,7 +281,7 @@ let MORPH={on:false,t0:0,a:1e9,m:1};
 // The rule is the build's (smap/ring.py, layout/layout.mjs), worked out for both countries at once so the
 // services they share keep one place in each; the other country's data is fetched quietly after load.
 const RGAP=0.02,RFIT=0.7,RMINARC=0.04;   // RMINARC: the least room between two services (every built arc is wider)
-const filtersOn=()=>!!RMIN||!KON[0]||!KON[1]||statusOn.some(v=>!v);
+const filtersOn=()=>!!RMIN||!!(YLO||YHI)||!KON[0]||!KON[1]||statusOn.some(v=>!v);
 function ringNeeds(d){   // per service of country d: its share of the ring in the build, and its blob now and unfiltered
   const R=d.films,np=d.platforms.length,s2=r=>{const s=SZF(r[12]);return s*s};
   if(!d.rk){const ix=R.map((r,i)=>i).sort((a,b)=>R[b][12]-R[a][12]||R[a][0]-R[b][0]);d.rk=new Int32Array(R.length);ix.forEach((i,k)=>d.rk[i]=k)}
@@ -281,7 +294,7 @@ function ringNeeds(d){   // per service of country d: its share of the ring in t
   const cut=TIER===2?Infinity:TIER_N[TIER],all=new Float64Array(np),shown=new Float64Array(np);let nA=0,nV=0;
   R.forEach((r,i)=>{if(d.rk[i]>=cut)return;nA++;const a=s2(r);add(all,r,a);
     if(!statusOn[BUCKET[d.statuses[r[6]]]]||!KON[r[0]>=1e8?1:0])return;
-    if(RMIN&&!(r[12]>=MINV&&(r[15]??-1)>0&&r[15]>=RMIN*10))return;nV++;add(shown,r,a)});
+    if(RMIN&&!(r[12]>=MINV&&(r[15]??-1)>0&&r[15]>=RMIN*10))return;if(!yearIn(parseInt(r[2])||0))return;nV++;add(shown,r,a)});
   const szt=nV>RELAX_MAX?1:Math.min(3,Math.max(1,Math.pow(nA/Math.max(1,nV),0.3)));
   return {P:d.platforms.map(p=>p[0]),w:d.wBase,all:Array.from(all,Math.sqrt),shown:Array.from(shown,v=>Math.sqrt(v)*szt)}}
 // angles for country me from every country in plan ({c:{order,w}}): ring.angles in smap/ring.py
@@ -562,8 +575,9 @@ float lr(float t){float a=abs(t),k=min(1.0,a/uHov.w),m=1.0-k;return sign(t)*(a+u
 float mag(vec2 b,float h){float l=length(b-uHov.xy);h=max(h,0.5);if(uHov.z<0.001||l-h>=uHov.w)return 1.0;float c=lr(l);return min(lr(l+h)-c,c-lr(l-h))/h;}
 vec4 clipW(vec2 p,vec2 o,float w){vec2 b=sbase(p),s=b+o+w*rep(b);return vec4(s.x/uWH.x*2.0-1.0,1.0-s.y/uWH.y*2.0,0.0,1.0);}
 vec4 clip(vec2 p,vec2 o){return clipW(p,o,1.0);}`;
-const GHEAD=`uniform vec2 uWH;uniform vec3 uTf;uniform vec3 uMap;uniform float uT,uAmp,uDim,uMix,uTopA,uTopB;uniform vec4 uOn;uniform vec2 uKd;uniform float uMine,uRmin;uniform vec4 uHov;
-float rateVis(float r){return uRmin>0.5?step(uRmin-0.5,r):1.0;}`;
+const GHEAD=`uniform vec2 uWH;uniform vec3 uTf;uniform vec3 uMap;uniform float uT,uAmp,uDim,uMix,uTopA,uTopB;uniform vec4 uOn;uniform vec2 uKd;uniform float uMine,uRmin;uniform vec3 uYr;uniform vec4 uHov;
+float rateVis(float p){float y=floor((p+0.5)/1000.0),r=p-y*1000.0-1.0;
+ float yv=y<0.5?1.0-uYr.z:step(uYr.x-0.5,y)*step(y,uYr.y+0.5);return (uRmin>0.5?step(uRmin-0.5,r):1.0)*yv;}`;
 const TIERVIS=`float tierVis(float a,float b){return mix(step(a+0.5,uTopA),step(b+0.5,uTopB),uMix);}`;
 const VS_PT=`attribute vec2 aPosA,aPosB;attribute vec2 aWob;attribute float aB;attribute vec2 aFlag;attribute float aSz,aRkA,aRkB,aSheet,aKind,aMine,aRate;
 ${GHEAD}uniform float uDpr,uR,uRp,uLoaded[64];uniform vec3 uC0,uC1,uC2,uC3,uHot;
@@ -639,12 +653,12 @@ function buildGL(T){
   PHD.forEach(t=>{if(t&&t!=='loading'&&t!=='image')g.deleteTexture(t)});PHD.length=PHDIMG.length=PHDT.length=SHSZ.length=0;
   const n=films.length,G=T?T.ghosts:[],m=n+G.length;ORD=Int32Array.from(films.keys()).sort((a,b)=>films[b].b-films[a].b);   // grey first, owner's films on top
   const rt=new Float32Array(m),kd=new Float32Array(m),posA=new Float32Array(m*2),posB=new Float32Array(m*2),wb=new Float32Array(m*2),bk=new Float32Array(m),sz=new Float32Array(m),rkA=new Float32Array(m),sh=new Float32Array(m);RKB=new Float32Array(m);
-  ORD.forEach((fi,i)=>{const f=films[fi],a=T?T.from(f):[f.x,f.yy];posB[2*i]=f.x;posB[2*i+1]=f.yy;posA[2*i]=a[0];posA[2*i+1]=a[1];wb[2*i]=f.ph;wb[2*i+1]=f.fq;bk[i]=f.b;sz[i]=f.sz;RKB[i]=erk(f);kd[i]=f.tv;rt[i]=rateOf(f);rkA[i]=T?T.rk(f):f.rk;sh[i]=f.ps>=0?Math.floor(f.ps/PSH):-1});
-  G.forEach((o,j)=>{const i=n+j;posA[2*i]=posB[2*i]=o.x;posA[2*i+1]=posB[2*i+1]=o.yy;wb[2*i]=o.ph;wb[2*i+1]=o.fq;bk[i]=o.b;sz[i]=o.sz;kd[i]=o.tv;rt[i]=rateOf(o);rkA[i]=0;RKB[i]=1e9;sh[i]=-1});
+  ORD.forEach((fi,i)=>{const f=films[fi],a=T?T.from(f):[f.x,f.yy];posB[2*i]=f.x;posB[2*i+1]=f.yy;posA[2*i]=a[0];posA[2*i+1]=a[1];wb[2*i]=f.ph;wb[2*i+1]=f.fq;bk[i]=f.b;sz[i]=f.sz;RKB[i]=erk(f);kd[i]=f.tv;rt[i]=packRY(f);rkA[i]=T?T.rk(f):f.rk;sh[i]=f.ps>=0?Math.floor(f.ps/PSH):-1});
+  G.forEach((o,j)=>{const i=n+j;posA[2*i]=posB[2*i]=o.x;posA[2*i+1]=posB[2*i+1]=o.yy;wb[2*i]=o.ph;wb[2*i+1]=o.fq;bk[i]=o.b;sz[i]=o.sz;kd[i]=o.tv;rt[i]=packRY(o);rkA[i]=0;RKB[i]=1e9;sh[i]=-1});
   // poster buffer: one vertex per poster slot, so poster sheet k is the range [PSH*k, PSH*k+PSH)
   PSLOT=[];films.forEach(f=>{if(f.ps>=0)PSLOT[f.ps]=f});const ns=PSLOT.length;
   const ppA=new Float32Array(ns*2),ppB=new Float32Array(ns*2),pwb=new Float32Array(ns*2),pb=new Float32Array(ns),psz=new Float32Array(ns),prkA=new Float32Array(ns).fill(1e9),pcell=new Float32Array(ns),pkd=new Float32Array(ns),prt=new Float32Array(ns);PRKB=new Float32Array(ns).fill(1e9);PFLAG=new Float32Array(ns*2);
-  PSLOT.forEach((f,i)=>{if(!f)return;const a=T?T.from(f):[f.x,f.yy];ppB[2*i]=f.x;ppB[2*i+1]=f.yy;ppA[2*i]=a[0];ppA[2*i+1]=a[1];pwb[2*i]=f.ph;pwb[2*i+1]=f.fq;pb[i]=f.b;psz[i]=f.sz;PRKB[i]=erk(f);pkd[i]=f.tv;prt[i]=rateOf(f);prkA[i]=T?T.rk(f):f.rk;pcell[i]=i%PSH});
+  PSLOT.forEach((f,i)=>{if(!f)return;const a=T?T.from(f):[f.x,f.yy];ppB[2*i]=f.x;ppB[2*i+1]=f.yy;ppA[2*i]=a[0];ppA[2*i+1]=a[1];pwb[2*i]=f.ph;pwb[2*i+1]=f.fq;pb[i]=f.b;psz[i]=f.sz;PRKB[i]=erk(f);pkd[i]=f.tv;prt[i]=packRY(f);prkA[i]=T?T.rk(f):f.rk;pcell[i]=i%PSH});
   FLAG=new Float32Array(m*2);
   // links: film end wobbles with its film, hub end stays put
   const L={now:[],next:[]},hubXY={};hubs.forEach(h=>hubXY[h.type+h.i]=h);
@@ -656,7 +670,7 @@ function buildGL(T){
   LPOS=new Float32Array(nv*2);LD=new Float32Array(nv);
   let v=0;for(const k of ['now','next']){const start=v,a=L[k];
     for(let i=0;i<a.length;i+=2){const f=films[a[i]],h=a[i+1];
-      for(const end of [0,1]){lw[3*v]=f.ph;lw[3*v+1]=f.fq;lw[3*v+2]=end?0:1;lb[v]=f.b;lkd[v]=f.tv;lrt[v]=rateOf(f);lrk[v]=erk(f);LFILM[v]=a[i];LHUB[v]=end?h:null;v++}}
+      for(const end of [0,1]){lw[3*v]=f.ph;lw[3*v+1]=f.fq;lw[3*v+2]=end?0:1;lb[v]=f.b;lkd[v]=f.tv;lrt[v]=packRY(f);lrk[v]=erk(f);LFILM[v]=a[i];LHUB[v]=end?h:null;v++}}
     LR[k]=[start,v-start]}
   fillLinePos();
   const buf=(g,d,dyn)=>{const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,d,dyn?g.DYNAMIC_DRAW:g.STATIC_DRAW);return b};
@@ -723,7 +737,7 @@ function glMine(){if(!GL||!GB.mine)return;const y=films.map(f=>yours(f)?1:0);
   GL.bindBuffer(GL.ARRAY_BUFFER,GB.mine);GL.bufferSubData(GL.ARRAY_BUFFER,0,pt);GL.bindBuffer(GL.ARRAY_BUFFER,GB.pmine);GL.bufferSubData(GL.ARRAY_BUFFER,0,ps);
   GLL.bindBuffer(GLL.ARRAY_BUFFER,GB.lmine);GLL.bufferSubData(GLL.ARRAY_BUFFER,0,ln);MINEV++;lineKey='';dirty=true}
 function glUse(g,P,t,amp,attrs,on){g.useProgram(P.p);const U=P.u;
-  g.uniform2f(U.uWH,W,H);g.uniform3f(U.uTf,tf.x,tf.y,tf.k);g.uniform3f(U.uMap,EX.cx,EX.cy,s0);g.uniform1f(U.uT,t);g.uniform1f(U.uAmp,amp);g.uniform1f(U.uDim,AN.dim);g.uniform4f(U.uOn,...AN.on);g.uniform2f(U.uKd,...AN.kd);g.uniform1f(U.uMine,AN.mine);g.uniform1f(U.uRmin,RMIN*10);g.uniform4f(U.uHov,HOV.x,HOV.y,DM*HOV.s,repR());
+  g.uniform2f(U.uWH,W,H);g.uniform3f(U.uTf,tf.x,tf.y,tf.k);g.uniform3f(U.uMap,EX.cx,EX.cy,s0);g.uniform1f(U.uT,t);g.uniform1f(U.uAmp,amp);g.uniform1f(U.uDim,AN.dim);g.uniform4f(U.uOn,...AN.on);g.uniform2f(U.uKd,...AN.kd);g.uniform1f(U.uMine,AN.mine);g.uniform1f(U.uRmin,RMIN*10);g.uniform3f(U.uYr,YLO||0,YHI||9999,YLO||YHI?1:0);g.uniform4f(U.uHov,HOV.x,HOV.y,DM*HOV.s,repR());
   g.uniform1f(U.uMix,MORPH.on?MORPH.m:1);g.uniform1f(U.uTopA,MORPH.on?MORPH.a:TIER_N[TIER]);g.uniform1f(U.uTopB,TIER_N[TIER]);
   for(const [name,b,size] of attrs){const l=P.a[name];if(l==null||l<0)continue;g.bindBuffer(g.ARRAY_BUFFER,b);g.enableVertexAttribArray(l);g.vertexAttribPointer(l,size,g.FLOAT,false,0,0);on.push(l)}}
 function glStart(g,c){g.viewport(0,0,c.width,c.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA)}
@@ -995,7 +1009,7 @@ function openFilters(open){fpanel.hidden=!open;fbtn.setAttribute('aria-expanded'
 fbtn.addEventListener('click',()=>openFilters(fpanel.hidden));
 document.addEventListener('pointerdown',e=>{if(!fpanel.hidden&&!e.target.closest('.fwrap'))openFilters(false)});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!fpanel.hidden){e.stopImmediatePropagation();openFilters(false);fbtn.focus()}},true);
-function syncBadge(){const n=(RMIN?1:0)+(KON[0]&&KON[1]?0:1)+(TIER?1:0)+($('#hp').value!==''?1:0)+(MINEI.size?1:0);$('#fbadge').textContent=n||'';
+function syncBadge(){const n=(RMIN?1:0)+(YLO||YHI?1:0)+(KON[0]&&KON[1]?0:1)+(TIER?1:0)+($('#hp').value!==''?1:0)+(MINEI.size?1:0);$('#fbadge').textContent=n||'';
   $('#freset').hidden=!n&&statusOn.every(v=>v);
   fbtn.setAttribute('aria-label',n?`Filters, ${n} on`:'Filters')}
 function syncMine(){
@@ -1012,9 +1026,9 @@ $('#mine').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('#mineclr').addEventListener('click',()=>{for(const k of PK)MINE.delete(k);setMine()});
 // back to the plain map: every filter in the panel and the status chips below
 function resetFilters(){
-  KON=[1,1];RMIN=0;statusOn.fill(true);MINE.clear();$('#hp').value='';if(sel&&sel.type)sel=null;
-  try{localStorage.setItem('smap-kind',0);localStorage.setItem('smap-rate',0)}catch(e){}
-  syncKind();syncRate();syncChips();applyFocus();setMine();
+  KON=[1,1];RMIN=0;YLO=YHI=0;statusOn.fill(true);MINE.clear();$('#hp').value='';if(sel&&sel.type)sel=null;
+  try{localStorage.setItem('smap-kind',0);localStorage.setItem('smap-rate',0);localStorage.setItem('smap-years','')}catch(e){}
+  syncKind();syncRate();syncYears();syncChips();applyFocus();setMine();
   hov=null;if(!films.length)return;
   if(TIER!==0)setTier(0);else{refilter();crossfade(drawBase);drawOver()}
   renderCard();buildMini();syncBadge();lineKey='';dirty=true}
@@ -1026,11 +1040,28 @@ function syncRate(){const sl=$('#rmin');if(+sl.value!==RMIN)sl.value=RMIN;$('#rv
   if(RMIN)note.innerHTML=`<b>${fmt(n)}</b> ${KON[0]&&KON[1]?'titles':KON[0]?'films':'series'} rated ${RMIN} or more. Titles with fewer than ${MINV} votes on TMDB have no reliable score, so they are left out.`;syncBadge()}
 function setRate(r){if(r===RMIN)return;RMIN=r;syncRate();try{localStorage.setItem('smap-rate',r)}catch(e){}
   if(sel&&!sel.type&&!vis(sel)){sel=null;setHash('');renderCard()}hov=null;if(!films.length)return;refilter();crossfade(drawBase);drawOver();lineKey='';dirty=true}
+// release years: two thumbs on one track; the ends mean no limit (1950 also takes in older titles)
+const ylabel=(lo,hi)=>!lo&&!hi?'Any':!hi?`${lo} or later`:!lo?`Up to ${hi}`:lo===hi?`${lo}`:`${lo}–${hi}`;
+const yfill=(lo,hi)=>{const el=$('.yrange'),pc=v=>((v-YMIN)/(YMAX-YMIN)*100).toFixed(2)+'%';el.style.setProperty('--a',pc(lo));el.style.setProperty('--b',pc(hi))};
+function syncYears(){const now=D&&D.date?+D.date.slice(0,4):YMAX;YMAX=now;if(YHI>=YMAX)YHI=0;
+  const lo=$('#ylo'),hi=$('#yhi');for(const el of [lo,hi])el.max=YMAX;$('#ynow').textContent=YMAX;
+  document.querySelectorAll('.yticks [data-y]').forEach(t=>t.style.left=`calc(9px + (100% - 18px)*${(t.dataset.y-YMIN)/(YMAX-YMIN)})`);
+  lo.value=YLO||YMIN;hi.value=YHI||YMAX;yfill(+lo.value,+hi.value);$('#yval').textContent=ylabel(YLO,YHI);
+  lo.setAttribute('aria-valuetext',YLO?`From ${YLO}`:'Any year');hi.setAttribute('aria-valuetext',YHI?`Up to ${YHI}`:'Up to now');
+  const note=$('#yearnote');note.hidden=!(YLO||YHI);
+  if(!note.hidden)note.innerHTML=`<b>${fmt(films.filter(f=>yearOk(f)&&KON[f.tv]).length)}</b> ${KON[0]&&KON[1]?'titles':KON[0]?'films':'series'}, ${esc(ylabel(YLO,YHI).toLowerCase())}. Titles with no known year are left out.`;syncBadge()}
+function setYears(lo,hi){if(lo===YLO&&hi===YHI)return;YLO=lo;YHI=hi;syncYears();try{localStorage.setItem('smap-years',`${lo}-${hi}`)}catch(e){}
+  if(sel&&!sel.type&&!vis(sel)){sel=null;setHash('');renderCard()}hov=null;if(!films.length)return;refilter();crossfade(drawBase);drawOver();lineKey='';dirty=true}
+let yearRaf=0;
+for(const id of ['#ylo','#yhi'])$(id).addEventListener('input',e=>{const lo=$('#ylo'),hi=$('#yhi');
+  if(+lo.value>+hi.value){if(e.target===lo)lo.value=hi.value;else hi.value=lo.value}   // the thumbs never cross
+  yfill(+lo.value,+hi.value);const a=+lo.value<=YMIN?0:+lo.value,b=+hi.value>=YMAX?0:+hi.value;$('#yval').textContent=ylabel(a,b);
+  cancelAnimationFrame(yearRaf);yearRaf=requestAnimationFrame(()=>setYears(a,b))});
 let rateRaf=0;$('#rmin').addEventListener('input',e=>{const r=+e.target.value;$('#rval').textContent=rlabel(r);cancelAnimationFrame(rateRaf);rateRaf=requestAnimationFrame(()=>setRate(r))});   // live while dragging, at most once a frame
 
 // ---------- card ----------
 function setHash(h){try{history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}}
-function selectFilm(f,fly){if(!f)return;if(!KON[f.tv])setKind(0);if(!rateOk(f))setRate(0);if(f.rk>=TIER_N[TIER])setTier(TIER_N.findIndex(n=>f.rk<n));if(!svcOk(f)){$('#hp').value='';applyFocus()}if(!vis(f)){statusOn[f.b]=true;syncChips();buildMini()}sel=f;setHash('film-'+f.id);renderCard();drawBase();drawOver();animateSel();if(fly)flyTo(f.x,f.yy,Math.max(tf.k,16/(s0*SP)))}
+function selectFilm(f,fly){if(!f)return;if(!KON[f.tv])setKind(0);if(!rateOk(f)){setRate(0);setYears(0,0)}if(f.rk>=TIER_N[TIER])setTier(TIER_N.findIndex(n=>f.rk<n));if(!svcOk(f)){$('#hp').value='';applyFocus()}if(!vis(f)){statusOn[f.b]=true;syncChips();buildMini()}sel=f;setHash('film-'+f.id);renderCard();drawBase();drawOver();animateSel();if(fly)flyTo(f.x,f.yy,Math.max(tf.k,16/(s0*SP)))}
 function clearSel(){sel=null;setHash('');$('#hp').value='';applyFocus();renderCard();drawOver()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sel&&document.activeElement!==q)clearSel()});
 function selectHub(h){if(sel===h){clearSel();goTo(d3.zoomIdentity,650);return}sel=h;setHash('');
@@ -1197,8 +1228,8 @@ async function switchCountry(c){
   CUR=c;D=d;decode();applyTitles();
   // a picked film stays in view: open the tier and status it is in here
   const sf=selId!=null?byId.get(selId):null;
-  if(sf){if(sf.rk>=TIER_N[TIER]){TIER=TIER_N.findIndex(n=>sf.rk<n);try{localStorage.setItem('smap-tier',TIER)}catch(e){}}if(!statusOn[sf.b])statusOn[sf.b]=true;if(!KON[sf.tv])KON=[1,1];if(!rateOk(sf))RMIN=0}
-  setupCountry();SVCI=hpKey==null?-1:PK.indexOf(hpKey);if(sf&&!svcOk(sf))SVCI=-1;syncKind();syncRate();applyTier();
+  if(sf){if(sf.rk>=TIER_N[TIER]){TIER=TIER_N.findIndex(n=>sf.rk<n);try{localStorage.setItem('smap-tier',TIER)}catch(e){}}if(!statusOn[sf.b])statusOn[sf.b]=true;if(!KON[sf.tv])KON=[1,1];if(!rateOk(sf)){RMIN=0;YLO=YHI=0}}
+  setupCountry();SVCI=hpKey==null?-1:PK.indexOf(hpKey);if(sf&&!svcOk(sf))SVCI=-1;syncKind();syncRate();syncYears();applyTier();
   for(const f of films){const o=oldBy.get(f.id);f.ox=o?o.x:f.x;f.oy=o?o.yy:f.yy}
   for(const h of hubs){const o=oldHubs.find(x=>x.type===h.type&&x.id===h.id);h.ox=o?o.x:null;h.oy=o?o.y:null}
   const ghosts=[];if(!RM())for(const o of oldBy.values())if(o.rk<oldTop&&oldOk(o)&&!byId.has(o.id))ghosts.push(o);
@@ -1230,8 +1261,9 @@ async function load(){
   align(D);decode();applyTitles();syncTlang();$('#load').remove();setupCountry();
   {const xs=[...films.map(f=>f.x),...hubs.map(h=>h.x)],ys=[...films.map(f=>f.yy),...hubs.map(h=>h.y)];
    const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);EX={cx:(x0+x1)/2,cy:(y0+y1)/2,w:x1-x0,h:y1-y0}}
-  try{const t=+localStorage.getItem('smap-tier');if(t>=0&&t<=2)TIER=t;const k=+localStorage.getItem('smap-kind');if(k>=1&&k<=2){KON=[k!==2?1:0,k!==1?1:0];AN.kd=[...KON]}const r=+localStorage.getItem('smap-rate');if(r>0&&r<=9.5&&r*2===Math.round(r*2))RMIN=r}catch(e){}
-  syncKind();syncRate();
+  try{const t=+localStorage.getItem('smap-tier');if(t>=0&&t<=2)TIER=t;const k=+localStorage.getItem('smap-kind');if(k>=1&&k<=2){KON=[k!==2?1:0,k!==1?1:0];AN.kd=[...KON]}const r=+localStorage.getItem('smap-rate');if(r>0&&r<=9.5&&r*2===Math.round(r*2))RMIN=r;
+    const ys=(localStorage.getItem('smap-years')||'').split('-').map(Number);if(ys.length===2&&ys.every(v=>v===0||(v>=1950&&v<=2100))){YLO=ys[0];YHI=ys[1]}}catch(e){}
+  syncKind();syncRate();syncYears();
   applyTier();
   readColors();
   renderCard();

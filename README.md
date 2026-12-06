@@ -49,10 +49,10 @@ The build writes each country's titles in the other languages to `site/titles.js
 countries' caches and the English titles in `data/titles-en.jsonl`; the page fetches it when needed.
 The **Filters** button holds the rest, so the bar stays
 short on a phone: Films / Series, a minimum TMDB rating slider (titles with fewer than 50 votes count
-as unrated), how many titles to draw, **My services** (tick the services you pay for: everything else
+as unrated), a release-year range (two handles from 1950, which also takes in older titles, to this year), how many titles to draw, **My services** (tick the services you pay for: everything else
 fades, cards say whether you can watch a title and what adding a service would bring; remembered by
-service key, so Netflix ticked in Spain is ticked in France), and show one service (also by clicking its
-logo: only its titles stay, untinted; **Reset all filters** clears everything).
+service key, so Netflix ticked in Spain is ticked in France). Clicking a service's logo shows only its titles,
+untinted (**Reset all filters** clears everything).
 Films are drawn with WebGL, each with its own gentle wobble (still when the system asks for reduced
 motion; plain canvas drawing if WebGL is unavailable). The fewer titles the filters leave, the bigger
 they are drawn (up to 3x), and they move apart to make room; under the pointer a lens magnifies the
