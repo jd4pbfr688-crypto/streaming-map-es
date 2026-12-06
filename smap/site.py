@@ -28,6 +28,12 @@ def build_site(day, log=print):
         films.append({**m, "platforms": sorted(ps), "group": g, "src": src, "studio": studio, "lead": lead})
     films.sort(key=lambda f: -(f.get("popularity") or 0))
     predict(films, rules, int(day[:4]))
+    # Netflix's own leaving date beats a guess that the title stays there
+    leaving = motn.load().get("leaving", {}) if "netflix" in PLATFORMS else {}
+    for f in films:
+        if str(f["id"]) in leaving and "netflix" in f["platforms"] and (
+                f["next"] == "netflix" or (f["next"] is None and f["status"] in ("home", "original", "exclusive"))):
+            f["status"], f["next"], f["conf"] = "licensed", None, "none"
     history.write_predictions(day, films)
     log(f"Predicted next service for {sum(1 for f in films if f['next'])} of {len(films)} films")
 

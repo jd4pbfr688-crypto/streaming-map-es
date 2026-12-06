@@ -230,6 +230,8 @@ function decode(){
   films=D.films.map(r=>{const p=[];for(let i=0;i<PK.length;i++)if(r[5]&(1<<i))p.push(i);
     const st=D.statuses[r[6]];return {id:r[0],t:r[1],t0:r[1],y:r[2],yr:parseInt(r[2])||0,s:D.studios[r[3]],g:r[4],p,st,b:BUCKET[st],n:r[7],c:D.confs[r[8]],lead:r[9],x:r[10],yy:r[11],v:r[12],src:r[13],m:r[5],ps:r[14]??-1,r:r[15]??-1,sz0:SZF(r[12]),sz:1,tv:r[0]>=1e8?1:0,ph:((r[0]*0.6180339887)%1)*6.2831853,fq:0.75+((r[0]*0.7548776662)%1)*0.5}});
   films.forEach(f=>byId.set(f.id,f));
+  // Netflix's own leaving date beats a guess that the title stays there (the build does the same; this covers older data)
+  {const ni=PK.indexOf('netflix');if(ni>=0&&D.leaving)for(const f of films)if(D.leaving[f.id]&&(f.n===ni||(f.n<0&&f.b===0))){f.st='licensed';f.b=1;f.n=-1;f.c='none';f.lv=1}}
   // tiers: the 1,000 and 5,000 most-voted films each have their own layout on the same ring
   const rk=[...films].sort((a,b)=>b.v-a.v||a.id-b.id);rk.forEach((f,i)=>f.rk=i);
   films.forEach(f=>f.pa=[f.x,f.yy]);const tn={};
@@ -429,6 +431,7 @@ const nextText=f=>{
   return {t:(f.c==='medium'?'Likely → ':'Possible → ')+PN[f.n],k:1};
 };
 const why=f=>{const G=GN[f.g],P=f.n>=0?PN[f.n]:'',W=f.tv?'series':'film',Ws=f.tv?'series':'films';
+  if(f.lv)return `Netflix has announced it is leaving on ${dfmt(D.leaving[f.id])}. Where it goes next is not known yet.`;
   if(f.st==='original')return `Made by ${G} for its own service.`;
   if(f.st==='home')return `On ${P}, the service of its owner (${G}). Owners usually keep their ${Ws} on their own service.`;
   if(f.st==='exclusive')return `A recent ${W} found only on ${P}: usually a platform original or a worldwide acquisition, which tends to stay put for years.`;
@@ -1088,13 +1091,13 @@ function renderCard(){
       <div><dt>Most popular here</dt><dd><ul class="same">${top.map(f=>`<li><button data-id="${f.id}">${esc(f.t)} <small>${esc(f.y)}</small></button></li>`).join('')}</ul></dd></div></dl>`;return}
   c.classList.remove('svc');c.classList.add('film');
   const f=sel,nt=nextText(f),h=HIST[f.id]||[],sr=sameRoute(f);
-  const to=f.n>=0?`<span class="to k${nt.k}"><span class="lab">${f.b===0||f.st==='exclusive'?'Stays on':f.c==='medium'?'Likely next':'Possibly next'}</span>${esc(PN[f.n])}</span>`:`<span class="to k3"><span class="lab">Next</span>No prediction</span>`;
+  const to=f.lv?`<span class="to k1"><span class="lab">Leaving</span>Netflix, ${esc(dfmt(D.leaving[f.id]))}</span>`:f.n>=0?`<span class="to k${nt.k}"><span class="lab">${f.b===0||f.st==='exclusive'?'Stays on':f.c==='medium'?'Likely next':'Possibly next'}</span>${esc(PN[f.n])}</span>`:`<span class="to k3"><span class="lab">Next</span>No prediction</span>`;
   c.innerHTML=`<button class="x" id="clearsel" aria-label="Close">×</button>
    <div class="ficha"><div class="poster" id="poster" aria-hidden="true"><span>${esc(f.t.slice(0,1))}</span></div>
     <div class="fhead"><h3>${esc(f.t)}</h3><p class="sub" id="fsub">${esc(f.y)}</p>${f.t!==f.t0?`<p class="sub own">In ${esc(CN)}: ${esc(f.t0)}</p>`:''}
      <div class="rate" id="rate"><b>–</b><span>Rating<br>loading…</span></div></div></div>
    <div class="route"><span><span class="lab">Now on in ${esc(CN)}</span><span class="chips">${f.p.map(p=>`<span class="pc${MINEI.has(p)?' mine':''}">${MINEI.has(p)?'✓ ':''}${esc(PN[p])}</span>`).join('')}</span></span><span class="arr" aria-hidden="true">→</span>${to}</div>
-   ${D.leaving&&D.leaving[f.id]&&PK.includes('netflix')?`<p class="leaving">Leaving Netflix on ${esc(dfmt(D.leaving[f.id]))}</p>`:''}
+   ${!f.lv&&D.leaving&&D.leaving[f.id]&&PK.includes('netflix')?`<p class="leaving">Leaving Netflix on ${esc(dfmt(D.leaving[f.id]))}</p>`:''}
    ${MINEI.size?(yours(f)?`<p class="yours">✓ You can watch it with your services</p>`:`<p class="yours no">Not on any of your services</p>`):''}
    <button class="more" id="more" aria-expanded="${MORE}" aria-controls="cardmore">${MORE?'Fewer details':'More details'}</button>
    <div id="cardmore"${MORE?'':' hidden'}><dl class="facts" id="facts"></dl>
