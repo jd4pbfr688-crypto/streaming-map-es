@@ -84,6 +84,8 @@ def build_site(day, log=print):
 SHEETS, SHARDS = SITE / "sheet", 64
 POSTERS, POSTER_INDEX, POSTER_MAX = SITE / "posters", DATA / "posters.json", 6000
 PW, PH, PER_ROW, PER_SHEET = 80, 120, 10, 100
+# sharp copies of the same sheets, slot for slot at twice the size, fetched by the page only for big posters
+POSTERS_HD, POSTER_HD_INDEX, HD = SITE / "posters-hd", DATA / "posters-hd.json", 2
 
 
 def write_sheets(films, meta, log):
@@ -96,6 +98,7 @@ def write_sheets(films, meta, log):
     new = [f["id"] for f in want if f["id"] not in index]
     if new:
         add_posters(index, new, meta, log)
+    add_hd_posters(index, meta, log)
     shards = [{} for _ in range(SHARDS)]
     for f in films:
         m = meta.get(f["id"], {})
@@ -144,6 +147,48 @@ def add_posters(index, ids, meta, log):
         im.save(POSTERS / f"{n:02d}.jpg", quality=78, optimize=True, progressive=True)
     POSTER_INDEX.write_text(json.dumps({str(k): v for k, v in sorted(index.items())}, separators=(",", ":")))
     log(f"Added {len(got)} posters ({len(ids) - len(got)} could not be fetched)")
+
+
+def add_hd_posters(index, meta, log):
+    """Fill the sharp sheets (posters-hd/NN.jpg, 160x240 a poster from TMDB's w185) for every slot not yet in them."""
+    from concurrent.futures import ThreadPoolExecutor
+    from io import BytesIO
+    from PIL import Image
+
+    done = set(json.loads(POSTER_HD_INDEX.read_text())) if POSTER_HD_INDEX.exists() else set()
+    todo = [fid for fid in index if fid not in done and meta.get(fid, {}).get("poster")]
+    if not todo:
+        return
+    w, h = PW * HD, PH * HD
+
+    def fetch(fid):
+        try:
+            with urllib.request.urlopen("https://image.tmdb.org/t/p/w185" + meta[fid]["poster"], timeout=30) as r:
+                return fid, Image.open(BytesIO(r.read())).convert("RGB").resize((w, h), Image.LANCZOS)
+        except Exception:
+            return fid, None
+
+    POSTERS_HD.mkdir(parents=True, exist_ok=True)
+    with ThreadPoolExecutor(16) as ex:
+        got = [(fid, im) for fid, im in ex.map(fetch, todo) if im is not None]
+    sheets = {}
+    for fid, im in got:
+        slot = index[fid]
+        n, c = slot // PER_SHEET, slot % PER_SHEET
+        if n not in sheets:
+            path = POSTERS_HD / f"{n:02d}.jpg"
+            if path.exists():
+                sheets[n] = Image.open(path).convert("RGB")
+            else:   # start from the small sheet, scaled up, so a poster that cannot be fetched still shows
+                small = POSTERS / f"{n:02d}.jpg"
+                sheets[n] = Image.open(small).convert("RGB").resize((w * PER_ROW, h * (PER_SHEET // PER_ROW)), Image.BICUBIC) \
+                    if small.exists() else Image.new("RGB", (w * PER_ROW, h * (PER_SHEET // PER_ROW)), (200, 200, 200))
+        sheets[n].paste(im, ((c % PER_ROW) * w, (c // PER_ROW) * h))
+        done.add(fid)
+    for n, im in sheets.items():
+        im.save(POSTERS_HD / f"{n:02d}.jpg", quality=72, optimize=True, progressive=True)
+    POSTER_HD_INDEX.write_text(json.dumps(sorted(done), separators=(",", ":")))
+    log(f"Added {len(got)} sharp posters ({len(todo) - len(got)} could not be fetched)")
 
 
 LOGOS = SITE / "logos"
