@@ -1035,7 +1035,7 @@ addEventListener('resize',placeFilters);
 fbtn.addEventListener('click',()=>openFilters(fpanel.hidden));
 document.addEventListener('pointerdown',e=>{if(!fpanel.hidden&&!e.target.closest('.fwrap'))openFilters(false)});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!fpanel.hidden){e.stopImmediatePropagation();openFilters(false);fbtn.focus()}},true);
-function syncBadge(){const n=(RMIN?1:0)+(YLO||YHI?1:0)+(KON[0]&&KON[1]?0:1)+(TIER?1:0)+($('#hp').value!==''?1:0)+(MINEI.size?1:0);$('#fbadge').textContent=n||'';
+function syncBadge(){const n=(RMIN?1:0)+(YLO||YHI?1:0)+(KON[0]&&KON[1]?0:1)+($('#hp').value!==''?1:0)+(MINEI.size?1:0);$('#fbadge').textContent=n||'';
   $('#freset').hidden=!n&&statusOn.every(v=>v);
   fbtn.setAttribute('aria-label',n?`Filters, ${n} on`:'Filters')}
 function syncMine(){
