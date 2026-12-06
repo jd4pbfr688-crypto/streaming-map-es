@@ -35,7 +35,8 @@ scroll or pinch to zoom, an overview minimap, keyboard (arrows, + −, 0 to fit,
 The map sits on plain white (always light, whatever the system setting);
 the country shows in its colours on the title, like a match scoreboard.
 Every title is drawn as the silhouette of its poster, in its status colour, and turns into the poster
-itself (corners rounded the same way) as you zoom in. The **Filters** button holds the rest, so the bar stays
+itself (corners rounded the same way) as you zoom in. Rest the pointer on a poster and it grows into a
+big card over the map, with its details beside it; the card stays while the pointer is on it, and a click opens the title. The **Filters** button holds the rest, so the bar stays
 short on a phone: Films / Series, a minimum TMDB rating slider (titles with fewer than 50 votes count
 as unrated), how many titles to draw, **My services** (tick the services you pay for: everything else
 fades, cards say whether you can watch a title and what adding a service would bring; remembered by

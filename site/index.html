@@ -532,7 +532,7 @@ function paintLabels(t){
 
 // ---------- the living layer: every film on the GPU, each wobbling on its own ----------
 const cg=$('#gl'),cgl=$('#gll');let GLL=null,lineKey='';
-let PS=null,MAXPT=64,PSLOT=[],PFLAG=null,LHUB=null,LPOS=null,LD=null;const PTEX=[],LOADED=new Float32Array(64);
+let PS=null,MAXPT=64,PSLOT=[],PFLAG=null,LHUB=null,LPOS=null,LD=null;const PTEX=[],PIMG=[],LOADED=new Float32Array(64);
 let GL=null,PT=null,LN=null,GB={},GLn=0,LR={},LFILM=null,FLAG=null,LFLAG=null,ORD=null,LOOP=false,dirty=true,glHl=undefined;
 const glT0=performance.now(),AN={szk:1,mine:0,kd:[1,1],on:[1,1,1,1],dim:0,line:[1,1],lm:1};
 // The hover lens: titles around the pointer step aside. It follows the pointer itself (screen pixels), not the hovered title,
@@ -682,7 +682,7 @@ function needPosters(){
     im.onload=()=>{if(!GL||c!==CUR)return;const g=GL,t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
       g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,im);
       for(const [p,v] of [[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,p,v);
-      PTEX[k]=t;LOADED[k]=1;dirty=true};
+      PTEX[k]=t;PIMG[k]=im;LOADED[k]=1;dirty=true};
     im.onerror=()=>{if(c===CUR)PTEX[k]=null};im.src=`${BASE}posters/${String(k).padStart(2,'0')}.jpg`}
 }
 const postered=f=>f.ps>=0&&LOADED[Math.floor(f.ps/100)]&&rawR()*f.sz>=8.5;
@@ -771,6 +771,7 @@ window.netCorr=()=>{const V=films.filter(vis),n=V.length,rk=(k)=>{const o=V.map(
   for(const f of V){const R=4*u*f.sz0;q.visit((nd,x0,y0,x1,y1)=>{if(!nd.length){let d=nd;do{const g=d.data;if(g!==f&&f.v>=2*g.v&&Math.hypot(f.x-g.x,f.yy-g.yy)<R){pairs++;if(f.sz<g.sz)inv++}}while(d=d.next)}return x0>f.x+R||x1<f.x-R||y0>f.yy+R||y1<f.yy-R})}
   return {visible:n,spearman:+(sab/Math.sqrt(sa*sb||1)).toFixed(3),neighbourPairs:pairs,inverted:+(inv/(pairs||1)).toFixed(3)}};
 window.netOnSvc=id=>{const f=byId.get(id);return !!f&&svcOk(f)};window.netNotOn=()=>films.filter(f=>!svcOk(f)&&f.rk<50)[0].t;
+window.netGrow=()=>{const V=films.filter(f=>vis(f)&&postered(f));let best=null,bd=1e9;for(const f of V){const x=SX(f.x),y=SY(f.yy),d=Math.hypot(x-W/2,y-H/2);if(d<bd){bd=d;best=[x,y,f.t]}}return {near:best,grow:GROWR&&GROWR.map(Math.round),hov:hov&&hov.t,sel:sel&&sel.t}};
 window.netSize=q=>films.filter(f=>q.includes(f.t)).map(f=>[f.t,f.v,+f.sz0.toFixed(2),+f.sz.toFixed(2)]);
 window.netState=()=>({svc:SVCI>=0?PK[SVCI]:null,tint:glHl?(glHl.id||'combo'):null,visible:films.filter(vis).length,hov:hov&&!hov.type?(()=>{const x=SX(hov.x),y=SY(hov.yy),q=rp(x,y);return [hov.id,x+q[0],y+q[1]]})():null,lens:[HOV.x,HOV.y,+HOV.s.toFixed(2)],szk:+AN.szk.toFixed(2),webgl:!!GL,animating:LOOP,films:GLn,drawn:GLm,country:CUR,morph:MORPH.on,k:tf.k,sel:sel&&!sel.type?[sel.id,Math.round(SX(sel.x)),Math.round(SY(sel.yy))]:null,hubs:hubs.map(h=>[h.id,SX(h.x),SY(h.y)])});
 
@@ -816,6 +817,24 @@ function drawCombos(cx,boxes){
     cx.font=`500 ${fs-1}px Archivo, sans-serif`;cx.fillStyle=C.mute;cx.strokeText(l2,x,y+fs/2+1);cx.fillText(l2,x,y+fs/2+1)}
 }
 let animT0=0,animRaf=0,hovT0=0;
+// rest the pointer on a poster and it grows: after GROW_WAIT ms it eases up to a big card, drawn over everything
+const GROW_WAIT=350,GROW_DUR=280;let GROWR=null,growRaf=0;
+const growK=now=>{const u=(now-hovT0-GROW_WAIT)/GROW_DUR;return u<=0?0:RM()?1:d3.easeCubicOut(Math.min(1,u))};
+const inGrow=()=>GROWR&&PTR.on&&PTR.x>=GROWR[0]&&PTR.x<=GROWR[2]&&PTR.y>=GROWR[1]&&PTR.y<=GROWR[3];
+function growLoop(){cancelAnimationFrame(growRaf);GROWR=null;if(!hov||hov.type)return;const t0=hovT0,go=()=>{drawOver();if(hov&&hovT0===t0&&performance.now()-t0<GROW_WAIT+GROW_DUR+60)growRaf=requestAnimationFrame(go)};growRaf=requestAnimationFrame(go)}
+function growPoster(f,im,x,y,h0,gk,strong){
+  const h1=Math.min(H*0.6,Math.max(h0*2.2,240));if(h1<h0*1.15){GROWR=null;return}
+  const h=h0+(h1-h0)*gk,w=h/1.5,m=8,cx=x+(Math.min(W-w/2-m,Math.max(w/2+m,x))-x)*gk,cy=y+(Math.min(H-h/2-m,Math.max(h/2+m,y))-y)*gk;
+  const x0=cx-w/2,y0=cy-h/2,rad=Math.max(1.5,h*0.09),cell=f.ps%100;
+  xo.save();xo.shadowColor='rgba(0,0,0,.35)';xo.shadowBlur=8+22*gk;xo.shadowOffsetY=2+6*gk;xo.beginPath();xo.roundRect(x0,y0,w,h,rad);xo.fillStyle=C.k[f.b];xo.fill();xo.restore();
+  xo.save();xo.beginPath();xo.roundRect(x0,y0,w,h,rad);xo.clip();xo.imageSmoothingQuality='high';
+  xo.drawImage(im,(cell%10)*80,Math.floor(cell/10)*120,80,120,x0,y0,w,h);
+  xo.fillStyle=C.k[f.b];xo.fillRect(x0,y0+h*0.92,w,h*0.08);xo.restore();     // status colour strip, as on the map
+  xo.beginPath();xo.roundRect(x0,y0,w,h,rad);xo.lineWidth=strong?3:1.5;xo.strokeStyle=strong?C.hot:C.ink;xo.stroke();
+  GROWR=gk>0.5?[x0,y0,x0+w,y0+h]:null;if(GROWR)tipBeside()}
+function tipBeside(){if(!GROWR||tip.style.opacity==='0')return;const rc=cb.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;
+  let l=rc.left+GROWR[2]+12;if(l+tw>innerWidth-8)l=rc.left+GROWR[0]-12-tw;
+  tip.style.left=Math.max(8,l)+'px';tip.style.top=Math.min(innerHeight-th-8,Math.max(8,rc.top+GROWR[1]))+'px'}
 function animateSel(){animT0=performance.now();if(RM())return;if(LOOP)return;cancelAnimationFrame(animRaf);const loop=()=>{drawOver();if(performance.now()-animT0<1500)animRaf=requestAnimationFrame(loop)};animRaf=requestAnimationFrame(loop)}
 const elastic=d3.easeElasticOut.amplitude(1).period(0.4);
 function drawOver(){if(LOOP){dirty=true;return}paintOver(0)}
@@ -827,6 +846,9 @@ function paintOver(t){
     const rr=r*f.sz,pp=at(f),q=rp(SX(pp[0]),SY(pp[1])),x=SX(pp[0])+o[0]+q[0],y=SY(pp[1])+o[1]+q[1],pop=RM()?1:0.55+0.45*elastic(Math.min(1,(now-(strong?animT0:hovT0))/900));
     if(strong&&el<1500){const ph=(el%750)/750;xo.beginPath();xo.arc(x,y,r+4+ph*18,0,7);xo.globalAlpha=1-ph;xo.lineWidth=2;xo.strokeStyle=C.hot;xo.stroke();xo.globalAlpha=1}
     const pst=postered(f),mz=mgAt(SX(pp[0]),SY(pp[1]),1.3*rawR()*f.sz),pr=rawR()*f.sz*mz;
+    const gk=f===hov&&pst?growK(now):0,im=gk>0&&PIMG[Math.floor(f.ps/100)];
+    if(im){growPoster(f,im,x,y,pr*2.6*pop,gk,strong);return}
+    if(f===hov)GROWR=null;
     if(pst){const w=pr*1.73*pop+4,h=pr*2.6*pop+4;xo.lineWidth=strong?3:2;xo.strokeStyle=strong?C.hot:C.ink;xo.beginPath();xo.roundRect(x-w/2,y-h/2,w,h,Math.max(1.5,h*0.09)+2);xo.stroke()}
     else{const R=(rr*mz)*pop,w=R*1.73+5+(strong?2:0),h=R*2.6+5+(strong?2:0);xo.beginPath();xo.roundRect(x-w/2,y-h/2,w,h,Math.max(0.6,0.234*R)+2.5);xo.fillStyle=C.k[f.b];xo.fill();xo.lineWidth=2;xo.strokeStyle=C.ink;xo.stroke()}
     const lx=pst?x+pr*0.87+6:x+rr*mz+7,ly=pst?y-pr*1.3+8:y-12;
@@ -881,12 +903,12 @@ function pick(e){
     return x0>sx+R||x1<sx-R||y0>sy+R||y1<sy-R});
   return best;
 }
-cb.addEventListener('mousemove',e=>{{const rc=cb.getBoundingClientRect();PTR.x=e.clientX-rc.left;PTR.y=e.clientY-rc.top;PTR.on=true;dirty=true}if(!films.length)return;const h=pick(e);if(h!==hov){hov=h;hovT0=performance.now();drawOver()}
+cb.addEventListener('mousemove',e=>{{const rc=cb.getBoundingClientRect();PTR.x=e.clientX-rc.left;PTR.y=e.clientY-rc.top;PTR.on=true;dirty=true}if(!films.length)return;const h=inGrow()&&hov&&!hov.type?hov:pick(e);if(h!==hov){hov=h;hovT0=performance.now();growLoop();drawOver()}
   if(!h)return hideTip();
   if(h.type)showTip(e,`<b>${esc(h.name)}</b><br>${fmt(h.n)} titles · click for details`);
-  else{const c=nextText(h),cb2=COMBOS.get(h.m);showTip(e,`<b>${esc(h.t)}</b> ${esc(h.y)}${h.tv?' · series':''}<br>Now on: ${esc(h.p.map(p=>PN[p]).join(', '))}<br>${esc(c.t)}<br><span style="opacity:.75">Blob: ${esc(cb2.name)} · ${fmt(cb2.list.length)} films</span>`)}});
-cb.addEventListener('mouseleave',()=>{PTR.on=false;hov=null;hideTip();drawOver()});
-cb.addEventListener('click',e=>{if(!films.length)return;const h=pick(e);if(!h)return;h.type?selectHub(h):selectFilm(h,false)});
+  else{const c=nextText(h),cb2=COMBOS.get(h.m);showTip(e,`<b>${esc(h.t)}</b> ${esc(h.y)}${h.tv?' · series':''}<br>Now on: ${esc(h.p.map(p=>PN[p]).join(', '))}<br>${esc(c.t)}<br><span style="opacity:.75">Blob: ${esc(cb2.name)} · ${fmt(cb2.list.length)} films</span>`);tipBeside()}});
+cb.addEventListener('mouseleave',()=>{PTR.on=false;hov=null;GROWR=null;hideTip();drawOver()});
+cb.addEventListener('click',e=>{if(!films.length)return;const h=inGrow()&&hov&&!hov.type?hov:pick(e);if(!h)return;h.type?selectHub(h):selectFilm(h,false)});
 
 const coarse=matchMedia('(pointer: coarse)').matches;
 let vel=[],glideRaf=0;
