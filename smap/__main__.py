@@ -70,6 +70,8 @@ def update(day, allow_drop=False):
     films = fetch_details(by_film)
     fetch_english_titles(by_film, films)
     fetch_credits(by_film)
+    from . import faces
+    faces.update(log)
 
     own = store.load(store.OWNERSHIP, "qid")
     need = sorted({f["wikidata"] for i, f in films.items() if i in by_film and f.get("wikidata")} - set(own))
@@ -143,7 +145,7 @@ def fetch_credits(ids):
 
 def main():
     ap = argparse.ArgumentParser(prog="smap")
-    ap.add_argument("cmd", choices=["update", "build", "score", "details", "titles", "credits", "netflix"])
+    ap.add_argument("cmd", choices=["update", "build", "score", "details", "titles", "credits", "netflix", "elsewhere", "elsewhere-site", "faces"])
     ap.add_argument("--date", default=date.today().isoformat())
     ap.add_argument("--allow-drop", action="store_true")
     ap.add_argument("--country", default=os.environ.get("SMAP_COUNTRY", "es"), help="es (default), fr or gr")
@@ -154,6 +156,15 @@ def main():
         fetch_details(history.read_snapshot(history.snapshot_dates()[-1]))
     elif a.cmd == "titles":
         fetch_english_titles(history.read_snapshot(history.snapshot_dates()[-1]), store.load(store.FILMS, "id"))
+    elif a.cmd == "elsewhere":
+        from . import elsewhere
+        elsewhere.update(log)
+    elif a.cmd == "faces":
+        from . import faces
+        faces.update(log)
+    elif a.cmd == "elsewhere-site":
+        from . import elsewhere
+        elsewhere.write_site(log)
     elif a.cmd == "credits":
         fetch_credits(history.read_snapshot(history.snapshot_dates()[-1]))
     elif a.cmd == "netflix":

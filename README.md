@@ -57,7 +57,16 @@ middle (the others put away) and the posters in rings around them, each on the s
 with its title underneath, as big as the view allows. Any other filter that leaves 400 titles or fewer
 draws them bigger in place, with their titles. People in the search suggestions are coloured: actors
 violet, directors blue. Related titles in a film card, and a service's most popular, are a swipeable
-poster gallery. Open a Garfield title and the map turns into a cat for a few seconds (a click or Esc skips it).
+poster gallery; so are a film's director and cast, as round photos (initials for people without one) that open
+their titles. `python -m smap faces` (run by the update) keeps photos of the 3,000 best-known people, met first
+walking down every country's most voted titles, in `site/faces/` (100 to a sheet) and `site/faces.json`. A person's
+card folds down to their name and photo (▴), leaving the map to their web of titles.
+**Titles not on the map**: when search finds nothing on the map, it looks through the 50,000 most voted films
+(40,000) and series (10,000) on TMDB and offers them in red. Picking one shows where it is: streaming in the country
+on services the map doesn't follow, to rent or buy there, streaming in other countries (by service), and a button
+to see it on another country's map when it is there. `python -m smap elsewhere` (weekly, about 25 minutes)
+fetches each title once with its titles and its providers everywhere and writes `site/else/`: `index.json`
+(searched in the page, fetched only when needed), 32 files of where to watch by id, and the services' names. Open a Garfield title and the map turns into a cat for a few seconds (a click or Esc skips it).
 The **Filters** button holds the rest, so the bar stays
 short on a phone: Films / Series, a minimum TMDB rating slider (titles with fewer than 50 votes count
 as unrated), a release-year range (two handles from 1950, which also takes in older titles, to this year), how many titles to draw, **My services** (tick the services you pay for: everything else
@@ -85,6 +94,8 @@ python -m smap build         # rebuild site/ from saved data only (no network)
 python -m smap score         # how past predictions did
 python -m smap titles        # fetch missing English titles for search (update does this too)
 python -m smap netflix       # bring Netflix's list up to date and correct the latest snapshot (update does this too)
+python -m smap elsewhere     # the 50,000 most voted titles anywhere and where to watch them (site/else/, every country)
+python -m smap faces         # photos of the best-known directors and actors (update does this too)
 python -m smap update --country fr   # the same for France (also: SMAP_COUNTRY=fr)
 python -m smap update --country gr   # and for Greece
 python -m unittest discover -s tests -t .

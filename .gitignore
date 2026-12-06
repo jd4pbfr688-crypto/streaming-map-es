@@ -21,3 +21,6 @@ site-gr/titles.json
 site/people.json
 site-fr/people.json
 site-gr/people.json
+data/elsewhere.jsonl
+site/else/
+data/faces-img/

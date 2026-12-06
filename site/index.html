@@ -91,6 +91,10 @@ h1,h3{font-family:"Archivo Narrow",Archivo,sans-serif;font-weight:700;line-heigh
 .sug.on{display:block}
 /* people in the suggestions: actors in violet, directors in blue, so they stand apart from titles */
 .sug li.sp{font-weight:600}.sug li.sp::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 7px 1px 0;background:currentColor;vertical-align:middle}
+.sug li.sx{color:light-dark(#c62828,#ff8a80)}.sug li.sx small{color:inherit;opacity:.8}.sug li.sx::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin:0 7px 1px 0;background:currentColor;vertical-align:middle}
+.eno{margin:6px 0 0;font-size:14px;font-weight:600;color:light-dark(#c62828,#ff8a80)}.esec{margin-top:12px}.esec .plab{margin:0 0 4px}.pc small{color:var(--mute)}
+.elist{list-style:none;margin:0;padding:0;font-size:13px}.elist li{padding:5px 0;border-top:1px solid var(--line)}.elist b{font-weight:600}.elist span{color:var(--mute)}
+.esec details summary{cursor:pointer;font-size:13px;text-decoration:underline;display:inline}.esec details[open] summary{display:none}
 .sug li.act{color:light-dark(#6d3fd0,#b9a0ff)}.sug li.dir{color:light-dark(#1d5fc4,#7fb2ff)}.sug li.sp small{color:inherit;opacity:.8;font-weight:500}
 .sug li{padding:8px 10px;border-radius:4px;cursor:pointer;min-height:40px}.sug li[aria-selected=true],.sug li:hover{background:var(--soft)}
 .sug small{color:var(--mute)}
@@ -137,6 +141,9 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .gp{width:76px;height:114px;border-radius:6px;background:var(--soft) no-repeat;border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.18);display:grid;place-items:center;font:700 32px "Archivo Narrow",sans-serif;color:var(--mute);transition:transform .15s ease}
 .gi:hover .gp{transform:translateY(-2px)}.gi:focus-visible .gp{outline:2.5px solid var(--ink);outline-offset:2px}
 .gt{font-size:12px;line-height:1.25;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pg{width:70px}.pg .gp{width:62px;height:62px;margin:0 4px;border-radius:50%;border:0;font-size:22px;color:#fff;background:var(--pc)}.pg.dir{--pc:#1d5fc4}.pg.act{--pc:#6d3fd0}.pg .gp.ph{background-color:var(--soft);box-shadow:0 0 0 2.5px var(--pc),0 2px 8px rgba(0,0,0,.18)}.pg .gt{text-align:center}.pg small{text-align:center}
+.pface{display:inline-block;vertical-align:middle;border-radius:50%;margin:0 10px 0 0;background-color:var(--soft);box-shadow:0 1px 5px rgba(0,0,0,.2)}.card.person h3{padding-right:96px;display:flex;align-items:center}.pface{flex:none}.card.person.min h3{padding-right:0}
+.card.person .mn{right:56px;font-size:16px}.card.person.min{width:auto;max-width:calc(100% - 160px);padding:10px 108px 10px 16px}.card.person.min h3{margin:0;font-size:18px}.card.person.min .sub{margin:2px 0 0}.card.person.min .x{top:6px;width:36px;height:36px}.card.person.min .mn{right:50px}
 .gi small{font-size:11px;color:var(--mute);margin-top:-3px}
 .gnav{position:absolute;top:44px;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:700 16px/1 sans-serif;cursor:pointer;display:none;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:1;padding:0}
 .gnav.l{left:-2px}.gnav.r{right:-2px}
@@ -1069,6 +1076,7 @@ document.addEventListener('fullscreenchange',()=>{fsb.textContent=document.fulls
 // the part of the map not covered by the film card
 function viewArea(){const c=$('#card');if(c.hidden)return {cx:W/2,cy:H/2,w:W,h:H};
   const r=c.getBoundingClientRect(),b=box.getBoundingClientRect();
+  if(c.classList.contains('min')&&r.width<b.width*0.9)return {cx:W/2,cy:H/2,w:W,h:H};
   if(r.width>=b.width*0.9){const top=Math.max(120,r.top-b.top);return {cx:W/2,cy:110+(top-110)/2,w:W,h:Math.max(80,top-110)}}
   const left=r.left-b.left;return {cx:left/2,cy:H/2,w:left,h:H}}
 const tFor=(x,y,k,v=viewArea())=>d3.zoomIdentity.translate(v.cx-k*(W/2+s0*(x-EX.cx)),v.cy-k*(H/2+s0*(y-EX.cy))).scale(k);
@@ -1164,10 +1172,10 @@ let rateRaf=0;$('#rmin').addEventListener('input',e=>{const r=+e.target.value;$(
 function setHash(h){try{history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}}
 // the zoom at which a title's poster is drawn big (about 120px tall), never zooming out from where you are
 const posterK=f=>Math.max(tf.k,Math.min(40,46/(0.42*SP*s0*SZT*Math.max(f.sz||f.sz0,0.35))));
-function selectFilm(f,fly){if(!f)return;if(!CAT&&!RM()&&isCatFilm(f)&&(!navigator.userActivation||navigator.userActivation.isActive)){const ac=catAudio();setTimeout(()=>catEgg(ac),60);fly=false}if(!KON[f.tv])setKind(0);if(!rateOk(f)){setRate(0);setYears(0,0)}if(f.rk>=TIER_N[TIER])setTier(TIER_N.findIndex(n=>f.rk<n));if(!svcOk(f)){$('#hp').value='';PERSON=null;applyFocus()}if(!vis(f)){statusOn[f.b]=true;syncChips();buildMini()}sel=f;setHash('film-'+f.id);renderCard();drawBase();drawOver();animateSel();if(fly)flyTo(f.x,f.yy,posterK(f))}
-function clearSel(){const back=PERSON&&sel&&!sel.type;sel=null;if(back)setHash(personHash(PERSON.name));else{setHash('');PERSON=null;$('#hp').value=''}applyFocus();renderCard();drawOver()}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(sel||PERSON)&&document.activeElement!==q){const out=!sel;clearSel();if(out)goTo(d3.zoomIdentity,650)}});
-function selectHub(h){if(sel===h){clearSel();goTo(d3.zoomIdentity,650);return}sel=h;setHash('');
+function selectFilm(f,fly){if(!f)return;ELS=null;if(!CAT&&!RM()&&isCatFilm(f)&&(!navigator.userActivation||navigator.userActivation.isActive)){const ac=catAudio();setTimeout(()=>catEgg(ac),60);fly=false}if(!KON[f.tv])setKind(0);if(!rateOk(f)){setRate(0);setYears(0,0)}if(f.rk>=TIER_N[TIER])setTier(TIER_N.findIndex(n=>f.rk<n));if(!svcOk(f)){$('#hp').value='';PERSON=null;applyFocus()}if(!vis(f)){statusOn[f.b]=true;syncChips();buildMini()}sel=f;setHash('film-'+f.id);renderCard();drawBase();drawOver();animateSel();if(fly)flyTo(f.x,f.yy,posterK(f))}
+function clearSel(){const back=PERSON&&sel&&!sel.type;sel=null;ELS=null;if(back)setHash(personHash(PERSON.name));else{setHash('');PERSON=null;$('#hp').value=''}applyFocus();renderCard();drawOver()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(sel||PERSON||ELS)&&document.activeElement!==q){const out=!sel;clearSel();if(out)goTo(d3.zoomIdentity,650)}});
+function selectHub(h){ELS=null;if(sel===h){clearSel();goTo(d3.zoomIdentity,650);return}sel=h;setHash('');
   $('#hp').value=h.i;
   applyFocus();renderCard();drawOver();fitFilms(films.filter(vis))}
 const sameRoute=f=>{
@@ -1177,14 +1185,16 @@ const sameRoute=f=>{
 // ---------- people ----------
 // people.json (per country, written by the build): {name: [titles]}, each title its rank by votes (f.rk), or -(rank+1)
 // where the person directed or created it. Everyone with two or more titles in the country; with one, their title is the film clicked on.
-const PEOPLE={},PEOPLEP={};let PIX=null,BYRK=[];
+let FACES=null,FACESP=null;
+const loadFaces=()=>FACES?Promise.resolve(FACES):FACESP||(FACESP=fetch('faces.json').then(r=>r.ok?r.json():null).catch(()=>null).then(x=>{FACESP=null;if(x)FACES=x;return x}));
+const PEOPLE={},PEOPLEP={};let ELS=null,PMIN=false;   // PMIN: the person's card folded down to their name, to leave the map their whole weblet PIX=null,BYRK=[];
 function loadPeople(c){if(PEOPLE[c])return Promise.resolve(PEOPLE[c]);
   return PEOPLEP[c]||(PEOPLEP[c]=fetch(COUNTRIES[c].base+'people.json').then(r=>r.ok?r.json():null).catch(()=>null)
     .then(n=>{PEOPLEP[c]=null;if(n){PEOPLE[c]=n;PIX=null}return n}))}
 const personHash=n=>'person-'+encodeURIComponent(n);
 async function selectPerson(name,from){
   const P=await loadPeople(CUR);let ids=P&&P[name];
-  if(!ids){if(!from)return;const d=(await sheetFor(from.id)||{})[from.id];ids=[d&&d[3].includes(name)?-from.rk-1:from.rk]}
+  ELS=null;if(!ids){if(!from)return;const d=(await sheetFor(from.id)||{})[from.id];ids=[d&&d[3].includes(name)?-from.rk-1:from.rk]}
   const at=i=>BYRK[i<0?-i-1:i],list=ids.map(at).filter(Boolean);if(!list.length)return;
   PERSON={name,ids:new Set(list.map(f=>f.id)),made:new Set(ids.filter(i=>i<0).map(i=>at(i)).filter(Boolean).map(f=>f.id)),list};
   // every title of theirs within reach: the tier, kinds and statuses they are in (rating and year filters stay)
@@ -1196,8 +1206,12 @@ async function selectPerson(name,from){
 function renderPerson(c){
   const L=[...PERSON.list].sort((a,b)=>b.v-a.v),shown=L.filter(vis),made=shown.filter(f=>PERSON.made.has(f.id)),cast=shown.filter(f=>!PERSON.made.has(f.id));
   const n=(k,w)=>`${fmt(k)} ${w}${k===1?'':'s'}`,mine=MINEI.size?shown.filter(yours).length:-1;
-  c.classList.remove('svc','film');c.classList.add('person');
-  c.innerHTML=`<button class="x" id="clearsel" aria-label="Close, and show everything">×</button><h3>${esc(PERSON.name)}</h3>
+  c.classList.remove('svc','film');c.classList.add('person');c.classList.toggle('min',PMIN);
+  if(!FACES)loadFaces().then(x=>{if(x&&PERSON&&!sel&&FACES[PERSON.name]!=null)renderCard()});
+  const k=FACES&&FACES[PERSON.name],z=PMIN?36:56,ph=k==null?'':`<span class="pface" aria-hidden="true" style="width:${z}px;height:${z}px;background-image:url(faces/${String(Math.floor(k/100)).padStart(2,'0')}.jpg);background-size:${10*z}px ${10*z}px;background-position:-${(k%10)*z}px -${Math.floor(k%100/10)*z}px"></span>`;
+  const fb=`<button class="x mn" id="pmin" aria-expanded="${!PMIN}" aria-label="${PMIN?'Show the titles':'Fold the card down to the name'}" title="${PMIN?'Show the titles':'Fold the card'}">${PMIN?'▾':'▴'}</button>`;
+  if(PMIN){c.innerHTML=`<button class="x" id="clearsel" aria-label="Close, and show everything">×</button>${fb}<h3>${ph}${esc(PERSON.name)}</h3><p class="sub">${n(shown.length,'title')} in ${esc(CN)}</p>`;return}
+  c.innerHTML=`<button class="x" id="clearsel" aria-label="Close, and show everything">×</button>${fb}<h3>${ph}${esc(PERSON.name)}</h3>
    <p class="sub">${[made.length?`${made.some(f=>!f.tv)?'Directed':'Created'} ${n(made.length,'title')}`:'',cast.length?`in the cast of ${n(cast.length,'title')}`:''].filter(Boolean).join(' · ')} streaming in ${esc(CN)}</p>
    ${mine>=0?`<p class="yours${mine?'':' no'}">${mine?`✓ ${fmt(mine)} on your services`:'None on your services'}</p>`:''}
    ${made.length?`<div class="pgal"><p class="plab">${made.some(f=>!f.tv)?'Directed':'Created'}</p>${gallery(made.slice(0,60))}</div>`:''}
@@ -1205,6 +1219,46 @@ function renderPerson(c){
    ${shown.length<L.length?`<p class="note">${n(L.length-shown.length,'more title')} hidden by your rating or year filter.</p>`:''}
 `;
   galArrows(c)}
+// ---------- titles not on the map ----------
+// else/ (one set for every country, written by `python -m smap elsewhere`): index.json, the 50,000 most voted films and
+// series on TMDB with their titles, fetched only when a search finds nothing on the map; NN.json (by id, 32 files),
+// where each one streams in every country and can be rented or bought here; providers.json, the services' names.
+const ELSE={ix:null,p:null,prov:{},sh:{}};
+function loadElse(){if(ELSE.ix)return Promise.resolve(ELSE.ix);
+  return ELSE.p||(ELSE.p=Promise.all([fetch('else/index.json').then(r=>r.ok?r.json():null),fetch('else/providers.json').then(r=>r.ok?r.json():{})])
+    .then(([ix,pv])=>{ELSE.p=null;if(!ix)return null;ELSE.prov=pv||{};
+      return ELSE.ix=ix.map(([id,y,tv,ts])=>{const o=ts.split('|');return {id,y,tv,t:o[0],o:o.slice(1),n:' '+fold(o[0]),on:o.slice(1).map(x=>' '+fold(x))}})})
+    .catch(()=>(ELSE.p=null)))}
+const RNAME=(()=>{try{const d=new Intl.DisplayNames(['en'],{type:'region'});return c=>{try{return d.of(c)||c}catch(e){return c}}}catch(e){return c=>c}})();
+async function showElse(x){sel=null;PERSON=null;$('#hp').value='';setHash('title-'+x.id);ELS={e:x,rec:undefined};applyFocus();renderCard();drawOver();
+  for(const c in COUNTRIES)if(c!==CUR&&!DATA[c])getData(c).then(()=>{if(ELS&&ELS.e===x)renderCard()}).catch(()=>{});
+  const k=String(x.id%32).padStart(2,'0');
+  const d=await(ELSE.sh[k]||(ELSE.sh[k]=fetch(`else/${k}.json`).then(r=>r.ok?r.json():null).catch(()=>null)));
+  if(!d)ELSE.sh[k]=null;if(ELS&&ELS.e===x){ELS.rec=d?d[x.id]||{}:null;renderCard()}}
+function renderElse(c){const {e:x,rec}=ELS,CC=CUR.toUpperCase(),pn=p=>ELSE.prov[p]||'Service '+p;
+  if(byId.get(x.id)){const f=byId.get(x.id);setTimeout(()=>{if(ELS&&ELS.e===x)selectFilm(f,true)},0)}   // the country shown now has it
+  c.classList.remove('svc','person');c.classList.add('film','else');
+  const on=Object.keys(COUNTRIES).filter(k=>k!==CUR&&DATA[k]&&DATA[k].films.some(r=>r[0]===x.id));
+  const list=(cs,n)=>esc(cs.slice(0,n).join(', '))+(cs.length>n?` <details><summary>+${cs.length-n} more</summary>${esc(cs.slice(n).join(', '))}</details>`:'');
+  let body;
+  if(rec===undefined)body='<p class="note">Looking up where it can be watched…</p>';
+  else if(rec===null)body='<p class="note">Could not load where it can be watched. Try again later.</p>';
+  else{const s=rec.s||{},here=Object.keys(s).filter(p=>s[p].includes(CC)),rent=(rec.r||{})[CC]||[],buy=(rec.b||{})[CC]||[];
+    const rb=[...new Set([...rent,...buy])].map(p=>({p,how:[rent.includes(p)?'rent':'',buy.includes(p)?'buy':''].filter(Boolean).join(' or ')}))
+      .sort((a,b)=>b.how.length-a.how.length||pn(a.p).localeCompare(pn(b.p)));
+    const away=Object.keys(s).map(p=>({p,cs:s[p].filter(k=>k!==CC).map(RNAME).sort((a,b)=>a.localeCompare(b))})).filter(a=>a.cs.length)
+      .sort((a,b)=>b.cs.length-a.cs.length||pn(a.p).localeCompare(pn(b.p)));
+    const row=a=>`<li><b>${esc(pn(a.p))}</b> <span>${list(a.cs,8)}</span></li>`;
+    body=(here.length?`<div class="esec"><p class="plab">Streaming in ${esc(CN)}, on services the map doesn't follow</p><p class="chips">${here.map(p=>`<span class="pc">${esc(pn(p))}</span>`).join('')}</p></div>`:'')
+     +(rb.length?`<div class="esec"><p class="plab">Rent or buy in ${esc(CN)}</p><p class="chips">${rb.map(a=>`<span class="pc">${esc(pn(a.p))} <small>${a.how}</small></span>`).join('')}</p></div>`:'')
+     +(away.length?`<div class="esec"><p class="plab">Streaming in other countries</p><ul class="elist">${away.slice(0,8).map(row).join('')}</ul>${away.length>8?`<details><summary>+${away.length-8} more services</summary><ul class="elist">${away.slice(8).map(row).join('')}</ul></details>`:''}</div>`:'')
+     +(here.length||rb.length||away.length?'':'<p class="note">TMDB knows of nowhere to stream, rent or buy it right now.</p>')}
+  c.innerHTML=`<button class="x" id="clearsel" aria-label="Close">×</button><h3>${esc(x.t)}</h3>
+   <p class="sub">${esc(x.y)}${x.tv?' · series':' · film'}</p>${x.o.length?`<p class="sub own">Also known as ${esc(x.o.slice(0,3).join(' · '))}</p>`:''}
+   <p class="eno">Not on the map's services in ${esc(CN)}</p>
+   ${on.map(k=>`<button class="more" data-goto="${k}">On the map in ${esc(COUNTRIES[k].name)}: show it there</button>`).join(' ')}
+   ${body}
+   <p class="note">Where to watch: JustWatch via TMDB · <button class="linkbtn" id="copylink">Copy link to this title</button></p>`}
 // a gallery tile's poster comes from the same sheets as the map's (slot f.ps: sheet, then 20 a row)
 function galPoster(f){if(f.ps<0)return '';const k=Math.floor(f.ps/PSH),i=f.ps%PSH,z=76/80,nn=String(k).padStart(2,'0');
   const hd=PHD[k]&&PHD[k]!=='loading'?`url(${BASE}posters-hd/${nn}.jpg),`:'';
@@ -1215,9 +1269,11 @@ function galArrows(root){for(const w of root.querySelectorAll('.galw')){const g=
   const upd=()=>{l.hidden=g.scrollLeft<4;r.hidden=g.scrollLeft+g.clientWidth>=g.scrollWidth-4};g.addEventListener('scroll',upd,{passive:true});upd()}}
 function renderCard(){
   const c=$('#card');
-  c.hidden=!sel&&!PERSON;if(!sel&&!PERSON)return;
-  if(!sel){renderPerson(c);return}
-  c.classList.remove('person');
+  c.hidden=!sel&&!PERSON&&!ELS;if(c.hidden)return;
+  c.classList.remove('else');
+  if(!sel&&PERSON){renderPerson(c);return}
+  if(!sel){c.classList.remove('min');renderElse(c);return}
+  c.classList.remove('person','min');
   if(sel.type){const isP=true,list=films.filter(f=>f.p.includes(sel.i));
     const cnt=[0,0,0,0];list.forEach(f=>cnt[f.b]++);
     const extra=isP?(()=>{const leaving=list.filter(f=>f.st==='licensed'&&f.n>=0&&f.n!==sel.i).length,arriving=films.filter(f=>f.st==='licensed'&&f.n===sel.i&&!f.p.includes(sel.i)).length;
@@ -1264,13 +1320,25 @@ async function fillSheet(f){
   const parts=f.tv?['Series',f.y?'since '+f.y:'',seasons?`${seasons} season${seasons>1?'s':''}`:'',mins?`${mins} min episodes`:'',ctry.map(c=>REGION?REGION.of(c):c).join(', ')].filter(Boolean):[f.y,mins?`${mins} min`:'',ctry.map(c=>REGION?REGION.of(c):c).join(', ')].filter(Boolean);$('#fsub').textContent=parts.join(' · ');
   if(pos){const p=$('#poster');p.innerHTML='';p.style.backgroundImage=`url(${BASE}posters-hd/${String(pos[0]).padStart(2,'0')}.jpg),url(${BASE}posters/${String(pos[0]).padStart(2,'0')}.jpg)`;const k=(p.offsetWidth||80)/80;p.style.backgroundPosition=`-${(pos[1]%20)*80*k}px -${Math.floor(pos[1]/20)*120*k}px`;p.classList.add('has')}
   const row=(k,v,ppl)=>!v||!v.length?'':ppl?`<div><dt>${k}</dt><dd class="ppl">${v.map(n=>`<button class="pn" data-person="${esc(n)}" title="Show every title with ${esc(n)}">${esc(n)}</button>`).join(', ')}</dd></div>`:`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`;
-  $('#facts').innerHTML=row('Original title',orig)+row(f.tv?'Created by':dirs.length>1?'Directors':'Director',dirs,1)+row('Cast',cast,1)+row('Genre',genres.join(', '))+row('Production',[f.s,GK[f.g]!=='indie'&&GN[f.g]!==f.s?`part of ${GN[f.g]}`:''].filter(Boolean).join(', '));
+  // director(s) and cast as a strip of round tiles like the poster galleries: blue directors, violet actors, with
+  // their number of titles here once people.json has come (fetched now, if it hasn't)
+  const P=PEOPLE[CUR];if(!P)loadPeople(CUR).then(n=>{if(n&&sel===f)fillSheet(f)});
+  if(!FACES)loadFaces().then(x=>{if(x&&sel===f)fillSheet(f)});
+  // a photo (faces/NN.jpg: 100 a sheet, 10 a row) for the 3,000 best-known people; initials for the rest
+  const face=n=>{const k=FACES&&FACES[n];if(k==null)return '';const z=62;return ` style="background-image:url(faces/${String(Math.floor(k/100)).padStart(2,'0')}.jpg);background-size:${10*z}px ${10*z}px;background-position:-${(k%10)*z}px -${Math.floor(k%100/10)*z}px"`};
+  const ini=n=>{const w=n.split(/[\s-]+/).filter(x=>/\p{L}/u.test(x[0]||''));return w.length?(w[0][0]+(w.length>1?w[w.length-1][0]:'')).toUpperCase():'?'};
+  const ppl=[...dirs.map(n=>[n,1]),...cast.filter(n=>!dirs.includes(n)).map(n=>[n,0])];
+  const strip=ppl.length?`<div><dt>${f.tv?(dirs.length?'Created by, and cast':'Cast'):(dirs.length?(dirs.length>1?'Directors':'Director')+' and cast':'Cast')}</dt><dd><div class="galw"><button class="gnav l" data-g="-1" aria-label="Scroll back" hidden>‹</button><div class="gal">${ppl.map(([n,d])=>{const k=P&&P[n]?P[n].length:0;
+    return `<button class="gi pg ${d?'dir':'act'}" data-person="${esc(n)}" title="Show every title with ${esc(n)}"><span class="gp${FACES&&FACES[n]!=null?' ph':''}" aria-hidden="true"${face(n)}>${FACES&&FACES[n]!=null?'':esc(ini(n))}</span><span class="gt">${esc(n)}</span><small>${k>1?`${k} titles here`:d?(f.tv?'Creator':'Director'):'Actor'}</small></button>`}).join('')}</div><button class="gnav r" data-g="1" aria-label="Scroll on" hidden>›</button></div></dd></div>`:'';
+  $('#facts').innerHTML=row('Original title',orig)+strip+row('Genre',genres.join(', '))+row('Production',[f.s,GK[f.g]!=='indie'&&GN[f.g]!==f.s?`part of ${GN[f.g]}`:''].filter(Boolean).join(', '));galArrows($('#facts'));
 }
 $('#card').addEventListener('click',e=>{const gn=e.target.closest('.gnav');if(gn){const g=gn.parentNode.querySelector('.gal');g.scrollBy({left:+gn.dataset.g*(g.clientWidth-40),behavior:'smooth'});return}
   const pn=e.target.closest('[data-person]');if(pn){selectPerson(pn.dataset.person,sel&&!sel.type?sel:null);return}
   if(e.target.id==='pback'){clearSel();return}
-  if(e.target.id==='copylink'){const b=e.target,u=location.href.split('#')[0]+'#film-'+sel.id,done=t=>{b.textContent=t;setTimeout(()=>{if(b.isConnected)b.textContent='Copy link to this film'},1800)};
-    (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>done('Link copied'),()=>{prompt('Link to this film:',u)});return}
+  if(e.target.closest('#pmin')){PMIN=!PMIN;renderCard();$('#pmin').focus();if(SUN){refilter();lineKey='';dirty=true;crossfade(drawBase);drawOver()}fitFilms(PERSON.list.filter(vis));return}
+  if(e.target.id==='copylink'){const b=e.target,t0=b.textContent,u=location.href.split('#')[0]+(sel?'#film-'+sel.id:'#title-'+ELS.e.id),done=t=>{b.textContent=t;setTimeout(()=>{if(b.isConnected)b.textContent=t0},1800)};
+    (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>done('Link copied'),()=>{prompt('Link:',u)});return}
+  const go=e.target.closest('[data-goto]');if(go){switchCountry(go.dataset.goto);return}
   const a=e.target.closest('[data-id]');if(a){e.preventDefault();selectFilm(byId.get(+a.dataset.id),true)}
   if(e.target.id==='more'){MORE=!MORE;renderCard();$('#more').focus()}
   if(e.target.id==='clearsel'){const hub=(sel&&sel.type)||!sel,back=PERSON&&sel&&!sel.type;clearSel();if(hub)goTo(d3.zoomIdentity,650);else if(back)fitFilms(PERSON.list.filter(vis))}});
@@ -1318,9 +1386,16 @@ function suggest(){const t=fold(q.value);
   const ppl=[];if(t.length>=3&&PEOPLE[CUR]){if(!PIX){const P=PEOPLE[CUR];PIX=Object.keys(P).map(n=>{const i=P[n][0],f=BYRK[i<0?-i-1:i];return {n,k:' '+fold(n),c:P[n].length,d:P[n].filter(i=>i<0).length,v:f?f.v:0}})}
     for(const e of PIX){const r=rank(e.k,t,w);if(r>=0&&r<=2)ppl.push({...e,r})}ppl.sort((a,b)=>b.v-a.v||b.c-a.c);ppl.length=Math.min(ppl.length,hits.length&&hits[0].r<1?2:3)}
   else if(t.length>=3&&!PEOPLE[CUR]){const c=CUR;loadPeople(c).then(n=>{if(n&&c===CUR&&document.activeElement===q)suggest()})}
-  const top=[...ppl.map(p=>({p})),...hits.slice(0,8-ppl.length)];sugItems=top.map(h=>h.p?{person:h.p.n}:h.f);sugAt=-1;
+  // nothing here: the 50,000 most voted titles anywhere (else/index.json, fetched the first time); one that is on the
+  // map after all (found by a title this country's files lack) is offered as usual, the others in red
+  let ex=[],far=false;
+  if(!hits.length&&!ppl.length&&t.length>=3){if(!ELSE.ix){far=true;loadElse().then(ix=>{if(ix&&fold(q.value)===t&&document.activeElement===q)suggest()})}
+    else{for(const e of ELSE.ix){let r=rank(e.n,t,w),via='';if(r!==0)for(let i=0;i<e.on.length;i++){const ri=rank(e.on[i],t,w);if(ri>=0&&(r<0||ri+0.5<r)){r=ri+0.5;via=e.o[i]}}
+        if(r>=0){const f=byId.get(e.id);if(f)hits.push({f,r,via:via||e.t});else ex.push({x:e,r,via})}}
+      hits.sort((a,b)=>a.r-b.r||b.f.v-a.f.v);ex.sort((a,b)=>a.r-b.r);ex=ex.slice(0,Math.max(0,7-hits.length))}}
+  const top=[...ppl.map(p=>({p})),...hits.slice(0,8-ppl.length),...ex];sugItems=top.map(h=>h.p?{person:h.p.n}:h.x?{other:h.x}:h.f);sugAt=-1;
   const role=p=>p.d===p.c?'director':p.d?'director, actor':'actor';
-  sug.innerHTML=top.length?top.map((h,i)=>h.p?`<li role="option" id="sg${i}" data-i="${i}" aria-selected="false" class="sp ${h.p.d*2>=h.p.c?'dir':'act'}">${esc(h.p.n)} <small>${role(h.p)} · ${fmt(h.p.c)} titles here</small></li>`:`<li role="option" id="sg${i}" data-i="${i}" aria-selected="false">${esc(h.f.t)} <small>${h.via?esc('“'+h.via+'” · '):''}${esc(h.f.y)}${h.f.tv?' · series':''} · ${esc(h.f.p.map(p=>PN[p]).join(', '))}</small></li>`).join(''):`<li aria-disabled="true">Nothing with that title in ${esc(CN)}</li>`;
+  sug.innerHTML=top.length?top.map((h,i)=>h.x?`<li role="option" id="sg${i}" data-i="${i}" aria-selected="false" class="sx">${esc(h.x.t)} <small>${h.via?esc('“'+h.via+'” · '):''}${esc(h.x.y)}${h.x.tv?' · series':''} · not on the map</small></li>`:h.p?`<li role="option" id="sg${i}" data-i="${i}" aria-selected="false" class="sp ${h.p.d*2>=h.p.c?'dir':'act'}">${esc(h.p.n)} <small>${role(h.p)} · ${fmt(h.p.c)} titles here</small></li>`:`<li role="option" id="sg${i}" data-i="${i}" aria-selected="false">${esc(h.f.t)} <small>${h.via?esc('“'+h.via+'” · '):''}${esc(h.f.y)}${h.f.tv?' · series':''} · ${esc(h.f.p.map(p=>PN[p]).join(', '))}</small></li>`).join(''):`<li aria-disabled="true">${far?'Nothing here: looking further…':`Nothing with that title in ${esc(CN)}`}</li>`;
   sug.classList.add('on');q.setAttribute('aria-expanded','true')}
 q.addEventListener('focus',()=>loadNames(CUR));   // people.json is bigger: fetched once three letters are typed, or a name is clicked
 q.addEventListener('input',suggest);
@@ -1331,7 +1406,7 @@ q.addEventListener('keydown',e=>{if(!sugItems.length)return;
   if(e.key==='Escape'){sug.classList.remove('on')}});
 sug.addEventListener('mousedown',e=>{const li=e.target.closest('li[data-i]');if(li){e.preventDefault();choose(sugItems[+li.dataset.i])}});
 q.addEventListener('blur',()=>setTimeout(()=>sug.classList.remove('on'),150));
-function choose(f){if(!f)return;if(f.person){sug.classList.remove('on');q.value=f.person;selectPerson(f.person);q.blur();return}sug.classList.remove('on');q.value=f.t;selectFilm(f,true);q.blur()}
+function choose(f){if(!f)return;if(f.other){sug.classList.remove('on');q.value=f.other.t;showElse(f.other);q.blur();return}if(f.person){sug.classList.remove('on');q.value=f.person;selectPerson(f.person);q.blur();return}sug.classList.remove('on');q.value=f.t;selectFilm(f,true);q.blur()}
 
 // ---------- one service ----------
 // Showing one service filters the map like the other filters: the rest fade away, nothing is tinted.
@@ -1341,7 +1416,7 @@ function applyFocus(){
   const pk=PERSON?PERSON.name:'';if(i!==SVCI||pk!==PKEY){SVCI=i;PKEY=pk;if(sel&&!sel.type&&!vis(sel)){sel=null;setHash('')}hov=null;if(films.length){refilter();lineKey='';dirty=true}}
   syncBadge();crossfade(drawBase);drawOver();
 }
-$('#hp').addEventListener('input',()=>{if(sel&&sel.type)sel=null;if(PERSON){PERSON=null;if(!sel)setHash('')}applyFocus();renderCard();drawOver();if(SVCI>=0)fitFilms(films.filter(vis));else goTo(d3.zoomIdentity,650)});
+$('#hp').addEventListener('input',()=>{ELS=null;if(sel&&sel.type)sel=null;if(PERSON){PERSON=null;if(!sel)setHash('')}applyFocus();renderCard();drawOver();if(SVCI>=0)fitFilms(films.filter(vis));else goTo(d3.zoomIdentity,650)});
 for(const [id,key] of [['#tnow','now'],['#tnext','next']])$(id).addEventListener('click',e=>{lineOn[key]=!lineOn[key];e.currentTarget.setAttribute('aria-pressed',lineOn[key]);crossfade(drawBase);drawOver()});
 function syncChips(){document.querySelectorAll('.schip').forEach(b=>b.setAttribute('aria-pressed',statusOn[+b.dataset.b]))}
 $('#stchips').addEventListener('click',e=>{const b=e.target.closest('.schip');if(!b)return;const i=+b.dataset.b;
@@ -1431,6 +1506,7 @@ async function load(){
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readColors();buildMini();drawBase();drawOver()});
   document.fonts?.ready.then(()=>{drawBase();drawOver()});
   const hm=/^#film-(\d+)$/.exec(location.hash);if(hm&&byId.get(+hm[1]))requestAnimationFrame(()=>selectFilm(byId.get(+hm[1]),true));
+  const xm=/^#title-(\d+)$/.exec(location.hash);if(xm)loadElse().then(ix=>{const x=ix&&ix.find(e=>e.id===+xm[1]),f=byId.get(+xm[1]);if(f)selectFilm(f,true);else if(x)showElse(x)});
   const pm=/^#person-(.+)$/.exec(location.hash);if(pm){let n='';try{n=decodeURIComponent(pm[1])}catch(e){}if(n)selectPerson(n)}
 }
 
