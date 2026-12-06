@@ -447,7 +447,7 @@ function placeLabels(r){
 function paintLabelList(list,t){
   if(!list.length)return;const r=dotR(),fs=narrow?11:12;
   xb.font=`500 ${fs}px Archivo, sans-serif`;xb.textBaseline='middle';xb.textAlign='left';xb.lineWidth=3;xb.strokeStyle=C.bg;xb.fillStyle=C.ink;
-  for(const [f,txt] of list){if(!vis(f)||f===sel||f===hov)continue;const o=wob(f,t),q=rp(SX(f.x),SY(f.yy)),x=SX(f.x)+o[0]+q[0]+(postered(f)?rawR()*f.sz*0.87+4:r*f.sz+3)*mgAt(SX(f.x),SY(f.yy)),y=SY(f.yy)+o[1]+q[1];
+  for(const [f,txt] of list){if(!vis(f)||f===sel||f===hov)continue;const o=wob(f,t),q=rp(SX(f.x),SY(f.yy)),x=SX(f.x)+o[0]+q[0]+(postered(f)?rawR()*f.sz*0.87+4:r*f.sz+3)*mgAt(SX(f.x),SY(f.yy),1.3*rawR()*f.sz),y=SY(f.yy)+o[1]+q[1];
     if(x<-200||y<-20||x>W+20||y>H+20)continue;xb.strokeText(txt,x,y);xb.fillText(txt,x,y)}
 }
 function paintLabels(t){
@@ -463,18 +463,23 @@ const glT0=performance.now(),AN={szk:1,mine:0,kd:[1,1],on:[1,1,1,1],dim:0,line:[
 // The hover lens: titles around the pointer step aside. It follows the pointer itself (screen pixels), not the hovered title,
 // so nothing jumps when the hovered title changes: no push right under the pointer, most at mid-radius, none at the edge.
 const HOV={x:0,y:0,s:0},PTR={x:0,y:0,on:false};
-const DM=0.9,repR=()=>Math.max(120,rawR()*9);   // DM: extra size under the pointer
+const DM=1.1,repR=()=>Math.max(160,rawR()*12);   // DM: extra size under the pointer
 // the lens: a title at k = distance/R moves out by A·R·k(1−k)³ and is scaled by the local spread 1 + A(1−k)²(1−4k),
 // so neighbours get exactly the room their growth needs; titles never swap places (A < 4)
 function rp(x,y){if(HOV.s<0.001)return [0,0];const dx=x-HOV.x,dy=y-HOV.y,l=Math.hypot(dx,dy),R=repR();if(l<0.01||l>=R)return [0,0];const k=l/R,a=DM*HOV.s*R*k*(1-k)**3/l;return [dx*a,dy*a]}
-function mgAt(x,y){if(HOV.s<0.001)return 1;const l=Math.hypot(x-HOV.x,y-HOV.y),R=repR();if(l>=R)return 1;const k=l/R;return 1+DM*HOV.s*(1-k)*(1-k)*(1-4*k)}
+// How much a poster of half-size h at (x, y) grows under the lens: the room the lens gives it across the whole
+// poster on its tighter side (not just the stretch at its centre), so magnified posters stay clear of their neighbours.
+const lensAt=(t,R,A)=>{const a=Math.abs(t),k=Math.min(1,a/R);return Math.sign(t)*(a+A*R*k*(1-k)**3)};
+function mgAt(x,y,h){if(HOV.s<0.001)return 1;const l=Math.hypot(x-HOV.x,y-HOV.y),R=repR(),A=DM*HOV.s;h=Math.max(h||0,0.5);if(l-h>=R)return 1;
+  const c=lensAt(l,R,A);return Math.min(lensAt(l+h,R,A)-c,c-lensAt(l-h,R,A))/h}
 const ampPx=()=>(!LOOP||RM())?0:Math.min(3.4,0.45*dotR()+0.9);
 function wob(f,t){const a=ampPx();if(!a)return [0,0];const ph=f.ph,fq=f.fq;
   return [a*(Math.sin(t*2.0*fq+ph)+0.4*Math.sin(t*3.7*fq+ph*1.7))/1.4,a*(Math.cos(t*1.7*fq+ph*1.3)+0.4*Math.cos(t*3.3*fq+ph*0.6))/1.4]}
 const WOBGL=`vec2 wob(float ph,float fq){return uAmp*vec2(sin(uT*2.0*fq+ph)+0.4*sin(uT*3.7*fq+ph*1.7),cos(uT*1.7*fq+ph*1.3)+0.4*cos(uT*3.3*fq+ph*0.6))/1.4;}
 vec2 sbase(vec2 p){return uTf.xy+uTf.z*(0.5*uWH+uMap.z*(p-uMap.xy));}
 vec2 rep(vec2 b){vec2 d=b-uHov.xy;float l=length(d);if(uHov.z<0.001||l<0.01||l>=uHov.w)return vec2(0.0);float k=l/uHov.w,m=1.0-k;return d*(uHov.z*uHov.w*k*m*m*m/l);}
-float mag(vec2 b){float l=length(b-uHov.xy);if(uHov.z<0.001||l>=uHov.w)return 1.0;float k=l/uHov.w,m=1.0-k;return 1.0+uHov.z*m*m*(1.0-4.0*k);}
+float lr(float t){float a=abs(t),k=min(1.0,a/uHov.w),m=1.0-k;return sign(t)*(a+uHov.z*uHov.w*k*m*m*m);}
+float mag(vec2 b,float h){float l=length(b-uHov.xy);h=max(h,0.5);if(uHov.z<0.001||l-h>=uHov.w)return 1.0;float c=lr(l);return min(lr(l+h)-c,c-lr(l-h))/h;}
 vec4 clipW(vec2 p,vec2 o,float w){vec2 b=sbase(p),s=b+o+w*rep(b);return vec4(s.x/uWH.x*2.0-1.0,1.0-s.y/uWH.y*2.0,0.0,1.0);}
 vec4 clip(vec2 p,vec2 o){return clipW(p,o,1.0);}`;
 const GHEAD=`uniform vec2 uWH;uniform vec3 uTf;uniform vec3 uMap;uniform float uT,uAmp,uDim,uMix,uTopA,uTopB;uniform vec4 uOn;uniform vec2 uKd;uniform float uMine,uRmin;uniform vec4 uHov;
@@ -488,7 +493,7 @@ void main(){vec4 e=vec4(equal(vec4(aB),vec4(0.0,1.0,2.0,3.0)));
  float hasP=aSheet>=0.0?uLoaded[int(max(aSheet,0.0))]:0.0,poster=hasP*smoothstep(7.0,10.0,uRp*aSz);
  float on=dot(uOn,e)*tierVis(aRkA,aRkB)*(1.0-poster)*mix(uKd.x,uKd.y,aKind)*mix(1.0,0.1,uMine*(1.0-aMine))*rateVis(aRate);vSq=aKind;vec2 aPos=mix(aPosA,aPosB,uMix);
  float foc=aFlag.x*uDim,breathe=uAmp>0.0?1.0+0.12*sin(uT*1.3*aWob.y+aWob.x*2.0):1.0;
- float mg=mag(sbase(aPos)),r=uR*aSz*breathe*mg+foc*0.6,ring=(foc>0.5&&uR>2.2)?min(1.4,0.3*uR):0.0,size=(r+ring)*2.0+1.5;
+ float mg=mag(sbase(aPos),1.3*uRp*aSz),r=uR*aSz*breathe*mg+foc*0.6,ring=(foc>0.5&&uR>2.2)?min(1.4,0.3*uR):0.0,size=(r+ring)*2.0+1.5;
  gl_Position=on<0.01?vec4(2.0,2.0,2.0,1.0):clip(aPos,wob(aWob.x,aWob.y));
  gl_PointSize=on<0.01?0.0:size*uDpr;
  vec3 c=uC0*e.x+uC1*e.y+uC2*e.z+uC3*e.w;vCol=mix(c,uHot,aFlag.y*0.6);vHotC=uHot;
@@ -513,7 +518,7 @@ ${WOBGL}${TIERVIS}
 void main(){vec4 e=vec4(equal(vec4(aB),vec4(0.0,1.0,2.0,3.0)));
  float breathe=uAmp>0.0?1.0+0.05*sin(uT*1.3*aWob.y+aWob.x*2.0):1.0,pr=uRp*aSz;
  float on=dot(uOn,e)*tierVis(aRkA,aRkB)*smoothstep(7.0,10.0,pr)*mix(uKd.x,uKd.y,aKind)*mix(1.0,0.1,uMine*(1.0-aMine))*rateVis(aRate),foc=aFlag.x*uDim;
- float size=min(pr*2.6*breathe*mag(sbase(mix(aPosA,aPosB,uMix))),uMaxPt/uDpr);
+ float size=min(pr*2.6*breathe*mag(sbase(mix(aPosA,aPosB,uMix)),1.3*pr),uMaxPt/uDpr);
  gl_Position=on<0.01?vec4(2.0,2.0,2.0,1.0):clip(mix(aPosA,aPosB,uMix),wob(aWob.x,aWob.y));
  gl_PointSize=on<0.01?0.0:size*uDpr;
  vCol=uC0*e.x+uC1*e.y+uC2*e.z+uC3*e.w;vA=on*mix(1.0,foc>0.5?1.0:0.035,uDim);vCell=aCell;vHl=aFlag.y;vFr=1.5/size;}`;
@@ -673,6 +678,11 @@ function startLoop(){if(!GL||LOOP)return;LOOP=true;lastF=0;requestAnimationFrame
 window.netOverlap=()=>{const t0=performance.now();const V=films.filter(vis),u=0.42*SP*SZT,q=d3.quadtree(V,f=>f.x,f=>f.yy);let bad=0;
   for(const f of V){const w=0.865*u*f.sz,h=1.3*u*f.sz,R=2.7*u*2;let hit=false;q.visit((n,x0,y0,x1,y1)=>{if(hit)return true;if(!n.length){let d=n;do{const g=d.data;if(g!==f){const ox=Math.min(f.x+w,g.x+0.865*u*g.sz)-Math.max(f.x-w,g.x-0.865*u*g.sz),oy=Math.min(f.yy+h,g.yy+1.3*u*g.sz)-Math.max(f.yy-h,g.yy-1.3*u*g.sz);if(ox>0&&oy>0&&ox*oy>0.02*4*w*h)hit=true}}while(d=d.next)}return x0>f.x+R||x1<f.x-R||y0>f.yy+R||y1<f.yy-R});if(hit)bad++}
   return {visible:V.length,szt:+SZT.toFixed(2),overlapping:bad,share:+(bad/V.length).toFixed(3)}};
+// worst overlap between posters as drawn under the lens right now (share of the smaller poster)
+window.netLens=()=>{const out=[],R=rawR();for(const f of films){if(!vis(f))continue;const x=SX(f.x),y=SY(f.yy);if(Math.abs(x-HOV.x)>500||Math.abs(y-HOV.y)>500)continue;const q=rp(x,y),m=mgAt(x,y,1.3*R*f.sz);out.push([f.t,x+q[0],y+q[1],0.865*R*f.sz*m,1.3*R*f.sz*m])}
+  let worst=0,pair=null;for(let i=0;i<out.length;i++)for(let j=i+1;j<out.length;j++){const a=out[i],c=out[j],ox=a[3]+c[3]-Math.abs(a[1]-c[1]),oy=a[4]+c[4]-Math.abs(a[2]-c[2]);
+    if(ox>0&&oy>0){const fr=ox*oy/(4*Math.min(a[3]*a[4],c[3]*c[4]));if(fr>worst){worst=fr;pair=[a[0],c[0]]}}}
+  return {k:+tf.k.toFixed(1),rawR:+R.toFixed(1),lens:+HOV.s.toFixed(2),near:out.length,worst:+worst.toFixed(3),pair,hovScale:hov&&!hov.type?+mgAt(SX(hov.x),SY(hov.yy),1.3*R*hov.sz).toFixed(2):null}};
 window.netState=()=>({hov:hov&&!hov.type?(()=>{const x=SX(hov.x),y=SY(hov.yy),q=rp(x,y);return [hov.id,x+q[0],y+q[1]]})():null,lens:[HOV.x,HOV.y,+HOV.s.toFixed(2)],szk:+AN.szk.toFixed(2),webgl:!!GL,animating:LOOP,films:GLn,drawn:GLm,country:CUR,morph:MORPH.on,k:tf.k,sel:sel&&!sel.type?[sel.id,Math.round(SX(sel.x)),Math.round(SY(sel.yy))]:null,hubs:hubs.map(h=>[h.id,SX(h.x),SY(h.y)])});
 
 const LOGOS=new Map();
@@ -727,7 +737,7 @@ function paintOver(t){
     strokeLinks(xo,l[2],C.mute,0.9,strong?1.4:1,null,p);strokeLinks(xo,l[0],C.ink,0.95,strong?2:1.4,null,p);strokeLinks(xo,l[1],C.hot,1,strong?2.4:1.8,[6,4],p);
     const rr=r*f.sz,pp=at(f),q=rp(SX(pp[0]),SY(pp[1])),x=SX(pp[0])+o[0]+q[0],y=SY(pp[1])+o[1]+q[1],pop=RM()?1:0.55+0.45*elastic(Math.min(1,(now-(strong?animT0:hovT0))/900));
     if(strong&&el<1500){const ph=(el%750)/750;xo.beginPath();xo.arc(x,y,r+4+ph*18,0,7);xo.globalAlpha=1-ph;xo.lineWidth=2;xo.strokeStyle=C.hot;xo.stroke();xo.globalAlpha=1}
-    const pst=postered(f),mz=mgAt(SX(pp[0]),SY(pp[1])),pr=rawR()*f.sz*mz;
+    const pst=postered(f),mz=mgAt(SX(pp[0]),SY(pp[1]),1.3*rawR()*f.sz),pr=rawR()*f.sz*mz;
     if(pst){const w=pr*1.73*pop+4,h=pr*2.6*pop+4;xo.lineWidth=strong?3:2;xo.strokeStyle=strong?C.hot:C.ink;xo.strokeRect(x-w/2,y-h/2,w,h)}
     else{xo.beginPath();xo.arc(x,y,(rr*mz+3)*pop+(strong?1:0),0,7);xo.fillStyle=C.k[f.b];xo.fill();xo.lineWidth=2;xo.strokeStyle=C.ink;xo.stroke()}
     const lx=pst?x+pr*0.87+6:x+rr*mz+7,ly=pst?y-pr*1.3+8:y-12;
