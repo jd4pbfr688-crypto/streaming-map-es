@@ -176,7 +176,7 @@ def dot_size(votes):
 
 
 TIERS = [("all", None), ("5000", 5000), ("1000", 1000)]  # each tier gets its own layout on the same ring
-LAYOUT_V = 2  # bump when the ring geometry changes: last week's positions then no longer fit, so lay out afresh
+LAYOUT_V = 3  # bump when the ring geometry changes: last week's positions then no longer fit, so lay out afresh
 NORM = 10000  # positions are sent with the ring at radius 10,000, so every tier shares one coordinate space
 
 

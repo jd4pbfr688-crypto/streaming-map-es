@@ -35,7 +35,7 @@ const arcs = plats.map((_, i) => (w[i] + w[(i + 1) % np]) / 2 + 0.25 / np);
 const arcSum = arcs.reduce((a, b) => a + b, 0);
 // The ring is just big enough for neighbouring blobs to sit side by side along their arc (RING_FIT < 1 lets
 // them reach a little into the middle, where films on several services sit).
-const RING_FIT = +(process.env.RING_FIT || 0.85);
+const RING_FIT = 0.7;
 // The build gives the angles (smap/ring.py: services shared with the other country keep one angle in both).
 let acc = 0;
 const ang = plats.map((p, i) => { const a = D.angles?.[p.id] ?? -Math.PI / 2 + (2 * Math.PI * acc) / arcSum; acc += arcs[i]; return a; });
