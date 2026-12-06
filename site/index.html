@@ -368,7 +368,7 @@ function placeLabels(r){
 function paintLabelList(list,t){
   if(!list.length)return;const r=dotR(),fs=narrow?11:12;
   xb.font=`500 ${fs}px Archivo, sans-serif`;xb.textBaseline='middle';xb.textAlign='left';xb.lineWidth=3;xb.strokeStyle=C.bg;xb.fillStyle=C.ink;
-  for(const [f,txt] of list){if(!vis(f)||f===sel||f===hov)continue;const o=wob(f,t),x=SX(f.x)+o[0]+(postered(f)?rawR()*f.sz*0.87+4:r*f.sz+3),y=SY(f.yy)+o[1];
+  for(const [f,txt] of list){if(!vis(f)||f===sel||f===hov)continue;const o=wob(f,t),q=rp(SX(f.x),SY(f.yy)),x=SX(f.x)+o[0]+q[0]+(postered(f)?rawR()*f.sz*0.87+4:r*f.sz+3),y=SY(f.yy)+o[1]+q[1];
     if(x<-200||y<-20||x>W+20||y>H+20)continue;xb.strokeText(txt,x,y);xb.fillText(txt,x,y)}
 }
 function paintLabels(t){
@@ -381,12 +381,18 @@ const cg=$('#gl'),cgl=$('#gll');let GLL=null,lineKey='';
 let PS=null,MAXPT=64,PSLOT=[],PFLAG=null,LHUB=null,LPOS=null,LD=null;const PTEX=[],LOADED=new Float32Array(64);
 let GL=null,PT=null,LN=null,GB={},GLn=0,LR={},LFILM=null,FLAG=null,LFLAG=null,ORD=null,LOOP=false,dirty=true,glHl=undefined;
 const glT0=performance.now(),AN={mine:0,kd:[1,1],on:[1,1,1,1],dim:0,line:[1,1],lm:1};
+// HOV: where the hovered title is (map units, eased so the push glides from one title to the next) and how strongly the others step aside
+const HOV={x:0,y:0,s:0};
+const repR=()=>Math.max(70,rawR()*4.5),repP=()=>Math.min(22,Math.max(8,rawR()*0.55));
+function rp(x,y){if(HOV.s<0.001)return [0,0];const dx=x-SX(HOV.x),dy=y-SY(HOV.y),l=Math.hypot(dx,dy),R=repR();if(l<0.5||l>R)return [0,0];const f=1-l/R,a=repP()*HOV.s*f*f/l;return [dx*a,dy*a]}
 const ampPx=()=>(!LOOP||RM())?0:Math.min(3.4,0.45*dotR()+0.9);
 function wob(f,t){const a=ampPx();if(!a)return [0,0];const ph=f.ph,fq=f.fq;
   return [a*(Math.sin(t*2.0*fq+ph)+0.4*Math.sin(t*3.7*fq+ph*1.7))/1.4,a*(Math.cos(t*1.7*fq+ph*1.3)+0.4*Math.cos(t*3.3*fq+ph*0.6))/1.4]}
 const WOBGL=`vec2 wob(float ph,float fq){return uAmp*vec2(sin(uT*2.0*fq+ph)+0.4*sin(uT*3.7*fq+ph*1.7),cos(uT*1.7*fq+ph*1.3)+0.4*cos(uT*3.3*fq+ph*0.6))/1.4;}
-vec4 clip(vec2 p,vec2 o){vec2 s=uTf.xy+uTf.z*(0.5*uWH+uMap.z*(p-uMap.xy))+o;return vec4(s.x/uWH.x*2.0-1.0,1.0-s.y/uWH.y*2.0,0.0,1.0);}`;
-const GHEAD=`uniform vec2 uWH;uniform vec3 uTf;uniform vec3 uMap;uniform float uT,uAmp,uDim,uMix,uTopA,uTopB;uniform vec4 uOn;uniform vec2 uKd;uniform float uMine,uRmin;
+vec2 rep(vec2 b){vec2 d=b-uHov.xy;float l=length(d);if(uHov.z<0.001||l<0.5||l>uHov.w)return vec2(0.0);float f=1.0-l/uHov.w;return d*(uHovP*uHov.z*f*f/l);}
+vec4 clipW(vec2 p,vec2 o,float w){vec2 b=uTf.xy+uTf.z*(0.5*uWH+uMap.z*(p-uMap.xy)),s=b+o+w*rep(b);return vec4(s.x/uWH.x*2.0-1.0,1.0-s.y/uWH.y*2.0,0.0,1.0);}
+vec4 clip(vec2 p,vec2 o){return clipW(p,o,1.0);}`;
+const GHEAD=`uniform vec2 uWH;uniform vec3 uTf;uniform vec3 uMap;uniform float uT,uAmp,uDim,uMix,uTopA,uTopB;uniform vec4 uOn;uniform vec2 uKd;uniform float uMine,uRmin,uHovP;uniform vec4 uHov;
 float rateVis(float r){return uRmin>0.5?step(uRmin-0.5,r):1.0;}`;
 const TIERVIS=`float tierVis(float a,float b){return mix(step(a+0.5,uTopA),step(b+0.5,uTopB),uMix);}`;
 const VS_PT=`attribute vec2 aPosA,aPosB;attribute vec2 aWob;attribute float aB;attribute vec2 aFlag;attribute float aSz,aRkA,aRkB,aSheet,aKind,aMine,aRate;
@@ -410,7 +416,7 @@ const VS_LN=`attribute vec2 aPos;attribute vec3 aWob;attribute float aB;attribut
 ${GHEAD}varying float vA,vD;
 ${WOBGL}
 void main(){vec4 e=vec4(equal(vec4(aB),vec4(0.0,1.0,2.0,3.0)));float on=dot(uOn,e)*step(aRk+0.5,uTopB)*mix(uKd.x,uKd.y,aKind)*mix(1.0,0.08,uMine*(1.0-aMine))*rateVis(aRate);
- gl_Position=clip(aPos,aWob.z*wob(aWob.x,aWob.y));
+ gl_Position=clipW(aPos,aWob.z*wob(aWob.x,aWob.y),aWob.z);   // the hub end stays on its hub
  vA=on*mix(1.0,aFoc>0.5?1.6:0.0,uDim);vD=aD*uMap.z*uTf.z;}`;
 const FS_LN=`precision mediump float;uniform vec3 uCol;uniform float uAlpha,uDash;varying float vA,vD;
 void main(){if(uDash>0.5&&mod(vD,7.0)>3.5)discard;float a=min(1.0,uAlpha*vA);if(a<0.002)discard;gl_FragColor=vec4(uCol*a,a);}`;
@@ -527,13 +533,13 @@ function glMine(){if(!GL||!GB.mine)return;const y=films.map(f=>yours(f)?1:0);
   GL.bindBuffer(GL.ARRAY_BUFFER,GB.mine);GL.bufferSubData(GL.ARRAY_BUFFER,0,pt);GL.bindBuffer(GL.ARRAY_BUFFER,GB.pmine);GL.bufferSubData(GL.ARRAY_BUFFER,0,ps);
   GLL.bindBuffer(GLL.ARRAY_BUFFER,GB.lmine);GLL.bufferSubData(GLL.ARRAY_BUFFER,0,ln);MINEV++;lineKey='';dirty=true}
 function glUse(g,P,t,amp,attrs,on){g.useProgram(P.p);const U=P.u;
-  g.uniform2f(U.uWH,W,H);g.uniform3f(U.uTf,tf.x,tf.y,tf.k);g.uniform3f(U.uMap,EX.cx,EX.cy,s0);g.uniform1f(U.uT,t);g.uniform1f(U.uAmp,amp);g.uniform1f(U.uDim,AN.dim);g.uniform4f(U.uOn,...AN.on);g.uniform2f(U.uKd,...AN.kd);g.uniform1f(U.uMine,AN.mine);g.uniform1f(U.uRmin,RMIN*10);
+  g.uniform2f(U.uWH,W,H);g.uniform3f(U.uTf,tf.x,tf.y,tf.k);g.uniform3f(U.uMap,EX.cx,EX.cy,s0);g.uniform1f(U.uT,t);g.uniform1f(U.uAmp,amp);g.uniform1f(U.uDim,AN.dim);g.uniform4f(U.uOn,...AN.on);g.uniform2f(U.uKd,...AN.kd);g.uniform1f(U.uMine,AN.mine);g.uniform1f(U.uRmin,RMIN*10);g.uniform4f(U.uHov,SX(HOV.x),SY(HOV.y),HOV.s,repR());g.uniform1f(U.uHovP,repP());
   g.uniform1f(U.uMix,MORPH.on?MORPH.m:1);g.uniform1f(U.uTopA,MORPH.on?MORPH.a:TIER_N[TIER]);g.uniform1f(U.uTopB,TIER_N[TIER]);
   for(const [name,b,size] of attrs){const l=P.a[name];if(l==null||l<0)continue;g.bindBuffer(g.ARRAY_BUFFER,b);g.enableVertexAttribArray(l);g.vertexAttribPointer(l,size,g.FLOAT,false,0,0);on.push(l)}}
 function glStart(g,c){g.viewport(0,0,c.width,c.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA)}
 // links: about 80,000 long lines, so they are redrawn only when the view, filters or colours change
 function renderLines(){
-  const key=[tf.x,tf.y,tf.k,W,H,AN.on,AN.kd,AN.mine,MINEV,RMIN,AN.dim,AN.line,AN.lm,TIER,CUR,C.ink,C.hot].join();if(key===lineKey)return;lineKey=key;
+  const key=[tf.x,tf.y,tf.k,W,H,AN.on,AN.kd,AN.mine,MINEV,RMIN,HOV.s.toFixed(2),HOV.s>0.001?[HOV.x.toFixed(1),HOV.y.toFixed(1)]:0,AN.dim,AN.line,AN.lm,TIER,CUR,C.ink,C.hot].join();if(key===lineKey)return;lineKey=key;
   const g=GLL,dpr=devicePixelRatio||1,on=[];glStart(g,cgl);
   glUse(g,LN,0,0,[['aPos',GB.lpos,2],['aWob',GB.lwob,3],['aB',GB.lb,1],['aD',GB.ld,1],['aFoc',GB.lfoc,1],['aRk',GB.lrk,1],['aKind',GB.lkd,1],['aMine',GB.lmine,1],['aRate',GB.lrt,1]],on);
   const shown=Math.min(GLn,TIER_N[TIER]),a0=Math.min(0.12,3.5/Math.sqrt(shown))*(dpr>=1.5?1:0.7)*AN.lm;
@@ -564,6 +570,9 @@ function frame(now){
   for(let i=0;i<4;i++)AN.on[i]=ease(AN.on[i],statusOn[i]?1:0);
   for(let i=0;i<2;i++)AN.kd[i]=ease(AN.kd[i],KON[i]);
   AN.mine=ease(AN.mine,MINEI.size?1:0);
+  {const hf=hov&&!hov.type&&!RM()&&!MORPH.on?hov:null;
+   if(hf){const p=at(hf);if(HOV.s<0.02){HOV.x=p[0];HOV.y=p[1]}else{const kk=1-Math.exp(-dt/90);HOV.x+=(p[0]-HOV.x)*kk;HOV.y+=(p[1]-HOV.y)*kk;if(Math.hypot(SX(p[0])-SX(HOV.x),SY(p[1])-SY(HOV.y))>0.2)moving=true}}
+   HOV.s=ease(HOV.s,hf?1:0)}
   AN.dim=ease(AN.dim,focus?1:0);['now','next'].forEach((key,i)=>AN.line[i]=ease(AN.line[i],lineOn[key]?1:0));
   if(MORPH.on){const p=Math.min(1,(now-MORPH.t0)/(MORPH.d||1000));MORPH.m=d3.easeCubicInOut(p);moving=true;if(p>=1){MORPH.on=false;MORPH.m=1;if(MORPH.c){MORPH.c=false;GLm=GLn;HGHOST=[]}drawBase()}}
   AN.lm=MORPH.on?0:ease(AN.lm,1);
@@ -627,7 +636,7 @@ function paintOver(t){
   const now=performance.now(),r=dotR(),fs=narrow?12:14,el=RM()?9999:now-animT0;
   const mark=(f,strong)=>{const o=wob(f,t),l=filmLinks(f,[1,1,1],o);const p=strong?d3.easeCubicOut(Math.min(1,el/480)):1;
     strokeLinks(xo,l[2],C.mute,0.9,strong?1.4:1,null,p);strokeLinks(xo,l[0],C.ink,0.95,strong?2:1.4,null,p);strokeLinks(xo,l[1],C.hot,1,strong?2.4:1.8,[6,4],p);
-    const rr=r*f.sz,pp=at(f),x=SX(pp[0])+o[0],y=SY(pp[1])+o[1],pop=RM()?1:0.55+0.45*elastic(Math.min(1,(now-(strong?animT0:hovT0))/900));
+    const rr=r*f.sz,pp=at(f),q=rp(SX(pp[0]),SY(pp[1])),x=SX(pp[0])+o[0]+q[0],y=SY(pp[1])+o[1]+q[1],pop=RM()?1:0.55+0.45*elastic(Math.min(1,(now-(strong?animT0:hovT0))/900));
     if(strong&&el<1500){const ph=(el%750)/750;xo.beginPath();xo.arc(x,y,r+4+ph*18,0,7);xo.globalAlpha=1-ph;xo.lineWidth=2;xo.strokeStyle=C.hot;xo.stroke();xo.globalAlpha=1}
     const pst=postered(f),pr=rawR()*f.sz;
     if(pst){const w=pr*1.73*pop+4,h=pr*2.6*pop+4;xo.lineWidth=strong?3:2;xo.strokeStyle=strong?C.hot:C.ink;xo.strokeRect(x-w/2,y-h/2,w,h)}
@@ -675,9 +684,13 @@ function drawMini(){
 
 function pick(e){
   const rc=cb.getBoundingClientRect(),X=e.clientX-rc.left,Y=e.clientY-rc.top;
-  for(const h of hubs)if(Math.hypot(SX(h.x)-X,SY(h.y)-Y)<=hubR(h)+6)return h;
-  const sx=(tf.invertX(X)-W/2)/s0+EX.cx,sy=(tf.invertY(Y)-H/2)/s0+EX.cy,rad=Math.max(10,dotR()+4)/(s0*tf.k);
-  const f=qt.find(sx,sy,rad);return f&&vis(f)?f:null;
+  for(const h of hubs)if(Math.hypot(SX(h.x)-X,SY(h.y)-Y)<=hubR(h)+(coarse?16:10))return h;
+  // generous: at least 16 px (26 on touch), and a whole poster once posters show (a poster is up to 2.6 radii tall)
+  const sx=(tf.invertX(X)-W/2)/s0+EX.cx,sy=(tf.invertY(Y)-H/2)/s0+EX.cy,rad=Math.max(coarse?26:16,dotR()+10,rawR()*2.4)/(s0*tf.k);
+  let best=null,bd=Infinity;
+  qt.visit((n,x0,y0,x1,y1)=>{if(!n.length){let d=n;do{const f=d.data,dd=Math.hypot(f.x-sx,f.yy-sy);if(dd<rad&&dd<bd&&vis(f)){best=f;bd=dd}}while(d=d.next)}
+    return x0>sx+rad||x1<sx-rad||y0>sy+rad||y1<sy-rad});
+  return best;
 }
 cb.addEventListener('mousemove',e=>{if(!films.length)return;const h=pick(e);if(h!==hov){hov=h;hovT0=performance.now();drawOver()}
   if(!h)return hideTip();
