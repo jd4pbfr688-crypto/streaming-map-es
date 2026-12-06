@@ -64,5 +64,29 @@
    "sooner": 0.0632,
    "pluto": 0.0187
   }
+ },
+ "gr": {
+  "order": [
+   "netflix",
+   "disney",
+   "plex",
+   "appletv",
+   "rakuten",
+   "mubi",
+   "hbomax",
+   "cinobo",
+   "prime"
+  ],
+  "w": {
+   "netflix": 0.2726,
+   "prime": 0.0927,
+   "disney": 0.3222,
+   "hbomax": 0.1324,
+   "appletv": 0.0591,
+   "mubi": 0.0469,
+   "cinobo": 0.1298,
+   "rakuten": 0.0144,
+   "plex": 0.1649
+  }
  }
 }

@@ -111,8 +111,8 @@ Needs Python 3.11+ and Node 18+ (`npm install` once, for the layout).
    one another as circles as tall as their posters, and the full map packs them a little looser, so
    few are left touching and size rarely has to give.
 6. **Film sheets** (`smap/site.py`): poster, rating, runtime, country, director, cast and genre for
-   each film's card, in 64 small files the page fetches on demand. Posters of the 6,000 most-voted
-   films are packed 100 to a JPEG in `site/posters/` (the page can only show images it ships), and again
+   each film's card, in 16 small files the page fetches on demand. Posters of the 6,000 most-voted
+   films are packed 200 to a JPEG (20 across, 10 down) in `site/posters/` (the page can only show images it ships), and again
    at twice the size in `site/posters-hd/` (from TMDB's w185 images), which the page loads only for big
    posters: zoomed in close, the grown card under the pointer, and the film panel.
 

@@ -81,18 +81,18 @@ def build_site(day, log=print):
     log(f"Wrote {SITE.name}/data.json ({(SITE / 'data.json').stat().st_size // 1024} KB, {len(rows)} films)")
 
 
-SHEETS, SHARDS = SITE / "sheet", 64
+SHEETS, SHARDS = SITE / "sheet", 16
 POSTERS, POSTER_INDEX, POSTER_MAX = SITE / "posters", DATA / "posters.json", 6000
-PW, PH, PER_ROW, PER_SHEET = 80, 120, 10, 100
+PW, PH, PER_ROW, PER_SHEET = 80, 120, 20, 200   # a sheet is 20 x 10 posters (the artifact holds at most 512 files)
 # sharp copies of the same sheets, slot for slot at twice the size, fetched by the page only for big posters
 POSTERS_HD, POSTER_HD_INDEX, HD = SITE / "posters-hd", DATA / "posters-hd.json", 2
 
 
 def write_sheets(films, meta, log):
-    """Film sheets for the card, in 64 shards fetched on demand (id % 64), plus poster sprite sheets.
+    """Film sheets for the card, in 16 shards fetched on demand (id % 16), plus poster sprite sheets.
 
     Posters: the page can only show images it ships itself, so the most-voted films' posters are packed
-    100 to a JPEG (80x120 each). Slots are append-only, so a week's new posters only touch the last sheet."""
+    200 to a JPEG (80x120 each, 20 across). Slots are append-only, so a week's new posters only touch the last sheet."""
     index = {int(k): v for k, v in json.loads(POSTER_INDEX.read_text()).items()} if POSTER_INDEX.exists() else {}
     want = sorted((f for f in films if meta.get(f["id"], {}).get("poster")), key=lambda f: -(f.get("votes") or 0))[:POSTER_MAX]
     new = [f["id"] for f in want if f["id"] not in index]
@@ -110,6 +110,9 @@ def write_sheets(films, meta, log):
         if m.get("seasons"):
             shards[f["id"] % SHARDS][f["id"]].append(m["seasons"])
     SHEETS.mkdir(parents=True, exist_ok=True)
+    for old in SHEETS.glob("*.json"):   # shards left over from an earlier, larger split
+        if not old.stem.isdigit() or int(old.stem) >= SHARDS:
+            old.unlink()
     for i, sh in enumerate(shards):
         (SHEETS / f"{i:02d}.json").write_text(json.dumps(sh, ensure_ascii=False, separators=(",", ":")))
     log(f"Wrote film sheets ({len(films)} films, {len(index)} posters)")

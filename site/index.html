@@ -71,7 +71,7 @@ h1,h3{font-family:"Archivo Narrow",Archivo,sans-serif;font-weight:700;line-heigh
 .mine button{font:inherit;font-size:13px;display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;text-align:left;line-height:1.15}
 .mine img{width:24px;height:24px;border-radius:6px;flex:0 0 auto;background:var(--ink)}
 .mine button[aria-pressed=true]{border-color:var(--ink);background:var(--soft);font-weight:600}.mine button[aria-pressed=true]::after{content:"✓";margin-left:auto}
-.fhead{display:flex;justify-content:flex-end;min-height:4px;margin:-6px 0 2px}
+.fpanel .fhead{display:flex;justify-content:flex-end;min-height:4px;margin:-6px 0 2px}
 .linkbtn{font:inherit;font-size:13px;font-weight:500;text-transform:none;letter-spacing:0;border:0;background:none;color:var(--ink);text-decoration:underline;cursor:pointer;padding:0;min-height:24px}
 .yours{margin:8px 0 0;font-size:13px;font-weight:600}.yours.no{color:var(--mute);font-weight:400}
 @media(min-width:601px){body:has(#card.film:not([hidden])) .ovtop{right:416px}body:has(#card.svc:not([hidden])) .ovtop{right:376px}}   /* the bar wraps instead of running under an open card */
@@ -101,7 +101,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .more{font:inherit;font-size:13px;border:0;background:none;color:var(--mute);padding:6px 0 0;min-height:32px;cursor:pointer;text-decoration:underline}
 #svcmore,#cardmore{margin-top:8px}#svcmore[hidden],#cardmore[hidden]{display:none}
 .card.film{width:340px}.card.film .ficha{margin:0 40px 0 0;gap:12px}.card.film h3{font-size:21px}.card.film .sub{margin:0 0 6px;font-size:13px}
-.card.film .poster{width:54px;height:81px;background-size:540px 810px;font-size:28px}
+.card.film .poster{width:54px;height:81px;background-size:1080px 810px;font-size:28px}
 .card.film .rate{font-size:11px;gap:7px}.card.film .rate b{font-size:19px;padding:4px 7px;min-width:42px}
 .card.film .route{margin-top:10px;padding:6px 8px;font-size:14px}.card.film .route .lab{font-size:11px}
 .x{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:8px;border:0;background:var(--soft);color:var(--ink);font-size:20px;cursor:pointer}
@@ -112,7 +112,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .same small{color:var(--mute)}
 .card .sub{color:var(--mute);font-size:14px;margin:0 0 10px}
 .ficha{display:flex;gap:14px;align-items:flex-start;margin:0 40px 12px 0}.fhead{flex:1}
-.poster{flex:none;width:80px;height:120px;border-radius:6px;background:var(--soft) no-repeat;background-size:800px 1200px;box-shadow:0 3px 12px rgba(0,0,0,.25);display:grid;place-items:center;font:700 40px "Archivo Narrow",sans-serif;color:var(--mute);border:1px solid var(--line)}
+.poster{flex:none;width:80px;height:120px;border-radius:6px;background:var(--soft) no-repeat;background-size:1600px 1200px;box-shadow:0 3px 12px rgba(0,0,0,.25);display:grid;place-items:center;font:700 40px "Archivo Narrow",sans-serif;color:var(--mute);border:1px solid var(--line)}
 .rate{display:inline-flex;align-items:center;gap:10px;font-size:12px;line-height:1.25;color:var(--mute)}
 .rate b{font:700 30px/1 "Archivo Narrow",sans-serif;color:#fff;background:var(--s1);border-radius:6px;padding:8px 10px;min-width:58px;text-align:center}
 .rate.hi b{background:var(--good)}.rate.lo b{background:var(--mute)}
@@ -533,6 +533,7 @@ function paintLabels(t){
 
 // ---------- the living layer: every film on the GPU, each wobbling on its own ----------
 const cg=$('#gl'),cgl=$('#gll');let GLL=null,lineKey='';
+const PSH=200;   // posters per sheet (20 across, 10 down), as smap/site.py packs them
 let PS=null,MAXPT=64,PSLOT=[],PFLAG=null,LHUB=null,LPOS=null,LD=null;const PTEX=[],PIMG=[],LOADED=new Float32Array(64),PHD=[],PHDIMG=[],PHDT=[];   // PHD: sharp sheets (posters-hd, 160x240 a poster) for big posters
 let GL=null,PT=null,LN=null,GB={},GLn=0,LR={},LFILM=null,FLAG=null,LFLAG=null,ORD=null,LOOP=false,dirty=true,glHl=undefined;
 const glT0=performance.now(),AN={szk:1,mine:0,kd:[1,1],on:[1,1,1,1],dim:0,line:[1,1],lm:1};
@@ -602,7 +603,7 @@ void main(){vec4 e=vec4(equal(vec4(aB),vec4(0.0,1.0,2.0,3.0)));
  vCol=uC0*e.x+uC1*e.y+uC2*e.z+uC3*e.w;vA=on*mix(1.0,foc>0.5?1.0:0.035,uDim);vCell=aCell;vHl=aFlag.y;vFr=1.5/size;}`;
 const FS_PS=`precision mediump float;uniform sampler2D uTex;uniform vec3 uHot;varying vec3 vCol;varying float vA,vCell,vHl,vFr;
 void main(){vec2 pc=gl_PointCoord;float u=(pc.x-1.0/6.0)*1.5,v=pc.y;if(u<0.0||u>1.0)discard;
- vec2 cell=vec2(mod(vCell,10.0),floor(vCell/10.0));vec3 c=texture2D(uTex,(cell+vec2(clamp(u,0.01,0.99),clamp(v,0.01,0.99)))/10.0).rgb;
+ vec2 cell=vec2(mod(vCell,20.0),floor(vCell/20.0));vec3 c=texture2D(uTex,(cell+vec2(clamp(u,0.01,0.99),clamp(v,0.01,0.99)))/vec2(20.0,10.0)).rgb;   // a sheet is 20 x 10 posters
  // rounded corners: a rounded-rectangle distance in screen pixels (the poster is S tall, 2S/3 wide), edges antialiased
  float S=1.5/vFr;vec2 hs=vec2(S/3.0,S*0.5),q=abs(vec2(u*2.0*hs.x,v*S)-hs);float rad=max(1.5,S*0.09);
  vec2 k=q-hs+rad;float d=length(max(k,0.0))+min(max(k.x,k.y),0.0)-rad;   // < 0 inside
@@ -635,12 +636,12 @@ function buildGL(T){
   PHD.forEach(t=>{if(t&&t!=='loading'&&t!=='image')g.deleteTexture(t)});PHD.length=PHDIMG.length=PHDT.length=SHSZ.length=0;
   const n=films.length,G=T?T.ghosts:[],m=n+G.length;ORD=Int32Array.from(films.keys()).sort((a,b)=>films[b].b-films[a].b);   // grey first, owner's films on top
   const rt=new Float32Array(m),kd=new Float32Array(m),posA=new Float32Array(m*2),posB=new Float32Array(m*2),wb=new Float32Array(m*2),bk=new Float32Array(m),sz=new Float32Array(m),rkA=new Float32Array(m),sh=new Float32Array(m);RKB=new Float32Array(m);
-  ORD.forEach((fi,i)=>{const f=films[fi],a=T?T.from(f):[f.x,f.yy];posB[2*i]=f.x;posB[2*i+1]=f.yy;posA[2*i]=a[0];posA[2*i+1]=a[1];wb[2*i]=f.ph;wb[2*i+1]=f.fq;bk[i]=f.b;sz[i]=f.sz;RKB[i]=erk(f);kd[i]=f.tv;rt[i]=rateOf(f);rkA[i]=T?T.rk(f):f.rk;sh[i]=f.ps>=0?Math.floor(f.ps/100):-1});
+  ORD.forEach((fi,i)=>{const f=films[fi],a=T?T.from(f):[f.x,f.yy];posB[2*i]=f.x;posB[2*i+1]=f.yy;posA[2*i]=a[0];posA[2*i+1]=a[1];wb[2*i]=f.ph;wb[2*i+1]=f.fq;bk[i]=f.b;sz[i]=f.sz;RKB[i]=erk(f);kd[i]=f.tv;rt[i]=rateOf(f);rkA[i]=T?T.rk(f):f.rk;sh[i]=f.ps>=0?Math.floor(f.ps/PSH):-1});
   G.forEach((o,j)=>{const i=n+j;posA[2*i]=posB[2*i]=o.x;posA[2*i+1]=posB[2*i+1]=o.yy;wb[2*i]=o.ph;wb[2*i+1]=o.fq;bk[i]=o.b;sz[i]=o.sz;kd[i]=o.tv;rt[i]=rateOf(o);rkA[i]=0;RKB[i]=1e9;sh[i]=-1});
-  // poster buffer: one vertex per poster slot, so poster sheet k is the range [100k, 100k+100)
+  // poster buffer: one vertex per poster slot, so poster sheet k is the range [PSH*k, PSH*k+PSH)
   PSLOT=[];films.forEach(f=>{if(f.ps>=0)PSLOT[f.ps]=f});const ns=PSLOT.length;
   const ppA=new Float32Array(ns*2),ppB=new Float32Array(ns*2),pwb=new Float32Array(ns*2),pb=new Float32Array(ns),psz=new Float32Array(ns),prkA=new Float32Array(ns).fill(1e9),pcell=new Float32Array(ns),pkd=new Float32Array(ns),prt=new Float32Array(ns);PRKB=new Float32Array(ns).fill(1e9);PFLAG=new Float32Array(ns*2);
-  PSLOT.forEach((f,i)=>{if(!f)return;const a=T?T.from(f):[f.x,f.yy];ppB[2*i]=f.x;ppB[2*i+1]=f.yy;ppA[2*i]=a[0];ppA[2*i+1]=a[1];pwb[2*i]=f.ph;pwb[2*i+1]=f.fq;pb[i]=f.b;psz[i]=f.sz;PRKB[i]=erk(f);pkd[i]=f.tv;prt[i]=rateOf(f);prkA[i]=T?T.rk(f):f.rk;pcell[i]=i%100});
+  PSLOT.forEach((f,i)=>{if(!f)return;const a=T?T.from(f):[f.x,f.yy];ppB[2*i]=f.x;ppB[2*i+1]=f.yy;ppA[2*i]=a[0];ppA[2*i+1]=a[1];pwb[2*i]=f.ph;pwb[2*i+1]=f.fq;pb[i]=f.b;psz[i]=f.sz;PRKB[i]=erk(f);pkd[i]=f.tv;prt[i]=rateOf(f);prkA[i]=T?T.rk(f):f.rk;pcell[i]=i%PSH});
   FLAG=new Float32Array(m*2);
   // links: film end wobbles with its film, hub end stays put
   const L={now:[],next:[]},hubXY={};hubs.forEach(h=>hubXY[h.type+h.i]=h);
@@ -679,7 +680,7 @@ function glTier(old){
 // poster sheets load when films that need them come into view at poster size
 function needPosters(){
   if(!GL||rawR()*2<7)return;const want=new Set();
-  for(const f of films){if(f.ps<0||!vis(f)||rawR()*f.sz<7)continue;const x=SX(f.x),y=SY(f.yy);if(x>-60&&y>-60&&x<W+60&&y<H+60)want.add(Math.floor(f.ps/100))}
+  for(const f of films){if(f.ps<0||!vis(f)||rawR()*f.sz<7)continue;const x=SX(f.x),y=SY(f.yy);if(x>-60&&y>-60&&x<W+60&&y<H+60)want.add(Math.floor(f.ps/PSH))}
   const c=CUR,now=performance.now();for(const k of want)if(hdWanted(k)){PHDT[k]=now;loadHD(k)}
   for(const k of want){if(PTEX[k])continue;PTEX[k]='loading';const im=new Image();
     im.onload=()=>{if(!GL||c!==CUR)return;const g=GL,t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
@@ -689,7 +690,7 @@ function needPosters(){
     im.onerror=()=>{if(c===CUR)PTEX[k]=null};im.src=`${BASE}posters/${String(k).padStart(2,'0')}.jpg`}
 }
 // a sheet's posters are all of similar size (slots go in vote order), so one sharp-or-not choice per sheet
-const SHSZ=[];const shSz=k=>{if(SHSZ[k]==null){let a=0,n=0;for(let i=k*100;i<Math.min(PSLOT.length,k*100+100);i++)if(PSLOT[i]){a+=PSLOT[i].sz;n++}SHSZ[k]=n?a/n:1}return SHSZ[k]};
+const SHSZ=[];const shSz=k=>{if(SHSZ[k]==null){let a=0,n=0;for(let i=k*PSH;i<Math.min(PSLOT.length,k*PSH+PSH);i++)if(PSLOT[i]){a+=PSLOT[i].sz;n++}SHSZ[k]=n?a/n:1}return SHSZ[k]};
 const hdWanted=k=>rawR()*shSz(k)*2.6*(devicePixelRatio||1)>=130;
 const glTex=(g,im)=>{const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
   g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,im);
@@ -698,10 +699,10 @@ function loadHD(k){   // the sharp sheet: an image for the grown card and the fi
   if(PHD[k])return;PHD[k]='loading';const c=CUR,im=new Image();
   im.onload=()=>{if(c!==CUR)return;PHDIMG[k]=im;if(GL){PHD[k]=glTex(GL,im);
       const live=PHD.map((t,i)=>t&&t!=='loading'?i:-1).filter(i=>i>=0).sort((a,b)=>(PHDT[b]||0)-(PHDT[a]||0));
-      for(const i of live.slice(14)){GL.deleteTexture(PHD[i]);PHD[i]=null;PHDIMG[i]=null}}   // keep the 14 sheets used last
+      for(const i of live.slice(6)){GL.deleteTexture(PHD[i]);PHD[i]=null;PHDIMG[i]=null}}   // keep the 6 sheets used last (3200 x 2400 each)
     else PHD[k]='image';dirty=true;drawOver()};
   im.onerror=()=>{if(c===CUR)PHD[k]=null};im.src=`${BASE}posters-hd/${String(k).padStart(2,'0')}.jpg`}
-const postered=f=>f.ps>=0&&LOADED[Math.floor(f.ps/100)]&&rawR()*f.sz>=8.5;
+const postered=f=>f.ps>=0&&LOADED[Math.floor(f.ps/PSH)]&&rawR()*f.sz>=8.5;
 function glFlags(){
   if(!GL)return;const hub=glHl||null;
   for(let i=0;i<GLn;i++){const f=films[ORD[i]];FLAG[2*i+1]=!hub?0:hub.type==='p'?(f.p.includes(hub.i)?1:0):(f.m===hub.m?0.38:0)}
@@ -745,8 +746,8 @@ function renderGL(t){
     glUse(g,PS,t,ampPx(),[['aPosA',GB.pposA,2],['aPosB',GB.pposB,2],['aWob',GB.pwob,2],['aB',GB.pb,1],['aFlag',GB.pflag,2],['aSz',GB.psz,1],['aRkA',GB.prkA,1],['aRkB',GB.prkB,1],['aKind',GB.pkd,1],['aMine',GB.pmine,1],['aRate',GB.prt,1],['aCell',GB.pcell,1]],on);
     g.uniform1f(PS.u.uDpr,dpr);g.uniform1f(PS.u.uRp,rawR());g.uniform1f(PS.u.uMaxPt,MAXPT);cols();g.uniform3f(PS.u.uHot,...rgb(C.hot));
     g.activeTexture(g.TEXTURE0);g.uniform1i(PS.u.uTex,0);
-    for(let k=0;k*100<PSLOT.length;k++){const lo=PTEX[k],hi=PHD[k];if(!lo||lo==='loading')continue;const tx=hi&&hi!=='loading'&&hi!=='image'&&hdWanted(k)?hi:lo;g.bindTexture(g.TEXTURE_2D,tx);g.drawArrays(g.POINTS,k*100,Math.min(100,PSLOT.length-k*100))}
-    if(HOV.s>0.001&&hov&&!hov.type&&hov.ps>=0){const hk=Math.floor(hov.ps/100),hi=PHD[hk],tx=hi&&hi!=='loading'&&hi!=='image'?hi:PTEX[hk];if(tx&&tx!=='loading'){g.bindTexture(g.TEXTURE_2D,tx);g.drawArrays(g.POINTS,hov.ps,1)}}
+    for(let k=0;k*PSH<PSLOT.length;k++){const lo=PTEX[k],hi=PHD[k];if(!lo||lo==='loading')continue;const tx=hi&&hi!=='loading'&&hi!=='image'&&hdWanted(k)?hi:lo;g.bindTexture(g.TEXTURE_2D,tx);g.drawArrays(g.POINTS,k*PSH,Math.min(PSH,PSLOT.length-k*PSH))}
+    if(HOV.s>0.001&&hov&&!hov.type&&hov.ps>=0){const hk=Math.floor(hov.ps/PSH),hi=PHD[hk],tx=hi&&hi!=='loading'&&hi!=='image'?hi:PTEX[hk];if(tx&&tx!=='loading'){g.bindTexture(g.TEXTURE_2D,tx);g.drawArrays(g.POINTS,hov.ps,1)}}
     while(on.length)g.disableVertexAttribArray(on.pop())}
 }
 let lastF=0;
@@ -841,10 +842,10 @@ function growLoop(){cancelAnimationFrame(growRaf);GROWR=null;if(!hov||hov.type)r
 function growPoster(f,im,x,y,h0,gk,strong){
   const h1=Math.min(H*0.6,Math.max(h0*2.2,240));if(h1<h0*1.15){GROWR=null;return}
   const h=h0+(h1-h0)*gk,w=h/1.5,m=8,cx=x+(Math.min(W-w/2-m,Math.max(w/2+m,x))-x)*gk,cy=y+(Math.min(H-h/2-m,Math.max(h/2+m,y))-y)*gk;
-  const x0=cx-w/2,y0=cy-h/2,rad=Math.max(1.5,h*0.09),cell=f.ps%100;
+  const x0=cx-w/2,y0=cy-h/2,rad=Math.max(1.5,h*0.09),cell=f.ps%PSH;
   xo.save();xo.shadowColor='rgba(0,0,0,.35)';xo.shadowBlur=8+22*gk;xo.shadowOffsetY=2+6*gk;xo.beginPath();xo.roundRect(x0,y0,w,h,rad);xo.fillStyle=C.k[f.b];xo.fill();xo.restore();
   xo.save();xo.beginPath();xo.roundRect(x0,y0,w,h,rad);xo.clip();xo.imageSmoothingQuality='high';
-  const q=im.naturalWidth/10,qh=im.naturalHeight/10;xo.drawImage(im,(cell%10)*q,Math.floor(cell/10)*qh,q,qh,x0,y0,w,h);
+  const q=im.naturalWidth/20,qh=im.naturalHeight/10;xo.drawImage(im,(cell%20)*q,Math.floor(cell/20)*qh,q,qh,x0,y0,w,h);
   xo.fillStyle=C.k[f.b];xo.fillRect(x0,y0+h*0.92,w,h*0.08);xo.restore();     // status colour strip, as on the map
   xo.beginPath();xo.roundRect(x0,y0,w,h,rad);xo.lineWidth=strong?3:1.5;xo.strokeStyle=strong?C.hot:C.ink;xo.stroke();
   GROWR=gk>0.5?[x0,y0,x0+w,y0+h]:null;if(GROWR)tipBeside()}
@@ -862,7 +863,7 @@ function paintOver(t){
     const rr=r*f.sz,pp=at(f),q=rp(SX(pp[0]),SY(pp[1])),x=SX(pp[0])+o[0]+q[0],y=SY(pp[1])+o[1]+q[1],pop=RM()?1:0.55+0.45*elastic(Math.min(1,(now-(strong?animT0:hovT0))/900));
     if(strong&&el<1500){const ph=(el%750)/750;xo.beginPath();xo.arc(x,y,r+4+ph*18,0,7);xo.globalAlpha=1-ph;xo.lineWidth=2;xo.strokeStyle=C.hot;xo.stroke();xo.globalAlpha=1}
     const pst=postered(f),mz=mgAt(SX(pp[0]),SY(pp[1]),1.3*rawR()*f.sz),pr=rawR()*f.sz*mz;
-    const gk=f===hov&&pst?growK(now):0,sk=Math.floor(f.ps/100),im=gk>0&&(PHDIMG[sk]||PIMG[sk]);if(f===hov&&pst&&now-hovT0>GROW_WAIT*0.4)loadHD(sk);
+    const gk=f===hov&&pst?growK(now):0,sk=Math.floor(f.ps/PSH),im=gk>0&&(PHDIMG[sk]||PIMG[sk]);if(f===hov&&pst&&now-hovT0>GROW_WAIT*0.4)loadHD(sk);
     if(im){growPoster(f,im,x,y,pr*2.6*pop,gk,strong);return}
     if(f===hov)GROWR=null;
     if(pst){const w=pr*1.73*pop+4,h=pr*2.6*pop+4;xo.lineWidth=strong?3:2;xo.strokeStyle=strong?C.hot:C.ink;xo.beginPath();xo.roundRect(x-w/2,y-h/2,w,h,Math.max(1.5,h*0.09)+2);xo.stroke()}
@@ -1072,7 +1073,8 @@ function renderCard(){
 }
 // the film sheet (poster, rating, credits) lives in 64 small files, fetched when a film is opened
 const SHEET=new Map(),REGION=(()=>{try{return new Intl.DisplayNames(['en'],{type:'region'})}catch(e){return null}})();
-const sheetFor=id=>{const k=CUR+String(id%64).padStart(2,'0');if(!SHEET.has(k))SHEET.set(k,fetch(`${BASE}sheet/${k.slice(-2)}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{SHEET.delete(k);return null}));return SHEET.get(k)};
+const sheetFor=id=>{const k=CUR+String(id%16).padStart(2,'0');   // 16 shards a country, as smap/site.py writes them
+ if(!SHEET.has(k))SHEET.set(k,fetch(`${BASE}sheet/${k.slice(-2)}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{SHEET.delete(k);return null}));return SHEET.get(k)};
 async function fillSheet(f){
   const sh=await sheetFor(f.id);if(sel!==f)return;
   const d=sh&&sh[f.id],rate=$('#rate');
@@ -1081,7 +1083,7 @@ async function fillSheet(f){
   rate.innerHTML=votes>=5?`<b>${rating.toFixed(1)}</b><span>TMDB rating<br>${fmt(votes)} votes</span>`:`<b>–</b><span>Not enough<br>votes yet</span>`;
   rate.classList.toggle('lo',votes>=5&&rating<5.5);rate.classList.toggle('hi',votes>=5&&rating>=7);
   const parts=f.tv?['Series',f.y?'since '+f.y:'',seasons?`${seasons} season${seasons>1?'s':''}`:'',mins?`${mins} min episodes`:'',ctry.map(c=>REGION?REGION.of(c):c).join(', ')].filter(Boolean):[f.y,mins?`${mins} min`:'',ctry.map(c=>REGION?REGION.of(c):c).join(', ')].filter(Boolean);$('#fsub').textContent=parts.join(' · ');
-  if(pos){const p=$('#poster');p.innerHTML='';p.style.backgroundImage=`url(${BASE}posters-hd/${String(pos[0]).padStart(2,'0')}.jpg),url(${BASE}posters/${String(pos[0]).padStart(2,'0')}.jpg)`;const k=(p.offsetWidth||80)/80;p.style.backgroundPosition=`-${(pos[1]%10)*80*k}px -${Math.floor(pos[1]/10)*120*k}px`;p.classList.add('has')}
+  if(pos){const p=$('#poster');p.innerHTML='';p.style.backgroundImage=`url(${BASE}posters-hd/${String(pos[0]).padStart(2,'0')}.jpg),url(${BASE}posters/${String(pos[0]).padStart(2,'0')}.jpg)`;const k=(p.offsetWidth||80)/80;p.style.backgroundPosition=`-${(pos[1]%20)*80*k}px -${Math.floor(pos[1]/20)*120*k}px`;p.classList.add('has')}
   const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`:'';
   $('#facts').innerHTML=row('Original title',orig)+row(f.tv?'Created by':dirs.length>1?'Directors':'Director',dirs.join(', '))+row('Cast',cast.join(', '))+row('Genre',genres.join(', '))+row('Production',[f.s,GK[f.g]!=='indie'&&GN[f.g]!==f.s?`part of ${GN[f.g]}`:''].filter(Boolean).join(', '));
 }
