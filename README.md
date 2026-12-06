@@ -32,7 +32,11 @@ film is a node wired to the services it is on, its owner group and its likely ne
 film or hub for its card (status, owner, why, recorded moves). Navigation: drag with momentum,
 scroll or pinch to zoom, an overview minimap, keyboard (arrows, + −, 0 to fit, F full screen,
 / to search), and smooth flights to a film or to all films of a service or owner.
-Series are rounded squares, films round dots; the All / Films / Series switch shows either or both.
+Series are rounded squares, films round dots. The **Filters** button holds the rest, so the bar stays
+short on a phone: Films / Series, minimum TMDB rating (6+ to 9+; titles with fewer than 50 votes count
+as unrated), how many titles to draw, **My services** (tick the services you pay for: everything else
+fades, cards say whether you can watch a title and what adding a service would bring; remembered by
+service key, so Netflix ticked in Spain is ticked in France), and highlight one service.
 Films are drawn with WebGL, each with its own gentle wobble (still when the system asks for reduced
 motion; plain canvas drawing if WebGL is unavailable). Services are shown with their logos, which
 the build downloads once from TMDB into `site/logos/`.

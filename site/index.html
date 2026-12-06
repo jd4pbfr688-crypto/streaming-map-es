@@ -145,7 +145,7 @@ a{color:inherit}
       <div class="fsec"><h4>Show</h4>
     <div class="seg" id="kind" role="group" aria-label="Show films, series or both"><button data-k="0" aria-pressed="true" title="Show or hide films">Films</button><button data-k="1" aria-pressed="true" title="Show or hide series (the rounded squares)">Series</button></div>
     </div>
-      <div class="fsec"><h4>TMDB rating</h4><div class="seg" id="rate" role="group" aria-label="Minimum TMDB rating"><button data-r="0" aria-pressed="true">Any</button><button data-r="6" aria-pressed="false">6+</button><button data-r="7" aria-pressed="false">7+</button><button data-r="8" aria-pressed="false">8+</button><button data-r="9" aria-pressed="false">9+</button></div><p class="fnote" id="ratenote" hidden></p></div>
+      <div class="fsec"><h4>TMDB rating</h4><div class="seg" id="rmin" role="group" aria-label="Minimum TMDB rating"><button data-r="0" aria-pressed="true">Any</button><button data-r="6" aria-pressed="false">6+</button><button data-r="7" aria-pressed="false">7+</button><button data-r="8" aria-pressed="false">8+</button><button data-r="9" aria-pressed="false">9+</button></div><p class="fnote" id="ratenote" hidden></p></div>
       <div class="fsec"><h4>How many</h4><div class="seg" id="tier" role="group" aria-label="How many titles to show"><button data-t="0" aria-pressed="true">Top 1,000</button><button data-t="1" aria-pressed="false">Top 5,000</button><button data-t="2" aria-pressed="false">All</button></div></div>
       <div class="fsec"><h4>My services <button class="linkbtn" id="mineclr" hidden>Clear</button></h4><p class="fnote" id="minesum"></p><div class="mine" id="mine" role="group" aria-label="The services you have"></div></div>
       <div class="fsec"><h4>Highlight one service</h4><select id="hp" aria-label="Highlight a service"></select></div>
@@ -766,12 +766,12 @@ function setMine(){MINEI=new Set(PK.map((k,i)=>MINE.has(k)?i:-1).filter(i=>i>=0)
 $('#mine').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=PK[+b.dataset.i];MINE.has(k)?MINE.delete(k):MINE.add(k);setMine()});
 $('#mineclr').addEventListener('click',()=>{for(const k of PK)MINE.delete(k);setMine()});
 
-function syncRate(){document.querySelectorAll('#rate button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===RMIN));
+function syncRate(){document.querySelectorAll('#rmin button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===RMIN));
   const n=films.filter(f=>rateOk(f)&&KON[f.tv]).length,note=$('#ratenote');note.hidden=!RMIN;
   if(RMIN)note.innerHTML=`<b>${fmt(n)}</b> ${KON[0]&&KON[1]?'titles':KON[0]?'films':'series'} rated ${RMIN} or more. Titles with fewer than ${MINV} votes on TMDB have no reliable score, so they are left out.`;syncBadge()}
 function setRate(r){if(r===RMIN)return;RMIN=r;syncRate();try{localStorage.setItem('smap-rate',r)}catch(e){}
   if(sel&&!sel.type&&!vis(sel)){sel=null;setHash('');renderCard()}hov=null;if(!films.length)return;applyTier();buildMini();crossfade(drawBase);drawOver();lineKey='';dirty=true}
-$('#rate').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setRate(+b.dataset.r)});
+$('#rmin').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setRate(+b.dataset.r)});
 
 // ---------- card ----------
 function setHash(h){try{history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}}
