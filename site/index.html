@@ -1036,7 +1036,7 @@ cb.addEventListener('mousemove',e=>{{const rc=cb.getBoundingClientRect();PTR.x=e
   if(h.type)showTip(e,`<b>${esc(h.name)}</b><br>${fmt(h.n)} titles · click for details`);
   else{const c=nextText(h),cb2=COMBOS.get(h.m);showTip(e,`<b>${esc(h.t)}</b> ${esc(h.y)}${h.tv?' · series':''}<br>Now on: ${esc(h.p.map(p=>PN[p]).join(', '))}<br>${esc(c.t)}<br><span style="opacity:.75">Blob: ${esc(cb2.name)} · ${fmt(cb2.list.length)} films</span>`);tipBeside()}});
 cb.addEventListener('mouseleave',()=>{PTR.on=false;hov=null;GROWR=null;hideTip();drawOver()});
-cb.addEventListener('click',e=>{if(!films.length)return;const h=inGrow()&&hov&&!hov.type?hov:pick(e);if(!h)return;h.type?selectHub(h):selectFilm(h,false)});
+cb.addEventListener('click',e=>{if(!films.length)return;const h=inGrow()&&hov&&!hov.type?hov:pick(e);if(!h)return;h.type?selectHub(h):selectFilm(h,true)});   // a click on a title zooms in on its poster
 
 const coarse=matchMedia('(pointer: coarse)').matches;
 let vel=[],glideRaf=0;
@@ -1162,7 +1162,9 @@ let rateRaf=0;$('#rmin').addEventListener('input',e=>{const r=+e.target.value;$(
 
 // ---------- card ----------
 function setHash(h){try{history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}}
-function selectFilm(f,fly){if(!f)return;if(!CAT&&!RM()&&isCatFilm(f)&&(!navigator.userActivation||navigator.userActivation.isActive)){const ac=catAudio();setTimeout(()=>catEgg(ac),60);fly=false}if(!KON[f.tv])setKind(0);if(!rateOk(f)){setRate(0);setYears(0,0)}if(f.rk>=TIER_N[TIER])setTier(TIER_N.findIndex(n=>f.rk<n));if(!svcOk(f)){$('#hp').value='';PERSON=null;applyFocus()}if(!vis(f)){statusOn[f.b]=true;syncChips();buildMini()}sel=f;setHash('film-'+f.id);renderCard();drawBase();drawOver();animateSel();if(fly)flyTo(f.x,f.yy,Math.max(tf.k,16/(s0*SP)))}
+// the zoom at which a title's poster is drawn big (about 120px tall), never zooming out from where you are
+const posterK=f=>Math.max(tf.k,Math.min(40,46/(0.42*SP*s0*SZT*Math.max(f.sz||f.sz0,0.35))));
+function selectFilm(f,fly){if(!f)return;if(!CAT&&!RM()&&isCatFilm(f)&&(!navigator.userActivation||navigator.userActivation.isActive)){const ac=catAudio();setTimeout(()=>catEgg(ac),60);fly=false}if(!KON[f.tv])setKind(0);if(!rateOk(f)){setRate(0);setYears(0,0)}if(f.rk>=TIER_N[TIER])setTier(TIER_N.findIndex(n=>f.rk<n));if(!svcOk(f)){$('#hp').value='';PERSON=null;applyFocus()}if(!vis(f)){statusOn[f.b]=true;syncChips();buildMini()}sel=f;setHash('film-'+f.id);renderCard();drawBase();drawOver();animateSel();if(fly)flyTo(f.x,f.yy,posterK(f))}
 function clearSel(){const back=PERSON&&sel&&!sel.type;sel=null;if(back)setHash(personHash(PERSON.name));else{setHash('');PERSON=null;$('#hp').value=''}applyFocus();renderCard();drawOver()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(sel||PERSON)&&document.activeElement!==q){const out=!sel;clearSel();if(out)goTo(d3.zoomIdentity,650)}});
 function selectHub(h){if(sel===h){clearSel();goTo(d3.zoomIdentity,650);return}sel=h;setHash('');
