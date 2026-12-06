@@ -32,7 +32,7 @@ film is a node wired to the services it is on, its owner group and its likely ne
 film or hub for its card (status, owner, why, recorded moves). Navigation: drag with momentum,
 scroll or pinch to zoom, an overview minimap, keyboard (arrows, + −, 0 to fit, F full screen,
 / to search), and smooth flights to a film or to all films of a service or owner.
-The map sits on plain white in light mode and a dark cinema in dark mode (it follows the system);
+The map sits on plain white (always light, whatever the system setting);
 the country shows in its colours on the title, like a match scoreboard.
 Series are rounded squares, films round dots. The **Filters** button holds the rest, so the bar stays
 short on a phone: Films / Series, a minimum TMDB rating slider (titles with fewer than 50 votes count
