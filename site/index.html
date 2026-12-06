@@ -121,6 +121,18 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .route .lab{display:block;font-size:12px;color:var(--mute);font-weight:400}
 .same{list-style:none;margin:0;padding:0;display:grid;gap:2px}.same button{all:unset;cursor:pointer;display:block;padding:6px 8px;border-radius:6px;font-size:14px}.same button:hover,.same button:focus-visible{background:var(--soft);outline:none}
 .same small{color:var(--mute)}
+/* a swipeable row of posters: related films, a service's most popular, a person's films */
+.galw{position:relative;margin:2px -4px 0}
+.gal{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding:0 4px;padding:4px 4px 8px;overscroll-behavior-x:contain;scrollbar-width:none}
+.gal::-webkit-scrollbar{display:none}
+.gi{all:unset;flex:none;width:76px;scroll-snap-align:start;cursor:pointer;display:grid;gap:4px;align-content:start}
+.gp{width:76px;height:114px;border-radius:6px;background:var(--soft) no-repeat;border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.18);display:grid;place-items:center;font:700 32px "Archivo Narrow",sans-serif;color:var(--mute);transition:transform .15s ease}
+.gi:hover .gp{transform:translateY(-2px)}.gi:focus-visible .gp{outline:2.5px solid var(--ink);outline-offset:2px}
+.gt{font-size:12px;line-height:1.25;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gi small{font-size:11px;color:var(--mute);margin-top:-3px}
+.gnav{position:absolute;top:44px;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:700 16px/1 sans-serif;cursor:pointer;display:none;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:1;padding:0}
+.gnav.l{left:-2px}.gnav.r{right:-2px}
+@media (hover:hover) and (pointer:fine){.galw .gnav:not([hidden]){display:grid}}
 .card .sub{color:var(--mute);font-size:14px;margin:0 0 10px}
 .ficha{display:flex;gap:14px;align-items:flex-start;margin:0 40px 12px 0}.fhead{flex:1}
 .poster{flex:none;width:80px;height:120px;border-radius:6px;background:var(--soft) no-repeat;background-size:1600px 1200px;box-shadow:0 3px 12px rgba(0,0,0,.25);display:grid;place-items:center;font:700 40px "Archivo Narrow",sans-serif;color:var(--mute);border:1px solid var(--line)}
@@ -1078,8 +1090,16 @@ function selectHub(h){if(sel===h){clearSel();goTo(d3.zoomIdentity,650);return}se
   applyFocus();renderCard();drawOver();fitFilms(films.filter(vis))}
 const sameRoute=f=>{
   const pool=films.filter(x=>x!==f&&vis(x)&&(f.st==='licensed'&&f.n>=0?x.st==='licensed'&&x.n===f.n&&x.p.some(p=>f.p.includes(p)):x.m===f.m));
-  return {list:pool.sort((a,b)=>b.v-a.v).slice(0,6),n:pool.length,
+  return {list:pool.sort((a,b)=>b.v-a.v).slice(0,12),n:pool.length,
     label:f.st==='licensed'&&f.n>=0?`Also licensed on ${PN[f.p[0]]}${f.p.length>1?' and others':''}, heading to ${PN[f.n]}`:`Also on exactly ${COMBOS.get(f.m).name}`}};
+// a gallery tile's poster comes from the same sheets as the map's (slot f.ps: sheet, then 20 a row)
+function galPoster(f){if(f.ps<0)return '';const k=Math.floor(f.ps/PSH),i=f.ps%PSH,z=76/80,nn=String(k).padStart(2,'0');
+  const hd=PHD[k]&&PHD[k]!=='loading'?`url(${BASE}posters-hd/${nn}.jpg),`:'';
+  return ` style="background-image:${hd}url(${BASE}posters/${nn}.jpg);background-size:${1600*z}px ${1200*z}px;background-position:-${(i%20)*80*z}px -${Math.floor(i/20)*120*z}px"`}
+const gallery=list=>`<div class="galw"><button class="gnav l" data-g="-1" aria-label="Scroll back" hidden>‹</button><div class="gal">${list.map(x=>
+  `<button class="gi" data-id="${x.id}" title="${esc(x.t)}${x.y?` (${esc(x.y)})`:''}"><span class="gp"${galPoster(x)}>${x.ps<0?esc(x.t.slice(0,1)):''}</span><span class="gt">${esc(x.t)}</span><small>${esc(x.y)}</small></button>`).join('')}</div><button class="gnav r" data-g="1" aria-label="Scroll on" hidden>›</button></div>`;
+function galArrows(root){for(const w of root.querySelectorAll('.galw')){const g=w.querySelector('.gal'),l=w.querySelector('.l'),r=w.querySelector('.r');
+  const upd=()=>{l.hidden=g.scrollLeft<4;r.hidden=g.scrollLeft+g.clientWidth>=g.scrollWidth-4};g.addEventListener('scroll',upd,{passive:true});upd()}}
 function renderCard(){
   const c=$('#card');
   c.hidden=!sel;if(!sel)return;
@@ -1088,13 +1108,13 @@ function renderCard(){
     const extra=isP?(()=>{const leaving=list.filter(f=>f.st==='licensed'&&f.n>=0&&f.n!==sel.i).length,arriving=films.filter(f=>f.st==='licensed'&&f.n===sel.i&&!f.p.includes(sel.i)).length;
       return `<div><dt>Licensed films likely to leave</dt><dd>${fmt(leaving)}</dd></div><div><dt>Films elsewhere likely heading here</dt><dd>${fmt(arriving)}</dd></div>`})()
       :`<div><dt>Own service in ${CN}</dt><dd>${GH[sel.i]>=0?esc(PN[GH[sel.i]]):'None'}</dd></div>`;
-    const top=[...list].sort((a,b)=>b.v-a.v).slice(0,6);
+    const top=[...list].sort((a,b)=>b.v-a.v).slice(0,12);
     c.classList.remove('film');c.classList.add('svc');
     c.innerHTML=`<button class="x" id="clearsel" aria-label="Close, and show every service">×</button><h3>${esc(sel.name)}</h3><p class="sub">${(()=>{const ns=list.filter(f=>f.tv).length;return `${fmt(list.length-ns)} films · ${fmt(ns)} series`})()} · click the logo again to show everything</p>${MINEI.size?(MINEI.has(sel.i)?(()=>{const only=list.filter(f=>f.p.every(p=>p===sel.i||!MINEI.has(p))).length;return `<p class="yours">✓ One of your services · ${fmt(only)} of its titles are on none of your others</p>`})():`<p class="yours no">Adding it would give you ${fmt(list.filter(f=>!yours(f)).length)} titles you can't watch now</p>`):''}
       <div class="mkbar" title="${cnt.map((v,i)=>v?`${STLABEL[i]}: ${fmt(v)}`:'').filter(Boolean).join(' · ')}">${cnt.map((v,i)=>v?`<i class="k${i}" style="flex:${v}"></i>`:'').join('')}</div>
       <button class="more" id="more" aria-expanded="${MORE}" aria-controls="svcmore">${MORE?'Fewer details':'More details'}</button><dl id="svcmore"${MORE?'':' hidden'}>
       <div><dt>Make-up</dt><dd>${cnt.map((v,i)=>v?`<div><span class="dot k${i}"></span>${esc(STLABEL[i])}: ${fmt(v)} <span class="note">(${Math.round(100*v/list.length)}%)</span></div>`:'').join('')}</dd></div>${extra}
-      <div><dt>Most popular here</dt><dd><ul class="same">${top.map(f=>`<li><button data-id="${f.id}">${esc(f.t)} <small>${esc(f.y)}</small></button></li>`).join('')}</ul></dd></div></dl>`;return}
+      <div><dt>Most popular here</dt><dd>${gallery(top)}</dd></div></dl>`;galArrows(c);return}
   c.classList.remove('svc');c.classList.add('film');
   const f=sel,nt=nextText(f),h=HIST[f.id]||[],sr=sameRoute(f);
   const to=f.lv?`<span class="to k1"><span class="lab">Leaving</span>Netflix, ${esc(dfmt(D.leaving[f.id]))}</span>`:f.n>=0?`<span class="to k${nt.k}"><span class="lab">${f.b===0||f.st==='exclusive'?'Stays on':f.c==='medium'?'Likely next':'Possibly next'}</span>${esc(PN[f.n])}</span>`:`<span class="to k3"><span class="lab">Next</span>No prediction</span>`;
@@ -1111,9 +1131,9 @@ function renderCard(){
    <div><dt>Why</dt><dd>${esc(why(f))}</dd></div>
    <div><dt>Status</dt><dd><span class="dot k${f.b}"></span>${esc(STLABEL[f.b])}</dd></div>
    <div><dt>Moves recorded</dt><dd>${h.length?`<ul class="hist">${h.map(m=>`<li><time>${esc(dfmt(m[0]))}</time>${m[2]>0?'Arrived on':'Left'} ${esc(PN[m[1]])}</li>`).join('')}</ul>`:`<span class="note">None since tracking began on ${esc(dfmt(D.first))}.</span>`}</dd></div>
-   ${sr.list.length?`<div><dt>${esc(sr.label)} (${fmt(sr.n)})</dt><dd><ul class="same">${sr.list.map(x=>`<li><button data-id="${x.id}">${esc(x.t)} <small>${esc(x.y)}</small></button></li>`).join('')}</ul></dd></div>`:''}
+   ${sr.list.length?`<div><dt>${esc(sr.label)} (${fmt(sr.n)})</dt><dd>${gallery(sr.list)}</dd></div>`:''}
   </dl><p class="note">Rating, poster and details from TMDB · link to this film: add <b>#film-${f.id}</b> to the page address</p></div>`;
-  fillSheet(f);
+  galArrows(c);fillSheet(f);
 }
 // the film sheet (poster, rating, credits) lives in 64 small files, fetched when a film is opened
 const SHEET=new Map(),REGION=(()=>{try{return new Intl.DisplayNames(['en'],{type:'region'})}catch(e){return null}})();
@@ -1131,7 +1151,8 @@ async function fillSheet(f){
   const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`:'';
   $('#facts').innerHTML=row('Original title',orig)+row(f.tv?'Created by':dirs.length>1?'Directors':'Director',dirs.join(', '))+row('Cast',cast.join(', '))+row('Genre',genres.join(', '))+row('Production',[f.s,GK[f.g]!=='indie'&&GN[f.g]!==f.s?`part of ${GN[f.g]}`:''].filter(Boolean).join(', '));
 }
-$('#card').addEventListener('click',e=>{const a=e.target.closest('[data-id]');if(a){e.preventDefault();selectFilm(byId.get(+a.dataset.id),true)}
+$('#card').addEventListener('click',e=>{const gn=e.target.closest('.gnav');if(gn){const g=gn.parentNode.querySelector('.gal');g.scrollBy({left:+gn.dataset.g*(g.clientWidth-40),behavior:'smooth'});return}
+  const a=e.target.closest('[data-id]');if(a){e.preventDefault();selectFilm(byId.get(+a.dataset.id),true)}
   if(e.target.id==='more'){MORE=!MORE;renderCard();$('#more').focus()}
   if(e.target.id==='clearsel'){const hub=sel&&sel.type;clearSel();if(hub)goTo(d3.zoomIdentity,650)}});
 
