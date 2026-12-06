@@ -1008,7 +1008,13 @@ document.addEventListener('keydown',e=>{if(e.key==='/'&&!/^(INPUT|SELECT|TEXTARE
 
 // ---------- filters panel ----------
 const fbtn=$('#fbtn'),fpanel=$('#fpanel');
-function openFilters(open){fpanel.hidden=!open;fbtn.setAttribute('aria-expanded',open)}
+// keep the panel inside the window: shift it left when the button sits near the right edge, and cap its
+// height by the room below the button (the bar can wrap onto two lines in a small window); it scrolls inside
+function placeFilters(){if(fpanel.hidden||matchMedia('(max-width:600px)').matches){fpanel.style.left=fpanel.style.maxHeight='';return}
+  fpanel.style.left='0px';const b=fbtn.getBoundingClientRect(),w=fpanel.offsetWidth,over=b.left+w-(innerWidth-8);
+  fpanel.style.left=(over>0?-Math.min(over,b.left-8):0)+'px';fpanel.style.maxHeight=Math.max(160,innerHeight-b.bottom-18)+'px'}
+function openFilters(open){fpanel.hidden=!open;fbtn.setAttribute('aria-expanded',open);placeFilters()}
+addEventListener('resize',placeFilters);
 fbtn.addEventListener('click',()=>openFilters(fpanel.hidden));
 document.addEventListener('pointerdown',e=>{if(!fpanel.hidden&&!e.target.closest('.fwrap'))openFilters(false)});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!fpanel.hidden){e.stopImmediatePropagation();openFilters(false);fbtn.focus()}},true);
