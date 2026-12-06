@@ -3,12 +3,13 @@ import json, subprocess, urllib.request
 from collections import defaultdict
 
 from . import history, ring, store, tmdb
-from .config import COUNTRY_NAME, DATA, PLATFORMS, ROOT, SITE, REGION
+from .config import COUNTRY, COUNTRY_NAME, DATA, PLATFORMS, ROOT, SITE, REGION
 from .model import Rules, predict
 
 STATUSES = ["home", "original", "licensed", "exclusive", "indie"]
 CONFS = ["none", "low", "medium", "high"]
 LAYOUT_CACHE = DATA / "layout.json"
+RING_PLAN = ROOT / "data" / "ring-plan.json"  # shared by the countries: their ring orders and room per service
 
 
 def build_site(day, log=print):
@@ -175,12 +176,32 @@ def dot_size(votes):
 
 
 TIERS = [("all", None), ("5000", 5000), ("1000", 1000)]  # each tier gets its own layout on the same ring
+LAYOUT_V = 2  # bump when the ring geometry changes: last week's positions then no longer fit, so lay out afresh
 NORM = 10000  # positions are sent with the ring at radius 10,000, so every tier shares one coordinate space
 
 
 def ranked(films):
     """Most voted first; the page ranks the same way (votes, then id) to know which films each tier holds."""
     return sorted(films, key=lambda f: (-(f.get("votes") or 0), f["id"]))
+
+
+def ring_shares(rk, order):
+    """Each service's room on the ring: the radius of its blob (the area of its films' dots, by popularity size;
+    a film on several services counts half, split between them) as a share of all blobs, taken in the tier where
+    it is largest, so one set of angles suits every tier. layout.mjs uses the same blob rule for the ring size."""
+    import math
+    best = {k: 0.0 for k in order}
+    for _, n in TIERS:
+        b = {k: 0.0 for k in order}
+        for f in rk if n is None else rk[:n]:
+            a, ps = dot_size(f.get("votes") or 0) ** 2, [p for p in f["platforms"] if p in b]
+            for p in ps:
+                b[p] += a if len(ps) == 1 else a / len(ps) / 2
+        r = {k: math.sqrt(v) for k, v in b.items()}
+        tot = sum(r.values()) or 1
+        for k in order:
+            best[k] = max(best[k], r[k] / tot)
+    return {k: round(v, 4) for k, v in best.items()}
 
 
 def layout(films, pkeys, log):
@@ -192,19 +213,29 @@ def layout(films, pkeys, log):
     if "films" in prev:  # older single-layout cache
         prev = {"order": prev.get("order"), "tiers": {"all": {"films": prev["films"]}}}
     active = [k for k in pkeys if any(k in f["platforms"] for f in films)]
-    order = ring.choose(active, films, prev.get("order"))
-    same = prev.get("order") == order
-    top = math.log10(1 + max((f.get("votes") or 0) for f in films))
+    plan = json.loads(RING_PLAN.read_text()) if RING_PLAN.exists() else {}
+    ref = plan.get("es", {}).get("order") if COUNTRY != "es" else None
     rk = ranked(films)
-    out, cache = {}, {"order": order, "tiers": {}}
+    share = ring_shares(rk, active)
+    order = ring.choose_with(active, films, prev.get("order"), ref,
+                             lambda o: ring.empty({**plan, COUNTRY: {"order": o, "w": share}}, COUNTRY)) if ref \
+        else ring.choose(active, films, prev.get("order"))
+    top = math.log10(1 + max((f.get("votes") or 0) for f in films))
+    plan[COUNTRY] = {"order": order, "w": share}
+    RING_PLAN.write_text(json.dumps(plan, indent=1))
+    ang = {k: round(a, 5) for k, a in ring.angles(plan, COUNTRY).items()}
+    # last week's positions seed the layout only while the services stay where they were
+    old = prev.get("angles") or {}
+    same = prev.get("order") == order and prev.get("v") == LAYOUT_V and all(abs(old.get(k, 9) - a) < 0.05 for k, a in ang.items())
+    out, cache = {}, {"order": order, "v": LAYOUT_V, "angles": ang, "tiers": {}}
     for name, n in TIERS:
         sub = rk if n is None else rk[:n]
         seed = (prev.get("tiers", {}).get(name) or {}).get("films", {}) if same else {}
         inp = {
-            "platforms": [{"id": k, "n": sum(1 for f in films if k in f["platforms"])} for k in order],
+            "platforms": [{"id": k, "n": sum(1 for f in films if k in f["platforms"]), "w": share[k]} for k in order],
             "films": [{"id": f["id"], "p": f["platforms"], "s": dot_size(f.get("votes") or 0),
                        "q": round(math.log10(1 + (f.get("votes") or 0)) / top, 3)} for f in sub],
-            "prev": seed,
+            "prev": seed, "angles": ang,
         }
         tmp_in, tmp_out = DATA / "layout-in.json", DATA / "layout-out.json"
         tmp_in.write_text(json.dumps(inp))

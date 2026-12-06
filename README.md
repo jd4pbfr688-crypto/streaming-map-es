@@ -81,7 +81,12 @@ Needs Python 3.11+ and Node 18+ (`npm install` once, for the layout).
    - independent or local → no prediction.
    Predictions are saved weekly in `data/predictions/` and scored against later moves.
 5. **Layout** (`smap/ring.py`, `layout/layout.mjs`): services sit on a ring, ordered so services
-   that share many films are neighbours. Each film is pulled toward the services it is on, so films on
+   that share many films are neighbours. Each service gets room round the ring for the size of its
+   blob, so small services sit close together, and the ring is only as big as the blobs need.
+   Services found in both countries (Netflix, Prime Video, Disney+…) sit at the same angle in each,
+   so they stay put when you switch country: each build records its order and room per service in
+   `data/ring-plan.json`, France keeps the shared services in Spain's round order, and between two
+   shared services the gap is as wide as the country needing most room there. Each film is pulled toward the services it is on, so films on
    exactly the same services form one blob (between those services when there are several). More
    popular films (TMDB votes) get bigger dots and more room. d3-force runs at build time, seeded
    with last week's positions so films stay put; a new ring order means a fresh layout. A last pass
