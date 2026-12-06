@@ -4,7 +4,7 @@
   python -m smap build         rebuild the site from saved data only (no network)
   python -m smap score         print how past predictions did
 
-  Add --country fr for France (default es, Spain).
+  Add --country fr for France or --country gr for Greece (default es, Spain).
 """
 import argparse, os, sys, time
 from datetime import date
@@ -93,7 +93,7 @@ def main():
     ap.add_argument("cmd", choices=["update", "build", "score", "details"])
     ap.add_argument("--date", default=date.today().isoformat())
     ap.add_argument("--allow-drop", action="store_true")
-    ap.add_argument("--country", default=os.environ.get("SMAP_COUNTRY", "es"), help="es (default) or fr")
+    ap.add_argument("--country", default=os.environ.get("SMAP_COUNTRY", "es"), help="es (default), fr or gr")
     a = ap.parse_args()
     if a.cmd == "update":
         update(a.date, a.allow_drop)

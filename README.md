@@ -1,11 +1,11 @@
-# Streaming Map (Spain and France)
+# Streaming Map (Spain, France and Greece)
 
-Every film and series on the main streaming services of Spain (13 services) and France (14), who owns it,
+Every film and series on the main streaming services of Spain (13 services), France (14) and Greece (9), who owns it,
 where it is likely to move next, and a weekly record of the moves that actually happen.
 
 ## Countries
 
-Both countries are on one page: the Spain / France switch in the title loads the other country and
+All three countries are on one page: the Spain / France / Greece switch in the title loads another country and
 morphs the map. Films on both move from their place in one country to their place in the other,
 films only one country has fade out or in, and services both have (Netflix, Prime Video, Disney+,
 HBO Max, Apple TV+, MUBI, Pluto TV) slide to their new spot. To keep that readable the second
@@ -14,18 +14,22 @@ were. A picked film or service stays picked if the other country has it.
 
 The data stays separate: each country has its own crawl, history, layout and rules.
 
-| | Spain (default) | France (`--country fr`) |
-|---|---|---|
-| Services | `smap/config.py`, `COUNTRIES["es"]` | `COUNTRIES["fr"]` |
-| Owner rules | `rules/owners.json` | `rules/owners-fr.json` |
-| Data, history | `data/` | `data-fr/` |
-| Page data | `site/` | `site-fr/`, published as `fr/` beside Spain's files |
-| Titles and posters | Spanish | French |
+| | Spain (default) | France (`--country fr`) | Greece (`--country gr`) |
+|---|---|---|---|
+| Services | `smap/config.py`, `COUNTRIES["es"]` | `COUNTRIES["fr"]` | `COUNTRIES["gr"]` |
+| Owner rules | `rules/owners.json` | `rules/owners-fr.json` | `rules/owners-gr.json` |
+| Data, history | `data/` | `data-fr/` | `data-gr/` |
+| Page data | `site/` | `site-fr/`, published as `fr/` beside Spain's files | `site-gr/`, published as `gr/` |
+| Titles and posters | Spanish | French | Greek |
 
 France tracks Netflix, Prime Video, Disney+, Canal+ (with Ciné+ OCS), HBO Max, Paramount+,
 Apple TV+, TF1+, M6+, Arte, MUBI, LaCinetek, Sooner and Pluto TV. Its rules add the French groups
 (Canal+/StudioCanal, TF1, M6, Arte, France Télévisions, Gaumont, Pathé). France's release windows
 (Canal+ first, then the other subscription services, then free TV) are not modelled yet.
+
+Greece tracks Netflix, Prime Video, Disney+, HBO Max, Apple TV+, MUBI, Cinobo, Rakuten TV and Plex (free with ads). TMDB (the
+source of every country's availability) lists none of Greece's own services, such as ERTFLIX, Nova,
+Cosmote TV or Vodafone TV, so they are not on the map; Greece uses the international owner groups only.
 
 The output is a single full-window interactive page (`site/`): a network ("the web") where every
 film is a node wired to the services it is on, its owner group and its likely next service. Pick a
@@ -62,6 +66,7 @@ python -m smap update        # weekly: crawl, snapshot, record moves, predict, b
 python -m smap build         # rebuild site/ from saved data only (no network)
 python -m smap score         # how past predictions did
 python -m smap update --country fr   # the same for France (also: SMAP_COUNTRY=fr)
+python -m smap update --country gr   # and for Greece
 python -m unittest discover -s tests -t .
 ```
 
@@ -95,7 +100,7 @@ Needs Python 3.11+ and Node 18+ (`npm install` once, for the layout).
    blob, so small services sit close together, and the ring is only as big as the blobs need.
    Services found in both countries (Netflix, Prime Video, Disney+…) sit at the same angle in each,
    so they stay put when you switch country: each build records its order and room per service in
-   `data/ring-plan.json`, France keeps the shared services in Spain's round order, and between two
+   `data/ring-plan.json`, France and Greece keep the shared services in Spain's round order, and between two
    shared services the gap is as wide as the country needing most room there. Each film is pulled toward the services it is on, so films on
    exactly the same services form one blob (between those services when there are several). More
    popular films (TMDB votes) get bigger dots and more room: size runs from 0.25x for a title nobody

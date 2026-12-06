@@ -1,6 +1,6 @@
 """Static configuration: the country mapped and the services tracked there.
 
-The country comes from SMAP_COUNTRY (es or fr; `python -m smap --country fr ...` sets it).
+The country comes from SMAP_COUNTRY (es, fr or gr; `python -m smap --country fr ...` sets it).
 Spain keeps the original folders (data/, site/, rules/owners.json); other countries get their own
 (data-fr/, site-fr/, rules/owners-fr.json), so the two never share caches, layouts or history."""
 import os
@@ -48,6 +48,21 @@ COUNTRIES = {
             "lacinetek": ("LaCinetek",   [310]),
             "sooner":    ("Sooner",      [389]),
             "pluto":     ("Pluto TV",    [300]),
+        },
+    },
+    # TMDB tracks none of Greece's own services (ERTFLIX, Nova, Cosmote TV, Vodafone TV): the map shows those it has
+    "gr": {
+        "region": "GR", "language": "el-GR", "name": "Greece",
+        "platforms": {
+            "netflix": ("Netflix",     [8]),
+            "prime":   ("Prime Video", [119]),
+            "disney":  ("Disney+",     [337]),
+            "hbomax":  ("HBO Max",     [1899]),
+            "appletv": ("Apple TV+",   [350, 2243]),   # with the Amazon channel
+            "mubi":    ("MUBI",        [11, 201]),     # with the Amazon channel
+            "cinobo":  ("Cinobo",      [2557]),
+            "rakuten": ("Rakuten TV",  [35]),
+            "plex":    ("Plex",        [538]),         # free with ads
         },
     },
 }
