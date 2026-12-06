@@ -67,10 +67,11 @@ h1,h3{font-family:"Archivo Narrow",Archivo,sans-serif;font-weight:700;line-heigh
 .mine button{font:inherit;font-size:13px;display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;text-align:left;line-height:1.15}
 .mine img{width:24px;height:24px;border-radius:6px;flex:0 0 auto;background:var(--ink)}
 .mine button[aria-pressed=true]{border-color:var(--ink);background:var(--soft);font-weight:600}.mine button[aria-pressed=true]::after{content:"✓";margin-left:auto}
+.fhead{display:flex;justify-content:flex-end;min-height:4px;margin:-6px 0 2px}
 .linkbtn{font:inherit;font-size:13px;font-weight:500;text-transform:none;letter-spacing:0;border:0;background:none;color:var(--ink);text-decoration:underline;cursor:pointer;padding:0;min-height:24px}
 .yours{margin:8px 0 0;font-size:13px;font-weight:600}.yours.no{color:var(--mute);font-weight:400}
 @media(min-width:601px){body:has(#card.film:not([hidden])) .ovtop{right:416px}body:has(#card.svc:not([hidden])) .ovtop{right:376px}}   /* the bar wraps instead of running under an open card */
-#hp.on{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot);font-weight:600}.search input{width:100%}.ovtop select{flex:0 1 190px}
+#hp.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);font-weight:600}.search input{width:100%}.ovtop select{flex:0 1 190px}
 .sug{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;z-index:5;list-style:none;margin:0;padding:4px;display:none;max-height:360px;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.12)}
 .sug.on{display:block}.sug li{padding:8px 10px;border-radius:4px;cursor:pointer;min-height:40px}.sug li[aria-selected=true],.sug li:hover{background:var(--soft)}
 .sug small{color:var(--mute)}
@@ -145,13 +146,14 @@ a{color:inherit}
     <div class="search"><input id="q" type="search" placeholder="Find a film or series" aria-label="Find a film or series" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug"><ul class="sug" id="sug" role="listbox"></ul></div>
     <div class="fwrap"><button class="fbtn" id="fbtn" aria-expanded="false" aria-controls="fpanel">Filters<span class="badge" id="fbadge"></span></button>
      <div class="fpanel" id="fpanel" role="dialog" aria-label="Filters" hidden>
+      <div class="fhead"><button class="linkbtn" id="freset" hidden>Reset all filters</button></div>
       <div class="fsec"><h4>Show</h4>
     <div class="seg" id="kind" role="group" aria-label="Show films, series or both"><button data-k="0" aria-pressed="true" title="Show or hide films">Films</button><button data-k="1" aria-pressed="true" title="Show or hide series (the rounded squares)">Series</button></div>
     </div>
       <div class="fsec"><h4>TMDB rating <span class="rval" id="rval">Any</span></h4><input type="range" id="rmin" min="0" max="9.5" step="0.5" value="0" aria-label="Minimum TMDB rating" aria-valuetext="Any"><div class="rticks" aria-hidden="true"><span>Any</span><span>5</span><span>7</span><span>9.5</span></div><p class="fnote" id="ratenote" hidden></p></div>
       <div class="fsec"><h4>How many</h4><div class="seg" id="tier" role="group" aria-label="How many titles to show"><button data-t="0" aria-pressed="true">Top 1,000</button><button data-t="1" aria-pressed="false">Top 5,000</button><button data-t="2" aria-pressed="false">All</button></div></div>
       <div class="fsec"><h4>My services <button class="linkbtn" id="mineclr" hidden>Clear</button></h4><p class="fnote" id="minesum"></p><div class="mine" id="mine" role="group" aria-label="The services you have"></div></div>
-      <div class="fsec"><h4>Highlight one service</h4><select id="hp" aria-label="Highlight a service"></select></div>
+      <div class="fsec"><h4>Show one service</h4><select id="hp" aria-label="Show one service"></select></div>
      </div></div>
    </div>
    <div class="zb"><button class="btn" id="zin" aria-label="Zoom in" title="Zoom in">+</button><button class="btn" id="zout" aria-label="Zoom out" title="Zoom out">−</button><button class="btn sm" id="zre" title="Show the whole web">Fit</button><button class="btn sm" id="fsb" title="Full screen" aria-label="Full screen">⤢</button></div>
@@ -187,7 +189,7 @@ const dfmt=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',
 // each country is its own data set; the page starts on the last one viewed
 const COUNTRIES={es:{base:'',name:'Spain'},fr:{base:'fr/',name:'France'}},DATA={};let CUR='es',BASE='',REF=null,HGHOST=[],SWITCHING=false;
 let CN='Spain',D,PK=[],PN=[],GK=[],GN=[],GH=[],films=[],byId=new Map(),hubs=[],HIST={};
-let MORE=false,FOLLOW=null,sel=null,hov=null,focus=null,focusLabel='',mapActive=true;
+let MORE=false,FOLLOW=null,sel=null,hov=null,mapActive=true;
 const statusOn=[true,true,true,true],lineOn={now:true,next:true};
 // My services: kept by service key, so one shared by both countries (Netflix, Prime Video…) stays ticked across the switch
 let MINE=new Set(),MINEI=new Set();try{MINE=new Set(JSON.parse(localStorage.getItem('smap-mine')||'[]'))}catch(e){}
@@ -196,7 +198,9 @@ const TIER_N=[1000,5000,1e9];let TIER=0,SP=1,SPS=[1,1,1];
 let KON=[1,1];   // films, series shown
 let RMIN=0;const MINV=50;   // RMIN: minimum TMDB rating, 0 = any, in half points
 const rateOf=f=>f.v>=MINV&&f.r>0?f.r:-1,rateOk=f=>!RMIN||rateOf(f)>=RMIN*10;
-const vis=f=>statusOn[f.b]&&KON[f.tv]&&rateOk(f)&&f.rk<TIER_N[TIER];
+let SVCI=-1;   // the one service shown (its index in PK), or -1 for all: a filter like the others, chosen in the panel or by clicking a logo
+const svcOk=f=>SVCI<0||f.p.includes(SVCI),erk=f=>svcOk(f)?f.rk:1e9;   // erk: the rank the GPU sees, out of every tier when filtered out
+const vis=f=>statusOn[f.b]&&KON[f.tv]&&rateOk(f)&&svcOk(f)&&f.rk<TIER_N[TIER];
 
 // ---------- data ----------
 function decode(){
@@ -204,7 +208,7 @@ function decode(){
   PK=D.platforms.map(p=>p[0]);PN=D.platforms.map(p=>p[1]);
   GK=D.groups.map(g=>g[0]);GN=D.groups.map(g=>g[1]);GH=D.groups.map(g=>g[2]==null?-1:PK.indexOf(g[2]));
   films=D.films.map(r=>{const p=[];for(let i=0;i<PK.length;i++)if(r[5]&(1<<i))p.push(i);
-    const st=D.statuses[r[6]];return {id:r[0],t:r[1],y:r[2],s:D.studios[r[3]],g:r[4],p,st,b:BUCKET[st],n:r[7],c:D.confs[r[8]],lead:r[9],x:r[10],yy:r[11],v:r[12],src:r[13],m:r[5],ps:r[14]??-1,r:r[15]??-1,sz0:Math.min(2,Math.max(0.75,0.75+0.28*Math.log10(1+r[12]))),sz:1,tv:r[0]>=1e8?1:0,ph:((r[0]*0.6180339887)%1)*6.2831853,fq:0.75+((r[0]*0.7548776662)%1)*0.5}});
+    const st=D.statuses[r[6]];return {id:r[0],t:r[1],y:r[2],s:D.studios[r[3]],g:r[4],p,st,b:BUCKET[st],n:r[7],c:D.confs[r[8]],lead:r[9],x:r[10],yy:r[11],v:r[12],src:r[13],m:r[5],ps:r[14]??-1,r:r[15]??-1,sz0:SZF(r[12]),sz:1,tv:r[0]>=1e8?1:0,ph:((r[0]*0.6180339887)%1)*6.2831853,fq:0.75+((r[0]*0.7548776662)%1)*0.5}});
   films.forEach(f=>byId.set(f.id,f));
   // tiers: the 1,000 and 5,000 most-voted films each have their own layout on the same ring
   const rk=[...films].sort((a,b)=>b.v-a.v||a.id-b.id);rk.forEach((f,i)=>f.rk=i);
@@ -234,16 +238,19 @@ function align(d){if(d.aligned)return;d.aligned=true;
 }
 const posIn=(f,t)=>t===0?(f.p1000||f.pa):t===1?(f.p5000||f.pa):f.pa;
 function tierCombos(){const med=a=>{a.sort((x,y)=>x-y);return a[a.length>>1]};
-  for(const c of COMBOS.values()){const l=c.list.filter(f=>f.rk<TIER_N[TIER]&&KON[f.tv]&&rateOk(f));c.cnt=[0,0,0,0];l.forEach(f=>c.cnt[f.b]++);c.nT=l.length;
+  for(const c of COMBOS.values()){const l=c.list.filter(f=>f.rk<TIER_N[TIER]&&KON[f.tv]&&rateOk(f)&&svcOk(f));c.cnt=[0,0,0,0];l.forEach(f=>c.cnt[f.b]++);c.nT=l.length;
     if(l.length){c.x=med(l.map(f=>f.x));c.y=med(l.map(f=>f.yy))}}
   COMBOL=[...COMBOS.values()].filter(c=>c.nT).sort((a,b)=>b.nT-a.nT)}
 function applyTier(){SP=SPS[TIER];for(const h of hubs){h.ox=h.x;h.oy=h.y}sizeTarget();placeFilms();
-  const cnt=[0,0,0,0];films.forEach(f=>{if(f.rk<TIER_N[TIER]&&KON[f.tv]&&rateOk(f))cnt[f.b]++});document.querySelectorAll('.schip small').forEach((el,i)=>el.textContent=fmt(cnt[i]));
+  const cnt=[0,0,0,0];films.forEach(f=>{if(f.rk<TIER_N[TIER]&&KON[f.tv]&&rateOk(f)&&svcOk(f))cnt[f.b]++});document.querySelectorAll('.schip small').forEach((el,i)=>el.textContent=fmt(cnt[i]));
   document.querySelectorAll('#tier button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===TIER));syncBadge()}
 // The fewer titles a filter leaves, the bigger they are drawn (up to 3x), and back as titles return.
 // Bigger titles get room: the visible ones are re-spaced around their places (placeFilms). Above RELAX_MAX
 // visible titles that would take too long, so they keep their size.
-let SZT=1,sizeTO=0;const RELAX_MAX=6000;
+// a title's size from its votes (smap/site.py dot_size: keep the two the same). One curve for every title, so a
+// more voted title is always drawn bigger; it is steep at the low end so the many obscure titles leave room.
+const SZ_LO=0.25,SZ_TOP=30000,SZ_K=1.5,SZF=v=>SZ_LO+(2-SZ_LO)*Math.min(1,Math.log10(1+v)/Math.log10(1+SZ_TOP))**SZ_K;
+let SZT=1,sizeTO=0;const RELAX_MAX=6000,RESPACE_MAX=12000;   // RESPACE_MAX: when the ring redraws, re-space up to this many
 function sizeTarget(){const nA=films.filter(f=>f.rk<TIER_N[TIER]).length,nV=films.filter(vis).length;
   SZT=nV>RELAX_MAX?1:Math.min(3,Math.max(1,Math.pow(nA/Math.max(1,nV),0.3)));if(!LOOP||RM())AN.szk=SZT;
   dirty=true;clearTimeout(sizeTO);sizeTO=setTimeout(()=>{drawBase();drawOver()},LOOP&&!RM()?700:0)}   // labels and posters once the size settles
@@ -256,7 +263,7 @@ let MORPH={on:false,t0:0,a:1e9,m:1};
 const RGAP=0.02,RFIT=0.7,RMINARC=0.04;   // RMINARC: the least room between two services (every built arc is wider)
 const filtersOn=()=>!!RMIN||!KON[0]||!KON[1]||statusOn.some(v=>!v);
 function ringNeeds(d){   // per service of country d: its share of the ring in the build, and its blob now and unfiltered
-  const R=d.films,np=d.platforms.length,s2=r=>{const s=Math.min(2,Math.max(0.75,0.75+0.28*Math.log10(1+r[12])));return s*s};
+  const R=d.films,np=d.platforms.length,s2=r=>{const s=SZF(r[12]);return s*s};
   if(!d.rk){const ix=R.map((r,i)=>i).sort((a,b)=>R[b][12]-R[a][12]||R[a][0]-R[b][0]);d.rk=new Int32Array(R.length);ix.forEach((i,k)=>d.rk[i]=k)}
   const ps=r=>{const o=[];for(let j=0;j<np;j++)if(r[5]&(1<<j))o.push(j);return o};
   const add=(b,r,a)=>{const p=ps(r);for(const j of p)b[j]+=p.length===1?a:a/p.length/2};
@@ -315,20 +322,25 @@ function placeFilms(){
   const V=films.filter(vis),u=0.42*SP*SZT,n=V.length;
   if(n){const X=Float64Array.from(V,f=>f.x),Y=Float64Array.from(V,f=>f.yy),
       HW=Float64Array.from(V,f=>PHW*u*f.sz0*PGAP),HH=Float64Array.from(V,f=>PHH*u*f.sz0*PGAP);
-    if((SZT>1.04||plan)&&n<=RELAX_MAX){relaxRects(X,Y,HW,HH,{iters:n>2500?40:70,pull:0.05,free:15});V.forEach((f,i)=>{f.x=X[i];f.yy=Y[i]})}
+    if(n<=RELAX_MAX||(plan&&n<=RESPACE_MAX)){relaxRects(X,Y,HW,HH,{iters:n>6000?30:n>2500?40:70,pull:0.05,free:15});V.forEach((f,i)=>{f.x=X[i];f.yy=Y[i]})}
     const fit=fitRects(X,Y,HW,HH);V.forEach((f,i)=>f.sz=f.sz0*fit[i])}
-  qt=d3.quadtree(films.filter(f=>f.rk<TIER_N[TIER]&&KON[f.tv]&&rateOk(f)),f=>f.x,f=>f.yy);tierCombos()}
-// for each rectangle, the scale (at most 1, at least 0.12) at which it clears every neighbour scaled the same way
-function fitRects(x,y,hw,hh){const n=x.length,fit=new Float64Array(n).fill(1);let mw=0,mh=0;
+  qt=d3.quadtree(films.filter(f=>f.rk<TIER_N[TIER]&&KON[f.tv]&&rateOk(f)&&svcOk(f)),f=>f.x,f=>f.yy);tierCombos()}
+// for each rectangle, the scale (at most 1, at least FIT_MIN) at which it clears its neighbours. Rectangles go
+// biggest (most voted) first and give way only to those already placed, so a title never shrinks for a less
+// voted one; nor is it drawn bigger than a more voted one it would touch, so size ranks votes among neighbours.
+const FIT_MIN=0.06;
+function fitRects(x,y,hw,hh){const n=x.length,fit=new Float64Array(n).fill(1),done=new Uint8Array(n);let mw=0,mh=0;
   for(let i=0;i<n;i++){if(hw[i]>mw)mw=hw[i];if(hh[i]>mh)mh=hh[i]}
-  const cw=2*mw||1,ch=2*mh||1,cell=new Map();
+  const cw=2*mw||1,ch=2*mh||1,cell=new Map(),ord=Array.from({length:n},(_,i)=>i).sort((a,b)=>hw[b]-hw[a]||a-b);
   for(let i=0;i<n;i++){const k=Math.floor(x[i]/cw)*65536+Math.floor(y[i]/ch),c=cell.get(k);if(c)c.push(i);else cell.set(k,[i])}
-  for(let i=0;i<n;i++){const gx=Math.floor(x[i]/cw),gy=Math.floor(y[i]/ch);
+  for(const i of ord){const gx=Math.floor(x[i]/cw),gy=Math.floor(y[i]/ch);let f=1;
     for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const c=cell.get((gx+a)*65536+gy+b);if(!c)continue;
-      for(const j of c){if(j<=i)continue;const s=Math.max(Math.abs(x[i]-x[j])/(hw[i]+hw[j]),Math.abs(y[i]-y[j])/(hh[i]+hh[j]));
-        if(s<fit[i])fit[i]=s;if(s<fit[j])fit[j]=s}}}
-  for(let i=0;i<n;i++)fit[i]=Math.max(0.12,fit[i]);return fit}
-function relaxRects(x, y, hw, hh, { iters = 80, pull = 0.06, free = 12, tol = 0.03 } = {}) {
+      for(const j of c){if(!done[j])continue;const dx=Math.abs(x[i]-x[j]),dy=Math.abs(y[i]-y[j]);
+        f=Math.min(f,Math.max((dx-hw[j]*fit[j])/hw[i],(dy-hh[j]*fit[j])/hh[i]));
+        if(dx<hw[i]+hw[j]&&dy<hh[i]+hh[j])f=Math.min(f,hw[j]*fit[j]/hw[i])}}
+    fit[i]=Math.max(FIT_MIN,f);done[i]=1}
+  return fit}
+function relaxRects(x, y, hw, hh, { iters = 80, pull = 0.06, free = 12, tol = 0.03, mob = null } = {}) {
   const n = x.length, bx = Float64Array.from(x), by = Float64Array.from(y);
   let mw = 0, mh = 0;
   for (let i = 0; i < n; i++) { if (hw[i] > mw) mw = hw[i]; if (hh[i] > mh) mh = hh[i]; }
@@ -355,7 +367,9 @@ function relaxRects(x, y, hw, hh, { iters = 80, pull = 0.06, free = 12, tol = 0.
           const dx = x[i] - x[j], dy = y[i] - y[j];
           const ox = hw[i] + hw[j] - Math.abs(dx); if (ox <= 0) continue;
           const oy = hh[i] + hh[j] - Math.abs(dy); if (oy <= 0) continue;
-          const ai = hw[i] * hh[i], aj = hw[j] * hh[j], wi = aj / (ai + aj), wj = 1 - wi;
+          // mob[i] (default 1): how freely a rectangle moves; a pinned one (low mob) leaves most of the move to the other
+          const mi = mob ? mob[i] : 1, mj = mob ? mob[j] : 1, ai = hw[i] * hh[i] * mj, aj = hw[j] * hh[j] * mi;
+          const wi = ai + aj > 0 ? aj / (ai + aj) : 0.5, wj = 1 - wi;
           if (ox / (hw[i] + hw[j]) < oy / (hh[i] + hh[j])) {
             const s = dx > 0 || (dx === 0 && i < j) ? 1 : -1;
             x[i] += s * ox * wi; x[j] -= s * ox * wj;
@@ -450,24 +464,22 @@ function drawBase(){
   clearTimeout(idleT);lastFull=performance.now();
   if(GL){LBL=placeLabels(dotR());glFlags();needPosters();dirty=true;box.classList.add('ready');return}
   const dpr=devicePixelRatio||1;xb.setTransform(dpr,0,0,dpr,0,0);xb.clearRect(0,0,W,H);
-  const dim=focus?0.35:1,n=films.length;
+  const n=films.length;
   if(FX.length!==n){FX=new Float32Array(n);FY=new Float32Array(n)}
   for(let i=0;i<n;i++){FX[i]=SX(films[i].x);FY[i]=SY(films[i].yy)}
   const hx={},hy={};hubs.forEach(h=>{hx[h.type+h.i]=SX(h.x);hy[h.type+h.i]=SY(h.y)});
   const x0=-20,y0=-20,x1=W+20,y1=H+20;
   const seg=(ax,ay,bx,by)=>{if((ax<x0&&bx<x0)||(ax>x1&&bx>x1)||(ay<y0&&by<y0)||(ay>y1&&by>y1))return;xb.moveTo(ax,ay);xb.lineTo(bx,by)};
-  const a0=Math.min(0.12,3.5/Math.sqrt(n))*dim;
-  const pass=(on,color,alpha,width,dash,add)=>{if(!on)return;xb.beginPath();for(let i=0;i<n;i++){const f=films[i];if(statusOn[f.b]&&KON[f.tv]&&rateOk(f)&&yours(f))add(f,i)}
+  const a0=Math.min(0.12,3.5/Math.sqrt(n));
+  const pass=(on,color,alpha,width,dash,add)=>{if(!on)return;xb.beginPath();for(let i=0;i<n;i++){const f=films[i];if(statusOn[f.b]&&KON[f.tv]&&rateOk(f)&&svcOk(f)&&yours(f))add(f,i)}
     xb.globalAlpha=alpha;xb.strokeStyle=color;xb.lineWidth=width;xb.setLineDash(dash);xb.stroke();xb.setLineDash([]);xb.globalAlpha=1};
   pass(lineOn.now,C.ink,a0,0.5,[],(f,i)=>{for(const p of f.p){const k='p'+p;if(k in hx)seg(FX[i],FY[i],hx[k],hy[k])}});
   pass(lineOn.next,C.hot,Math.min(0.4,a0*3),0.7,[3,3],(f,i)=>{if(f.st==='licensed'&&f.n>=0&&!f.p.includes(f.n)){const k='p'+f.n;if(k in hx)seg(FX[i],FY[i],hx[k],hy[k])}});
   // dots
   const r=dotR();
-  for(let b=3;b>=0;b--){if(!statusOn[b])continue;xb.beginPath();for(let i=0;i<n;i++){if(films[i].b!==b||!KON[films[i].tv]||!rateOk(films[i])||!yours(films[i]))continue;const x=FX[i],y=FY[i],rr=r*films[i].sz;if(x<-rr||y<-rr||x>W+rr||y>H+rr)continue;xb.moveTo(x+rr,y);xb.arc(x,y,rr,0,7)}
-    xb.globalAlpha=focus?0.06:0.92;xb.fillStyle=C.k[b];xb.fill()}
+  for(let b=3;b>=0;b--){if(!statusOn[b])continue;xb.beginPath();for(let i=0;i<n;i++){if(films[i].b!==b||!KON[films[i].tv]||!rateOk(films[i])||!svcOk(films[i])||!yours(films[i]))continue;const x=FX[i],y=FY[i],rr=r*films[i].sz;if(x<-rr||y<-rr||x>W+rr||y>H+rr)continue;xb.moveTo(x+rr,y);xb.arc(x,y,rr,0,7)}
+    xb.globalAlpha=0.92;xb.fillStyle=C.k[b];xb.fill()}
   xb.globalAlpha=1;
-  if(focus){xb.beginPath();for(const f of focus){if(!vis(f))continue;const x=SX(f.x),y=SY(f.yy);if(x<-9||y<-9||x>W+9||y>H+9)continue;xb.moveTo(x+r+0.6,y);xb.arc(x,y,r+0.6,0,7)}xb.fillStyle=C.hot;xb.fill();
-    for(let b=0;b<4;b++){if(!statusOn[b])continue;xb.beginPath();for(const f of focus){if(f.b!==b)continue;const x=SX(f.x),y=SY(f.yy);if(x<-9||y<-9||x>W+9||y>H+9)continue;xb.moveTo(x+r,y);xb.arc(x,y,r,0,7)}xb.fillStyle=C.k[b];xb.fill()}}
   paintLabelList(placeLabels(r),0);
   // keep this frame: during a gesture it is moved and scaled instead of redrawn
   xsn.setTransform(1,0,0,1,0,0);xsn.clearRect(0,0,snap.width,snap.height);xsn.drawImage(cb,0,0);snapT=tf;
@@ -494,8 +506,7 @@ function placeLabels(r){
   const sep=tf.k*s0*SP;setHint(sep>=11);lblK=tf.k;if(sep<11)return [];
   const fs=narrow?11:12;xb.font=`500 ${fs}px Archivo, sans-serif`;
   const cell=fs+4,grid=new Set(),cand=[],out=[];
-  const pool=focus?[...focus]:films;
-  for(const f of pool){if(!vis(f))continue;const x=SX(f.x),y=SY(f.yy);if(x>0&&y>0&&x<W-20&&y<H)cand.push([f,x,y])}
+  for(const f of films){if(!vis(f))continue;const x=SX(f.x),y=SY(f.yy);if(x>0&&y>0&&x<W-20&&y<H)cand.push([f,x,y])}
   cand.sort((a,b)=>b[0].v-a[0].v);
   const max=narrow?120:320;
   for(const [f,x,y] of cand){if(out.length>=max)break;if(f===sel||f===hov)continue;
@@ -613,12 +624,12 @@ function buildGL(T){
   PTEX.forEach(t=>{if(t&&t!=='loading')g.deleteTexture(t)});PTEX.length=0;LOADED.fill(0);
   const n=films.length,G=T?T.ghosts:[],m=n+G.length;ORD=Int32Array.from(films.keys()).sort((a,b)=>films[b].b-films[a].b);   // grey first, owner's films on top
   const rt=new Float32Array(m),kd=new Float32Array(m),posA=new Float32Array(m*2),posB=new Float32Array(m*2),wb=new Float32Array(m*2),bk=new Float32Array(m),sz=new Float32Array(m),rkA=new Float32Array(m),sh=new Float32Array(m);RKB=new Float32Array(m);
-  ORD.forEach((fi,i)=>{const f=films[fi],a=T?T.from(f):[f.x,f.yy];posB[2*i]=f.x;posB[2*i+1]=f.yy;posA[2*i]=a[0];posA[2*i+1]=a[1];wb[2*i]=f.ph;wb[2*i+1]=f.fq;bk[i]=f.b;sz[i]=f.sz;RKB[i]=f.rk;kd[i]=f.tv;rt[i]=rateOf(f);rkA[i]=T?T.rk(f):f.rk;sh[i]=f.ps>=0?Math.floor(f.ps/100):-1});
+  ORD.forEach((fi,i)=>{const f=films[fi],a=T?T.from(f):[f.x,f.yy];posB[2*i]=f.x;posB[2*i+1]=f.yy;posA[2*i]=a[0];posA[2*i+1]=a[1];wb[2*i]=f.ph;wb[2*i+1]=f.fq;bk[i]=f.b;sz[i]=f.sz;RKB[i]=erk(f);kd[i]=f.tv;rt[i]=rateOf(f);rkA[i]=T?T.rk(f):f.rk;sh[i]=f.ps>=0?Math.floor(f.ps/100):-1});
   G.forEach((o,j)=>{const i=n+j;posA[2*i]=posB[2*i]=o.x;posA[2*i+1]=posB[2*i+1]=o.yy;wb[2*i]=o.ph;wb[2*i+1]=o.fq;bk[i]=o.b;sz[i]=o.sz;kd[i]=o.tv;rt[i]=rateOf(o);rkA[i]=0;RKB[i]=1e9;sh[i]=-1});
   // poster buffer: one vertex per poster slot, so poster sheet k is the range [100k, 100k+100)
   PSLOT=[];films.forEach(f=>{if(f.ps>=0)PSLOT[f.ps]=f});const ns=PSLOT.length;
   const ppA=new Float32Array(ns*2),ppB=new Float32Array(ns*2),pwb=new Float32Array(ns*2),pb=new Float32Array(ns),psz=new Float32Array(ns),prkA=new Float32Array(ns).fill(1e9),pcell=new Float32Array(ns),pkd=new Float32Array(ns),prt=new Float32Array(ns);PRKB=new Float32Array(ns).fill(1e9);PFLAG=new Float32Array(ns*2);
-  PSLOT.forEach((f,i)=>{if(!f)return;const a=T?T.from(f):[f.x,f.yy];ppB[2*i]=f.x;ppB[2*i+1]=f.yy;ppA[2*i]=a[0];ppA[2*i+1]=a[1];pwb[2*i]=f.ph;pwb[2*i+1]=f.fq;pb[i]=f.b;psz[i]=f.sz;PRKB[i]=f.rk;pkd[i]=f.tv;prt[i]=rateOf(f);prkA[i]=T?T.rk(f):f.rk;pcell[i]=i%100});
+  PSLOT.forEach((f,i)=>{if(!f)return;const a=T?T.from(f):[f.x,f.yy];ppB[2*i]=f.x;ppB[2*i+1]=f.yy;ppA[2*i]=a[0];ppA[2*i+1]=a[1];pwb[2*i]=f.ph;pwb[2*i+1]=f.fq;pb[i]=f.b;psz[i]=f.sz;PRKB[i]=erk(f);pkd[i]=f.tv;prt[i]=rateOf(f);prkA[i]=T?T.rk(f):f.rk;pcell[i]=i%100});
   FLAG=new Float32Array(m*2);
   // links: film end wobbles with its film, hub end stays put
   const L={now:[],next:[]},hubXY={};hubs.forEach(h=>hubXY[h.type+h.i]=h);
@@ -630,7 +641,7 @@ function buildGL(T){
   LPOS=new Float32Array(nv*2);LD=new Float32Array(nv);
   let v=0;for(const k of ['now','next']){const start=v,a=L[k];
     for(let i=0;i<a.length;i+=2){const f=films[a[i]],h=a[i+1];
-      for(const end of [0,1]){lw[3*v]=f.ph;lw[3*v+1]=f.fq;lw[3*v+2]=end?0:1;lb[v]=f.b;lkd[v]=f.tv;lrt[v]=rateOf(f);lrk[v]=f.rk;LFILM[v]=a[i];LHUB[v]=end?h:null;v++}}
+      for(const end of [0,1]){lw[3*v]=f.ph;lw[3*v+1]=f.fq;lw[3*v+2]=end?0:1;lb[v]=f.b;lkd[v]=f.tv;lrt[v]=rateOf(f);lrk[v]=erk(f);LFILM[v]=a[i];LHUB[v]=end?h:null;v++}}
     LR[k]=[start,v-start]}
   fillLinePos();
   const buf=(g,d,dyn)=>{const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,d,dyn?g.DYNAMIC_DRAW:g.STATIC_DRAW);return b};
@@ -646,6 +657,9 @@ function glTier(old){
   for(let i=0;i<n;i++){const f=films[ORD[i]];A[2*i]=f.ox;A[2*i+1]=f.oy;B[2*i]=f.x;B[2*i+1]=f.yy}
   const set=(g,b,d)=>{g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferSubData(g.ARRAY_BUFFER,0,d)};
   set(GL,GB.posA,A);set(GL,GB.posB,B);set(GL,GB.rkA,RKB);set(GL,GB.prkA,PRKB);
+  // ranks as now filtered: titles off the chosen service fade out as if past the tier's cut
+  for(let i=0;i<n;i++)RKB[i]=erk(films[ORD[i]]);PSLOT.forEach((f,i)=>{if(f)PRKB[i]=erk(f)});set(GL,GB.rkB,RKB);set(GL,GB.prkB,PRKB);
+  {const lr=new Float32Array(LFILM.length);for(let v=0;v<lr.length;v++)lr[v]=erk(films[LFILM[v]]);set(GLL,GB.lrk,lr)}
   const ns=PSLOT.length,PA=new Float32Array(ns*2),PB=new Float32Array(ns*2);
   PSLOT.forEach((f,i)=>{if(!f)return;PA[2*i]=f.ox;PA[2*i+1]=f.oy;PB[2*i]=f.x;PB[2*i+1]=f.yy});set(GL,GB.pposA,PA);set(GL,GB.pposB,PB);
   fillLinePos();set(GLL,GB.lpos,LPOS);set(GLL,GB.ld,LD);
@@ -664,12 +678,8 @@ function needPosters(){
 }
 const postered=f=>f.ps>=0&&LOADED[Math.floor(f.ps/100)]&&rawR()*f.sz>=8.5;
 function glFlags(){
-  if(!GL)return;const hub=glHl||null,fset=focus;
-  if(fset||hub){for(let i=0;i<GLn;i++){const f=films[ORD[i]];
-      if(fset)FLAG[2*i]=fset.has(f)?1:0;
-      FLAG[2*i+1]=!hub?0:hub.type==='p'?(f.p.includes(hub.i)?1:0):(f.m===hub.m?0.38:0)}
-    if(fset){const fi=new Uint8Array(films.length);films.forEach((f,i)=>{if(fset.has(f))fi[i]=1});for(let v=0;v<LFILM.length;v++)LFLAG[v]=fi[LFILM[v]]}}
-  else for(let i=0;i<GLn;i++)FLAG[2*i+1]=0;   // focus cleared: keep the old flags while it fades out
+  if(!GL)return;const hub=glHl||null;
+  for(let i=0;i<GLn;i++){const f=films[ORD[i]];FLAG[2*i+1]=!hub?0:hub.type==='p'?(f.p.includes(hub.i)?1:0):(f.m===hub.m?0.38:0)}
   {const idx=new Map();ORD.forEach((fi,i)=>idx.set(fi,i));const fiOf=new Map(films.map((f,i)=>[f,i]));
    PSLOT.forEach((f,i)=>{if(!f)return;const j=idx.get(fiOf.get(f));PFLAG[2*i]=FLAG[2*j];PFLAG[2*i+1]=FLAG[2*j+1]})}
   GL.bindBuffer(GL.ARRAY_BUFFER,GB.pflag);GL.bufferSubData(GL.ARRAY_BUFFER,0,PFLAG);
@@ -725,7 +735,7 @@ function frame(now){
   {const on=PTR.on&&hov&&!hov.type&&!RM()&&!MORPH.on;
    if(HOV.x!==PTR.x||HOV.y!==PTR.y){HOV.x=PTR.x;HOV.y=PTR.y;if(HOV.s>0.001)moving=true}
    const kk=1-Math.exp(-dt/(on?110:320)),v=HOV.s+((on?1:0)-HOV.s)*kk;HOV.s=Math.abs(v-(on?1:0))<0.003?(on?1:0):v;if(HOV.s!==(on?1:0))moving=true}   // in quickly, out gently: no flicker between titles
-  AN.dim=ease(AN.dim,focus?1:0);['now','next'].forEach((key,i)=>AN.line[i]=ease(AN.line[i],lineOn[key]?1:0));
+  ['now','next'].forEach((key,i)=>AN.line[i]=ease(AN.line[i],lineOn[key]?1:0));
   if(MORPH.on){const p=Math.min(1,(now-MORPH.t0)/(MORPH.d||1000));MORPH.m=d3.easeCubicInOut(p);moving=true;if(p>=1){MORPH.on=false;MORPH.m=1;if(MORPH.c){MORPH.c=false;GLm=GLn;HGHOST=[]}drawBase()}}
   AN.lm=MORPH.on?0:ease(AN.lm,1);
   // the camera follows the picked film to its place in the other country, easing it to the middle of the view
@@ -744,7 +754,16 @@ window.netLens=()=>{const out=[],R=rawR();for(const f of films){if(!vis(f))conti
   let worst=0,pair=null;for(let i=0;i<out.length;i++)for(let j=i+1;j<out.length;j++){const a=out[i],c=out[j],ox=a[3]+c[3]-Math.abs(a[1]-c[1]),oy=a[4]+c[4]-Math.abs(a[2]-c[2]);
     if(ox>0&&oy>0){const fr=ox*oy/(4*Math.min(a[3]*a[4],c[3]*c[4]));if(fr>worst){worst=fr;pair=[a[0],c[0]]}}}
   return {k:+tf.k.toFixed(1),rawR:+R.toFixed(1),lens:+HOV.s.toFixed(2),near:out.length,worst:+worst.toFixed(3),pair,hovScale:hov&&!hov.type?+mgAt(SX(hov.x),SY(hov.yy),1.3*R*hov.sz).toFixed(2):null}};
-window.netState=()=>({hov:hov&&!hov.type?(()=>{const x=SX(hov.x),y=SY(hov.yy),q=rp(x,y);return [hov.id,x+q[0],y+q[1]]})():null,lens:[HOV.x,HOV.y,+HOV.s.toFixed(2)],szk:+AN.szk.toFixed(2),webgl:!!GL,animating:LOOP,films:GLn,drawn:GLm,country:CUR,morph:MORPH.on,k:tf.k,sel:sel&&!sel.type?[sel.id,Math.round(SX(sel.x)),Math.round(SY(sel.yy))]:null,hubs:hubs.map(h=>[h.id,SX(h.x),SY(h.y)])});
+// how well drawn size follows votes: rank correlation over visible titles, and among neighbours where one has at
+// least twice the votes of the other, the share drawn smaller than the less voted one
+window.netCorr=()=>{const V=films.filter(vis),n=V.length,rk=(k)=>{const o=V.map((f,i)=>i).sort((a,b)=>k(V[a])-k(V[b])),r=new Float64Array(n);o.forEach((i,j)=>r[i]=j);return r};
+  const a=rk(f=>f.v),b=rk(f=>f.sz);let sa=0,sb=0,sab=0;for(let i=0;i<n;i++){const x=a[i]-(n-1)/2,y=b[i]-(n-1)/2;sa+=x*x;sb+=y*y;sab+=x*y}
+  const u=0.42*SP*SZT,q=d3.quadtree(V,f=>f.x,f=>f.yy);let pairs=0,inv=0;
+  for(const f of V){const R=4*u*f.sz0;q.visit((nd,x0,y0,x1,y1)=>{if(!nd.length){let d=nd;do{const g=d.data;if(g!==f&&f.v>=2*g.v&&Math.hypot(f.x-g.x,f.yy-g.yy)<R){pairs++;if(f.sz<g.sz)inv++}}while(d=d.next)}return x0>f.x+R||x1<f.x-R||y0>f.yy+R||y1<f.yy-R})}
+  return {visible:n,spearman:+(sab/Math.sqrt(sa*sb||1)).toFixed(3),neighbourPairs:pairs,inverted:+(inv/(pairs||1)).toFixed(3)}};
+window.netOnSvc=id=>{const f=byId.get(id);return !!f&&svcOk(f)};window.netNotOn=()=>films.filter(f=>!svcOk(f)&&f.rk<50)[0].t;
+window.netSize=q=>films.filter(f=>q.includes(f.t)).map(f=>[f.t,f.v,+f.sz0.toFixed(2),+f.sz.toFixed(2)]);
+window.netState=()=>({svc:SVCI>=0?PK[SVCI]:null,tint:glHl?(glHl.id||'combo'):null,visible:films.filter(vis).length,hov:hov&&!hov.type?(()=>{const x=SX(hov.x),y=SY(hov.yy),q=rp(x,y);return [hov.id,x+q[0],y+q[1]]})():null,lens:[HOV.x,HOV.y,+HOV.s.toFixed(2)],szk:+AN.szk.toFixed(2),webgl:!!GL,animating:LOOP,films:GLn,drawn:GLm,country:CUR,morph:MORPH.on,k:tf.k,sel:sel&&!sel.type?[sel.id,Math.round(SX(sel.x)),Math.round(SY(sel.yy))]:null,hubs:hubs.map(h=>[h.id,SX(h.x),SY(h.y)])});
 
 const LOGOS=new Map();
 function drawHubs(cx,t=0){
@@ -803,7 +822,7 @@ function paintOver(t){
     else{xo.beginPath();xo.arc(x,y,(rr*mz+3)*pop+(strong?1:0),0,7);xo.fillStyle=C.k[f.b];xo.fill();xo.lineWidth=2;xo.strokeStyle=C.ink;xo.stroke()}
     const lx=pst?x+pr*0.87+6:x+rr*mz+7,ly=pst?y-pr*1.3+8:y-12;
     xo.font=`600 ${fs}px Archivo, sans-serif`;xo.textAlign='left';xo.textBaseline='middle';xo.lineWidth=5;xo.strokeStyle=C.bg;xo.strokeText(f.t,lx,ly);xo.fillStyle=C.ink;xo.fillText(f.t,lx,ly)};
-  const hub=hov&&hov.type?hov:(sel&&sel.type?sel:null);
+  const hub=hov&&hov.type&&!(hov.type==='p'&&hov.i===SVCI)?hov:null;   // hovering a logo tints its titles; the one shown is not tinted
   const hl=hub||(hov&&!hov.type?COMBOS.get(hov.m):null);
   if(GL){if(hl!==glHl){glHl=hl;glFlags()}}
   else if(hub){const r2=Math.max(r,1.6);xo.beginPath();
@@ -823,7 +842,7 @@ function buildMini(){
   for(const c of [mm,mmImg]){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
   MM={m:Math.min(w/EX.w,h/EX.h)*0.9,w,h};
   const c=mmImg.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
-  for(let b=3;b>=0;b--){if(!statusOn[b])continue;c.fillStyle=C.k[b];c.globalAlpha=0.8;for(const f of films)if(f.b===b&&KON[f.tv]&&rateOk(f))c.fillRect(MX(f.x),MY(f.yy),1,1)}
+  for(let b=3;b>=0;b--){if(!statusOn[b])continue;c.fillStyle=C.k[b];c.globalAlpha=0.8;for(const f of films)if(f.b===b&&KON[f.tv]&&rateOk(f)&&svcOk(f))c.fillRect(MX(f.x),MY(f.yy),1,1)}
   c.globalAlpha=1;c.fillStyle=C.ink;for(const h of hubs)if(h.type==='p'){c.beginPath();c.arc(MX(h.x),MY(h.y),2.5,0,7);c.fill()}
 }
 function drawMini(){
@@ -845,7 +864,8 @@ function drawMini(){
 function pick(e){
   const rc=cb.getBoundingClientRect(),X=e.clientX-rc.left,Y=e.clientY-rc.top;
   for(const h of hubs)if(Math.hypot(SX(h.x)-X,SY(h.y)-Y)<=hubR(h)+(coarse?16:10))return h;
-  // generous: at least 16 px (26 on touch), and a whole poster once posters show (a poster is up to 2.6 radii tall)
+  // generous: at least 16 px (26 on touch), and a whole poster once posters show (a poster is up to 2.6 radii tall).
+  // With a service picked (or highlighted), only its titles answer: the faded ones cannot be hovered or clicked.
   const sx=(tf.invertX(X)-W/2)/s0+EX.cx,sy=(tf.invertY(Y)-H/2)/s0+EX.cy,rad=Math.max(coarse?26:16,dotR()+10,rawR()*2.4)/(s0*tf.k);
   let best=null,bd=Infinity;const k=s0*tf.k,R=rad+repR()*0.1/k;   // search wider by the lens push, then measure to where each title is drawn
   qt.visit((n,x0,y0,x1,y1)=>{if(!n.length){let d=n;do{const f=d.data;if(vis(f)){const fx=SX(f.x),fy=SY(f.yy),q=rp(fx,fy),dd=Math.hypot(fx+q[0]-X,fy+q[1]-Y)/k;if(dd<rad&&dd<bd){best=f;bd=dd}}}while(d=d.next)}
@@ -925,6 +945,7 @@ fbtn.addEventListener('click',()=>openFilters(fpanel.hidden));
 document.addEventListener('pointerdown',e=>{if(!fpanel.hidden&&!e.target.closest('.fwrap'))openFilters(false)});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!fpanel.hidden){e.stopImmediatePropagation();openFilters(false);fbtn.focus()}},true);
 function syncBadge(){const n=(RMIN?1:0)+(KON[0]&&KON[1]?0:1)+(TIER?1:0)+($('#hp').value!==''?1:0)+(MINEI.size?1:0);$('#fbadge').textContent=n||'';
+  $('#freset').hidden=!n&&statusOn.every(v=>v);
   fbtn.setAttribute('aria-label',n?`Filters, ${n} on`:'Filters')}
 function syncMine(){
   document.querySelectorAll('#mine button').forEach(b=>b.setAttribute('aria-pressed',MINEI.has(+b.dataset.i)));
@@ -938,6 +959,15 @@ function setMine(){MINEI=new Set(PK.map((k,i)=>MINE.has(k)?i:-1).filter(i=>i>=0)
   syncMine();glMine();renderCard();crossfade(drawBase);drawOver()}
 $('#mine').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=PK[+b.dataset.i];MINE.has(k)?MINE.delete(k):MINE.add(k);setMine()});
 $('#mineclr').addEventListener('click',()=>{for(const k of PK)MINE.delete(k);setMine()});
+// back to the plain map: every filter in the panel and the status chips below
+function resetFilters(){
+  KON=[1,1];RMIN=0;statusOn.fill(true);MINE.clear();$('#hp').value='';if(sel&&sel.type)sel=null;
+  try{localStorage.setItem('smap-kind',0);localStorage.setItem('smap-rate',0)}catch(e){}
+  syncKind();syncRate();syncChips();applyFocus();setMine();
+  hov=null;if(!films.length)return;
+  if(TIER!==0)setTier(0);else{refilter();crossfade(drawBase);drawOver()}
+  renderCard();buildMini();syncBadge();lineKey='';dirty=true}
+$('#freset').addEventListener('click',resetFilters);
 
 const rlabel=r=>r?(r%1?r.toFixed(1):r)+'+':'Any';
 function syncRate(){const sl=$('#rmin');if(+sl.value!==RMIN)sl.value=RMIN;$('#rval').textContent=rlabel(RMIN);sl.setAttribute('aria-valuetext',RMIN?`${RMIN} or more`:'Any rating');
@@ -949,12 +979,12 @@ let rateRaf=0;$('#rmin').addEventListener('input',e=>{const r=+e.target.value;$(
 
 // ---------- card ----------
 function setHash(h){try{history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}}
-function selectFilm(f,fly){if(!f)return;if(!KON[f.tv])setKind(0);if(!rateOk(f))setRate(0);if(f.rk>=TIER_N[TIER])setTier(TIER_N.findIndex(n=>f.rk<n));if(!vis(f)){statusOn[f.b]=true;syncChips();buildMini()}sel=f;setHash('film-'+f.id);renderCard();drawBase();drawOver();animateSel();if(fly)flyTo(f.x,f.yy,Math.max(tf.k,16/(s0*SP)))}
+function selectFilm(f,fly){if(!f)return;if(!KON[f.tv])setKind(0);if(!rateOk(f))setRate(0);if(f.rk>=TIER_N[TIER])setTier(TIER_N.findIndex(n=>f.rk<n));if(!svcOk(f)){$('#hp').value='';applyFocus()}if(!vis(f)){statusOn[f.b]=true;syncChips();buildMini()}sel=f;setHash('film-'+f.id);renderCard();drawBase();drawOver();animateSel();if(fly)flyTo(f.x,f.yy,Math.max(tf.k,16/(s0*SP)))}
 function clearSel(){sel=null;setHash('');$('#hp').value='';applyFocus();renderCard();drawOver()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sel&&document.activeElement!==q)clearSel()});
 function selectHub(h){if(sel===h){clearSel();goTo(d3.zoomIdentity,650);return}sel=h;setHash('');
   $('#hp').value=h.i;
-  applyFocus();renderCard();drawOver();if(focus)fitFilms([...focus])}
+  applyFocus();renderCard();drawOver();fitFilms(films.filter(vis))}
 const sameRoute=f=>{
   const pool=films.filter(x=>x!==f&&vis(x)&&(f.st==='licensed'&&f.n>=0?x.st==='licensed'&&x.n===f.n&&x.p.some(p=>f.p.includes(p)):x.m===f.m));
   return {list:pool.sort((a,b)=>b.v-a.v).slice(0,6),n:pool.length,
@@ -1030,21 +1060,20 @@ sug.addEventListener('mousedown',e=>{const li=e.target.closest('li[data-i]');if(
 q.addEventListener('blur',()=>setTimeout(()=>sug.classList.remove('on'),150));
 function choose(f){if(!f)return;sug.classList.remove('on');q.value=f.t;selectFilm(f,true);q.blur()}
 
-// ---------- highlight filters ----------
-function applyFocus(extra){
-  const p=$('#hp').value;
-  if(extra){focus=new Set(films.filter(extra.fn));focusLabel=extra.label}
-  else if(p===''){focus=null;focusLabel=''}
-  else{focus=new Set(films.filter(f=>f.p.includes(+p)));focusLabel=PN[+p]}
-  $('#hp').classList.toggle('on',p!=='');syncBadge();
-  crossfade(drawBase);drawOver();
+// ---------- one service ----------
+// Showing one service filters the map like the other filters: the rest fade away, nothing is tinted.
+function applyFocus(){
+  const p=$('#hp').value,i=p===''?-1:+p;
+  $('#hp').classList.toggle('on',i>=0);
+  if(i!==SVCI){SVCI=i;if(sel&&!sel.type&&!vis(sel)){sel=null;setHash('')}hov=null;if(films.length){refilter();lineKey='';dirty=true}}
+  syncBadge();crossfade(drawBase);drawOver();
 }
-['#hp'].forEach(s=>$(s).addEventListener('input',()=>{if(sel&&sel.type)sel=null;applyFocus();renderCard();drawOver();if(focus)fitFilms([...focus]);else goTo(d3.zoomIdentity,650)}));
+$('#hp').addEventListener('input',()=>{if(sel&&sel.type)sel=null;applyFocus();renderCard();drawOver();if(SVCI>=0)fitFilms(films.filter(vis));else goTo(d3.zoomIdentity,650)});
 for(const [id,key] of [['#tnow','now'],['#tnext','next']])$(id).addEventListener('click',e=>{lineOn[key]=!lineOn[key];e.currentTarget.setAttribute('aria-pressed',lineOn[key]);crossfade(drawBase);drawOver()});
 function syncChips(){document.querySelectorAll('.schip').forEach(b=>b.setAttribute('aria-pressed',statusOn[+b.dataset.b]))}
 $('#stchips').addEventListener('click',e=>{const b=e.target.closest('.schip');if(!b)return;const i=+b.dataset.b;
   if(statusOn[i]&&statusOn.filter(Boolean).length===1)return; // keep at least one status visible
-  statusOn[i]=!statusOn[i];syncChips();refilter();if(sel&&!sel.type&&!vis(sel)){sel=null;setHash('');renderCard()}hov=null;buildMini();crossfade(drawBase);drawOver()});
+  statusOn[i]=!statusOn[i];syncChips();syncBadge();refilter();if(sel&&!sel.type&&!vis(sel)){sel=null;setHash('');renderCard()}hov=null;buildMini();crossfade(drawBase);drawOver()});
 
 async function getData(c,prog){if(DATA[c])return DATA[c];
   const res=await fetch(COUNTRIES[c].base+'data.json');if(!res.ok)throw new Error(res.status);
@@ -1075,18 +1104,18 @@ async function switchCountry(c){
   btn.textContent=label;btn.removeAttribute('aria-busy');btn.title='';
   if(MORPH.on){MORPH.on=false;MORPH.m=1}
   align(d);
-  const oldBy=byId,oldTop=TIER_N[TIER],oldHubs=hubs,hp=$('#hp').value,hpKey=hp===''?null:PK[+hp],
+  const oldBy=byId,oldTop=TIER_N[TIER],oldHubs=hubs,hp=$('#hp').value,hpKey=hp===''?null:PK[+hp],oldSv=SVCI,oldOk=o=>oldSv<0||o.p.includes(oldSv),
         selId=sel&&!sel.type?sel.id:null,selT=selId!=null?sel.t:'',selKey=sel&&sel.type==='p'?PK[sel.i]:null;
   CUR=c;D=d;decode();
   // a picked film stays in view: open the tier and status it is in here
   const sf=selId!=null?byId.get(selId):null;
   if(sf){if(sf.rk>=TIER_N[TIER]){TIER=TIER_N.findIndex(n=>sf.rk<n);try{localStorage.setItem('smap-tier',TIER)}catch(e){}}if(!statusOn[sf.b])statusOn[sf.b]=true;if(!KON[sf.tv])KON=[1,1];if(!rateOk(sf))RMIN=0}
-  setupCountry();syncKind();syncRate();applyTier();
+  setupCountry();SVCI=hpKey==null?-1:PK.indexOf(hpKey);if(sf&&!svcOk(sf))SVCI=-1;syncKind();syncRate();applyTier();
   for(const f of films){const o=oldBy.get(f.id);f.ox=o?o.x:f.x;f.oy=o?o.yy:f.yy}
   for(const h of hubs){const o=oldHubs.find(x=>x.type===h.type&&x.id===h.id);h.ox=o?o.x:null;h.oy=o?o.y:null}
-  const ghosts=[];if(!RM())for(const o of oldBy.values())if(o.rk<oldTop&&!byId.has(o.id))ghosts.push(o);
+  const ghosts=[];if(!RM())for(const o of oldBy.values())if(o.rk<oldTop&&oldOk(o)&&!byId.has(o.id))ghosts.push(o);
   HGHOST=RM()?[]:oldHubs.filter(o=>!hubs.some(h=>h.type===o.type&&h.id===o.id));
-  if(GL){buildGL({ghosts,from:f=>[f.ox,f.oy],rk:f=>{const o=oldBy.get(f.id);return o?o.rk:1e9}});glHl=undefined;
+  if(GL){buildGL({ghosts,from:f=>[f.ox,f.oy],rk:f=>{const o=oldBy.get(f.id);return o&&oldOk(o)?o.rk:1e9}});glHl=undefined;
     MORPH={on:!RM(),t0:performance.now(),a:oldTop,m:RM()?1:0,d:1700,c:!RM()};AN.lm=0;if(RM())GLm=GLn}
   else HGHOST=[];
   // keep what was picked when the other country has it too
@@ -1095,7 +1124,7 @@ async function switchCountry(c){
   else if(selId!=null)toast(`${selT} isn't on any of these services in ${CN}`);
   const ki=k=>k==null?-1:PK.indexOf(k);
   if(ki(selKey)>=0)sel=hubs.find(h=>h.type==='p'&&h.i===ki(selKey));
-  $('#hp').value=ki(hpKey)>=0?ki(hpKey):'';
+  $('#hp').value=SVCI>=0?SVCI:'';
   setHash(sel&&!sel.type?'film-'+sel.id:'');
   try{localStorage.setItem('smap-country',c)}catch(e){}
   applyFocus();renderCard();buildMini();drawBase();drawOver();

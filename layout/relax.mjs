@@ -3,7 +3,7 @@
 // the largest rectangle means each one only checks its neighbours, so 40,000 titles take a few seconds.
 // An overlapping pair moves apart along the axis that frees it sooner; the bigger one moves less.
 // The page carries a copy of this function (relaxRects in site/index.html): keep the two the same.
-export function relaxRects(x, y, hw, hh, { iters = 80, pull = 0.06, free = 12, tol = 0.03 } = {}) {
+export function relaxRects(x, y, hw, hh, { iters = 80, pull = 0.06, free = 12, tol = 0.03, mob = null } = {}) {
   const n = x.length, bx = Float64Array.from(x), by = Float64Array.from(y);
   let mw = 0, mh = 0;
   for (let i = 0; i < n; i++) { if (hw[i] > mw) mw = hw[i]; if (hh[i] > mh) mh = hh[i]; }
@@ -30,7 +30,9 @@ export function relaxRects(x, y, hw, hh, { iters = 80, pull = 0.06, free = 12, t
           const dx = x[i] - x[j], dy = y[i] - y[j];
           const ox = hw[i] + hw[j] - Math.abs(dx); if (ox <= 0) continue;
           const oy = hh[i] + hh[j] - Math.abs(dy); if (oy <= 0) continue;
-          const ai = hw[i] * hh[i], aj = hw[j] * hh[j], wi = aj / (ai + aj), wj = 1 - wi;
+          // mob[i] (default 1): how freely a rectangle moves; a pinned one (low mob) leaves most of the move to the other
+          const mi = mob ? mob[i] : 1, mj = mob ? mob[j] : 1, ai = hw[i] * hh[i] * mj, aj = hw[j] * hh[j] * mi;
+          const wi = ai + aj > 0 ? aj / (ai + aj) : 0.5, wj = 1 - wi;
           if (ox / (hw[i] + hw[j]) < oy / (hh[i] + hh[j])) {
             const s = dx > 0 || (dx === 0 && i < j) ? 1 : -1;
             x[i] += s * ox * wi; x[j] -= s * ox * wj;

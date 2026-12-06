@@ -16,19 +16,19 @@
    "skyshowtime"
   ],
   "w": {
-   "netflix": 0.1725,
-   "prime": 0.1564,
-   "disney": 0.2292,
-   "hbomax": 0.061,
-   "movistar": 0.1488,
-   "skyshowtime": 0.0701,
-   "filmin": 0.1619,
-   "appletv": 0.0396,
-   "atresplayer": 0.0475,
-   "rtve": 0.0439,
-   "flixole": 0.0477,
-   "mubi": 0.0327,
-   "pluto": 0.0179
+   "netflix": 0.1719,
+   "prime": 0.1554,
+   "disney": 0.2309,
+   "hbomax": 0.0622,
+   "movistar": 0.1485,
+   "skyshowtime": 0.0698,
+   "filmin": 0.1521,
+   "appletv": 0.0384,
+   "atresplayer": 0.043,
+   "rtve": 0.0408,
+   "flixole": 0.0401,
+   "mubi": 0.0306,
+   "pluto": 0.015
   }
  },
  "fr": {
@@ -49,20 +49,20 @@
    "tf1"
   ],
   "w": {
-   "netflix": 0.1841,
-   "prime": 0.1736,
-   "disney": 0.2246,
-   "canal": 0.0884,
-   "hbomax": 0.1388,
-   "paramount": 0.0847,
-   "appletv": 0.0386,
-   "tf1": 0.0548,
-   "m6": 0.0463,
-   "arte": 0.024,
-   "mubi": 0.0411,
-   "lacinetek": 0.0184,
-   "sooner": 0.0645,
-   "pluto": 0.0207
+   "netflix": 0.181,
+   "prime": 0.1625,
+   "disney": 0.2267,
+   "canal": 0.0881,
+   "hbomax": 0.1403,
+   "paramount": 0.0843,
+   "appletv": 0.038,
+   "tf1": 0.0449,
+   "m6": 0.0425,
+   "arte": 0.0186,
+   "mubi": 0.0406,
+   "lacinetek": 0.0185,
+   "sooner": 0.0632,
+   "pluto": 0.0187
   }
  }
 }

@@ -36,12 +36,14 @@ Series are rounded squares, films round dots. The **Filters** button holds the r
 short on a phone: Films / Series, a minimum TMDB rating slider (titles with fewer than 50 votes count
 as unrated), how many titles to draw, **My services** (tick the services you pay for: everything else
 fades, cards say whether you can watch a title and what adding a service would bring; remembered by
-service key, so Netflix ticked in Spain is ticked in France), and highlight one service.
+service key, so Netflix ticked in Spain is ticked in France), and show one service (also by clicking its
+logo: only its titles stay, untinted; **Reset all filters** clears everything).
 Films are drawn with WebGL, each with its own gentle wobble (still when the system asks for reduced
 motion; plain canvas drawing if WebGL is unavailable). The fewer titles the filters leave, the bigger
 they are drawn (up to 3x), and they move apart to make room; under the pointer a lens magnifies the
 nearest posters and eases their neighbours aside. Posters never cover one another: where a crowd is
-still too tight, a poster shrinks just enough to clear its neighbours. Filters also redraw the ring:
+still too tight, a less voted poster shrinks just enough to clear its more voted neighbours, so size
+keeps ranking votes. Filters also redraw the ring:
 each service gets room for the titles it still shows and the ring draws in to fit them, so services
 glide closer with their titles (worked out for both countries at once, from the same rule as the
 build, so shared services still keep one place; the page fetches the other country quietly after
@@ -92,9 +94,13 @@ Needs Python 3.11+ and Node 18+ (`npm install` once, for the layout).
    `data/ring-plan.json`, France keeps the shared services in Spain's round order, and between two
    shared services the gap is as wide as the country needing most room there. Each film is pulled toward the services it is on, so films on
    exactly the same services form one blob (between those services when there are several). More
-   popular films (TMDB votes) get bigger dots and more room. d3-force runs at build time, seeded
+   popular films (TMDB votes) get bigger dots and more room: size runs from 0.25x for a title nobody
+   voted on to 2x at 30,000 votes, one steep curve for every title, so more votes always means bigger
+   and the long tail of obscure titles leaves room for the known ones. d3-force runs at build time, seeded
    with last week's positions so films stay put; a new ring order means a fresh layout. A last pass
-   (`layout/relax.mjs`) moves films apart until their posters are clear of one another.
+   (`layout/relax.mjs`) moves films apart until their posters are clear of one another. Films repel
+   one another as circles as tall as their posters, and the full map packs them a little looser, so
+   few are left touching and size rarely has to give.
 6. **Film sheets** (`smap/site.py`): poster, rating, runtime, country, director, cast and genre for
    each film's card, in 64 small files the page fetches on demand. Posters of the 6,000 most-voted
    films are packed 100 to a JPEG in `site/posters/` (the page can only show images it ships).

@@ -25,7 +25,8 @@ const plats = D.platforms.filter((p) => p.n > 0); // ring order chosen by the bu
 // largest share of film area in any tier, so all tiers get the same angles: the page draws one set of
 // services). Two neighbours are as far apart as their blobs need, plus a small gap for the logos.
 const PR = 0.42 * FILM_R * 2, MARGIN = 1.06, PW = 0.865 * PR * MARGIN, PH = 1.3 * PR * MARGIN;
-const area = (f) => (4 * PW * PH * (f.s || 1) ** 2) / 0.75;   // a film's poster, packed at about 75%
+const PACK = D.pack || 0.75;   // how tightly posters pack in a blob: the full map needs looser, or posters must shrink
+const area = (f) => (4 * PW * PH * (f.s || 1) ** 2) / PACK;
 // a service's blob: the films only on it, and half of each shared film split between its services
 const blob = plats.map((p) => Math.sqrt(D.films.reduce((a, f) => a + (f.p.length === 1 && f.p[0] === p.id ? area(f)
   : f.p.length > 1 && f.p.includes(p.id) ? area(f) / f.p.length / 2 : 0), 0) / Math.PI));
@@ -50,9 +51,13 @@ plats.forEach((p, i) => {
   hubs.push(h); byId["p:" + p.id] = h;
 });
 
+// Titles the other country shows on exactly the same services (D.anchor, at ring radius D.norm) are pinned
+// where they are there, so switching country leaves them in place; the rest settle round them. (Posters are a
+// little bigger or smaller here, so pinned ones may touch: the page shrinks them just enough.)
+const ak = RP / (D.norm || 1), anchor = D.anchor || {};
 let seeded = 0;
 const fnodes = D.films.map((f) => {
-  const prev = D.prev[String(f.id)];
+  const an = anchor[String(f.id)], prev = an ? [an[0] * ak, an[1] * ak] : D.prev[String(f.id)];
   const hs = f.p.map((p) => byId["p:" + p]).filter(Boolean);
   let x, y;
   if (prev) { [x, y] = prev; seeded++; }
@@ -60,7 +65,7 @@ const fnodes = D.films.map((f) => {
     x = hs.reduce((s, h) => s + h.fx, 0) / hs.length + (rand(f.id) - 0.5) * 80 * S;
     y = hs.reduce((s, h) => s + h.fy, 0) / hs.length + (rand(f.id + 0.5) - 0.5) * 80 * S;
   }
-  return { id: f.id, x, y, f };
+  return an ? { id: f.id, x, y, f, an: true, fx: x, fy: y } : { id: f.id, x, y, f };
 });
 
 const links = [];
@@ -74,14 +79,15 @@ const sim = forceSimulation([...hubs, ...fnodes])
   .alpha(warm ? 0.25 : 1)
   .force("link", forceLink(links).distance(80 * S).strength((l) => (0.4 / l.w) * (0.3 + 1.4 * l.q)))
   .force("charge", forceManyBody().strength((n) => (n.type ? 0 : -4)).distanceMax(110 * Math.sqrt(S)).theta(1.2))
-  .force("collide", forceCollide((n) => (n.type ? 60 * Math.sqrt(S) : FILM_R * (n.f.s || 1))).iterations(2))
+  // a poster is taller than wide: a circle its half height round it keeps posters stacked above one another apart
+  .force("collide", forceCollide((n) => (n.type ? 60 * Math.sqrt(S) : PH * (n.f.s || 1))).iterations(3))
   .stop();
 const ticks = warm ? 120 : 320;
 for (let i = 0; i < ticks; i++) sim.tick();
 
 const xs = Float64Array.from(fnodes, (n) => n.x), ys = Float64Array.from(fnodes, (n) => n.y);
 const left = relaxRects(xs, ys, Float64Array.from(fnodes, (n) => PW * (n.f.s || 1)),
-  Float64Array.from(fnodes, (n) => PH * (n.f.s || 1)), { iters: 150, pull: 0.02, free: 30 });
+  Float64Array.from(fnodes, (n) => PH * (n.f.s || 1)), { iters: 150, pull: 0.02, free: 30, mob: Float64Array.from(fnodes, (n) => (n.an ? 0.02 : 1)) });
 fnodes.forEach((n, i) => { n.x = xs[i]; n.y = ys[i]; });
 
 const films = {};

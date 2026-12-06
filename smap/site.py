@@ -169,14 +169,21 @@ def ensure_logos(log):
 
 
 def dot_size(votes):
-    """Dot size from popularity (TMDB vote count): 0.75x for unknown films up to 2x for the most voted.
+    """Dot size from popularity (TMDB vote count): 0.25x for a film nobody has voted on, rising steeply to 2x at
+    30,000 votes, so size always ranks votes and the long tail of obscure titles leaves room for the known ones.
     The page uses the same formula; the layout gives bigger dots more room."""
     import math
-    return round(min(2.0, max(0.75, 0.75 + 0.28 * math.log10(1 + votes))), 3)
+    return round(SIZE_LO + (2 - SIZE_LO) * min(1.0, math.log10(1 + votes) / math.log10(1 + SIZE_TOP)) ** SIZE_K, 3)
+
+
+SIZE_LO, SIZE_TOP, SIZE_K = 0.25, 30000, 1.5  # the page's SZ_LO, SZ_TOP, SZ_K
+# how tightly posters pack round their services: the full map is so crowded that at 75% a poster
+# would have to shrink below its less voted neighbours to clear them
+PACK = {"all": 0.6}
 
 
 TIERS = [("all", None), ("5000", 5000), ("1000", 1000)]  # each tier gets its own layout on the same ring
-LAYOUT_V = 3  # bump when the ring geometry changes: last week's positions then no longer fit, so lay out afresh
+LAYOUT_V = 6  # bump when the ring geometry changes: last week's positions then no longer fit, so lay out afresh
 NORM = 10000  # positions are sent with the ring at radius 10,000, so every tier shares one coordinate space
 
 
@@ -204,6 +211,25 @@ def ring_shares(rk, order):
     return {k: round(v, 4) for k, v in best.items()}
 
 
+def reference_places(films):
+    """Where Spain's map puts each title that is on exactly the same services here, per tier, at ring radius NORM:
+    the layout holds them there so switching country leaves them in place (the services are already shared)."""
+    ref = ROOT / "site" / "data.json"
+    if not ref.exists():
+        return {}
+    d = json.loads(ref.read_text())
+    keys = [p[0] for p in d["platforms"]]
+    here = {f["id"]: sorted(f["platforms"]) for f in films}
+    rows = d["films"]
+    same = {r[0] for r in rows if r[0] in here and here[r[0]] == sorted(k for i, k in enumerate(keys) if r[5] >> i & 1)}
+    out = {"all": {str(r[0]): [r[10], r[11]] for r in rows if r[0] in same}}
+    rk = sorted(rows, key=lambda r: (-r[12], r[0]))
+    for t in d.get("tiers", []):
+        name = str(t["n"])
+        out[name] = {str(r[0]): [t["xy"][2 * i], t["xy"][2 * i + 1]] for i, r in enumerate(rk[:t["n"]]) if r[0] in same}
+    return out
+
+
 def layout(films, pkeys, log):
     """Run d3-force in Node (layout/layout.mjs) once per tier. Services go round a ring in the order that keeps
     services sharing films close (smap/ring.py). Last week's positions seed each run so films stay put,
@@ -227,6 +253,7 @@ def layout(films, pkeys, log):
     # last week's positions seed the layout only while the services stay where they were
     old = prev.get("angles") or {}
     same = prev.get("order") == order and prev.get("v") == LAYOUT_V and all(abs(old.get(k, 9) - a) < 0.05 for k, a in ang.items())
+    anchors = reference_places(films) if COUNTRY != "es" else {}
     out, cache = {}, {"order": order, "v": LAYOUT_V, "angles": ang, "tiers": {}}
     for name, n in TIERS:
         sub = rk if n is None else rk[:n]
@@ -235,7 +262,7 @@ def layout(films, pkeys, log):
             "platforms": [{"id": k, "n": sum(1 for f in films if k in f["platforms"]), "w": share[k]} for k in order],
             "films": [{"id": f["id"], "p": f["platforms"], "s": dot_size(f.get("votes") or 0),
                        "q": round(math.log10(1 + (f.get("votes") or 0)) / top, 3)} for f in sub],
-            "prev": seed, "angles": ang,
+            "prev": seed, "angles": ang, "anchor": anchors.get(name, {}), "norm": NORM, "pack": PACK.get(name, 0.75),
         }
         tmp_in, tmp_out = DATA / "layout-in.json", DATA / "layout-out.json"
         tmp_in.write_text(json.dumps(inp))
