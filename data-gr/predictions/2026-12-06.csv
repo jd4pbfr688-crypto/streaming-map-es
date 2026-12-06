@@ -2216,7 +2216,6 @@ tmdb_id,status,next,conf
 852721,home,disney,high
 852724,home,disney,high
 857702,home,disney,high
-857800,exclusive,netflix,medium
 858016,home,hbomax,high
 858058,original,prime,high
 860508,exclusive,netflix,medium
@@ -2317,7 +2316,6 @@ tmdb_id,status,next,conf
 948713,licensed,plex,low
 949716,exclusive,netflix,medium
 949838,exclusive,netflix,medium
-950387,exclusive,netflix,medium
 950396,exclusive,appletv,medium
 956842,original,appletv,high
 959130,home,hbomax,high

@@ -4690,7 +4690,6 @@ tmdb_id,status,next,conf
 1123521,home,hbomax,high
 1124566,licensed,arte,low
 1124619,exclusive,prime,medium
-1124620,exclusive,netflix,medium
 1124838,exclusive,netflix,medium
 1125257,home,disney,high
 1126538,home,disney,high
@@ -4785,7 +4784,6 @@ tmdb_id,status,next,conf
 1179244,home,canal,high
 1180199,original,netflix,high
 1180831,exclusive,netflix,medium
-1181161,exclusive,netflix,medium
 1181540,exclusive,prime,medium
 1181623,home,hbomax,high
 1182265,home,canal,high
@@ -4906,7 +4904,6 @@ tmdb_id,status,next,conf
 1234821,exclusive,netflix,medium
 1235192,exclusive,prime,medium
 1235304,licensed,prime,low
-1235610,exclusive,netflix,medium
 1235619,licensed,m6,low
 1235749,home,disney,high
 1236045,exclusive,netflix,medium
@@ -8333,7 +8330,6 @@ tmdb_id,status,next,conf
 100096870,original,netflix,high
 100096896,licensed,prime,low
 100096989,original,netflix,high
-100096997,original,netflix,high
 100097009,original,netflix,high
 100097015,licensed,prime,low
 100097062,original,netflix,high

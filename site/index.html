@@ -1241,7 +1241,7 @@ function suggest(){const t=fold(q.value);
     for(const e of PIX){const r=rank(e.k,t,w);if(r>=0&&r<=2)ppl.push({...e,r})}ppl.sort((a,b)=>a.r-b.r||b.c-a.c);ppl.length=Math.min(ppl.length,hits.length&&hits[0].r<1?2:3)}
   else if(t.length>=3&&!PEOPLE[CUR]){const c=CUR;loadPeople(c).then(n=>{if(n&&c===CUR&&document.activeElement===q)suggest()})}
   const top=[...ppl.map(p=>({p})),...hits.slice(0,8-ppl.length)];sugItems=top.map(h=>h.p?{person:h.p.n}:h.f);sugAt=-1;
-  const role=p=>p.d*2>p.c?(p.d===p.c?'director':'director, actor'):'actor';
+  const role=p=>p.d===p.c?'director':p.d?'director, actor':'actor';
   sug.innerHTML=top.length?top.map((h,i)=>h.p?`<li role="option" id="sg${i}" data-i="${i}" aria-selected="false" class="sp">${esc(h.p.n)} <small>${role(h.p)} · ${fmt(h.p.c)} titles here</small></li>`:`<li role="option" id="sg${i}" data-i="${i}" aria-selected="false">${esc(h.f.t)} <small>${h.via?esc('“'+h.via+'” · '):''}${esc(h.f.y)}${h.f.tv?' · series':''} · ${esc(h.f.p.map(p=>PN[p]).join(', '))}</small></li>`).join(''):`<li aria-disabled="true">Nothing with that title in ${esc(CN)}</li>`;
   sug.classList.add('on');q.setAttribute('aria-expanded','true')}
 q.addEventListener('focus',()=>loadNames(CUR));   // people.json is bigger: fetched once three letters are typed, or a name is clicked
