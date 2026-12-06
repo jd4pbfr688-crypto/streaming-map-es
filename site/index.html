@@ -818,7 +818,7 @@ function drawCombos(cx,boxes){
 }
 let animT0=0,animRaf=0,hovT0=0;
 // rest the pointer on a poster and it grows: after GROW_WAIT ms it eases up to a big card, drawn over everything
-const GROW_WAIT=350,GROW_DUR=280;let GROWR=null,growRaf=0;
+const GROW_WAIT=800,GROW_DUR=450;let GROWR=null,growRaf=0;
 const growK=now=>{const u=(now-hovT0-GROW_WAIT)/GROW_DUR;return u<=0?0:RM()?1:d3.easeCubicOut(Math.min(1,u))};
 const inGrow=()=>GROWR&&PTR.on&&PTR.x>=GROWR[0]&&PTR.x<=GROWR[2]&&PTR.y>=GROWR[1]&&PTR.y<=GROWR[3];
 function growLoop(){cancelAnimationFrame(growRaf);GROWR=null;if(!hov||hov.type)return;const t0=hovT0,go=()=>{drawOver();if(hov&&hovT0===t0&&performance.now()-t0<GROW_WAIT+GROW_DUR+60)growRaf=requestAnimationFrame(go)};growRaf=requestAnimationFrame(go)}
