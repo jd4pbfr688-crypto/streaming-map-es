@@ -46,6 +46,7 @@ def build_site(day, log=print):
 
     slots = write_sheets(films, meta, log)
     write_names(films, meta, log)
+    write_people(films, meta, log)
     studios, si = [], {}
     rows = []
     for f in films:
@@ -96,6 +97,31 @@ def fold(s):
     punctuation as spaces (the page folds titles and what is typed the same way)."""
     s = unicodedata.normalize("NFD", s.lower()).replace("ς", "σ")
     return " ".join(re.sub(r"[^\w]+|_", " ", "".join(c for c in s if not unicodedata.combining(c))).split())
+
+
+def directors(m, cr):
+    """A film's directors, or a series' creators (TMDB's credits list no directors for a series)."""
+    return (cr or {}).get("d") or m.get("directors") or []
+
+
+def write_people(films, meta, log):
+    """site/people.json: {name: [film ids]} for every director, series creator and top-billed actor (CAST_N a
+    film, from data/credits.jsonl) with at least two titles in this country. A negative id is a title the person
+    directed or created. The page fetches it when a name is clicked or the search box is used; a person with one
+    title here needs no entry (their one title is the film the name was clicked on)."""
+    credits = store.load(store.CREDITS, "id")
+    people = defaultdict(list)
+    for f in sorted(films, key=lambda f: -(f.get("votes") or 0)):
+        i, m, cr = f["id"], meta.get(f["id"]) or {}, credits.get(f["id"]) or {}
+        made = directors(m, cr)
+        for n in made:
+            people[n].append(-i)
+        for n in cr.get("c") or m.get("cast") or []:
+            if n not in made:
+                people[n].append(i)
+    out = {n: ids for n, ids in sorted(people.items()) if len(ids) > 1}
+    (SITE / "people.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
+    log(f"Wrote {SITE.name}/people.json ({(SITE / 'people.json').stat().st_size // 1024} KB, {len(out)} people)")
 
 
 LANG_OF = {"es": "es", "fr": "fr", "gr": "el"}   # the language each country's TMDB titles are in
@@ -150,11 +176,13 @@ def write_sheets(films, meta, log):
         add_posters(index, new, meta, log)
     add_hd_posters(index, meta, log)
     shards = [{} for _ in range(SHARDS)]
+    credits = store.load(store.CREDITS, "id")
     for f in films:
         m = meta.get(f["id"], {})
         shards[f["id"] % SHARDS][f["id"]] = [
             m.get("original_title") if m.get("original_title") != m.get("title") else "",
-            m.get("runtime") or 0, m.get("countries") or [], m.get("directors") or [], m.get("cast") or [],
+            m.get("runtime") or 0, m.get("countries") or [], directors(m, credits.get(f["id"])),
+            (credits.get(f["id"]) or {}).get("c") or m.get("cast") or [],
             m.get("genres") or [], m.get("rating") or 0, m.get("votes") or 0,
             [index[f["id"]] // PER_SHEET, index[f["id"]] % PER_SHEET] if f["id"] in index else None]
         if m.get("seasons"):

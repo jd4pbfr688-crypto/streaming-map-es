@@ -8,7 +8,7 @@ import json, os, threading, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 
-from .config import TMDB_API, REGION, LANGUAGE, PLATFORMS, PROVIDER_TO_PLATFORM, MONETIZATION, TV_OFFSET, is_tv
+from .config import TMDB_API, REGION, LANGUAGE, PLATFORMS, PROVIDER_TO_PLATFORM, MONETIZATION, TV_OFFSET, CAST_N, is_tv
 
 _TOKEN = os.environ.get("TMDB_TOKEN")
 _lock = threading.Lock()
@@ -182,6 +182,22 @@ def english_title(mid):
     if not d:
         return None
     return {"id": mid, "title": d.get("name" if is_tv(mid) else "title") or ""}
+
+
+def credits(mid):
+    """{"id", "d": directors, "c": top-billed cast} by name, or None if TMDB has no such film. A series' cast is
+    taken over all its seasons; its creators come from its details, so "d" is empty for a series."""
+    if is_tv(mid):
+        d = get(f"{path(mid)}/aggregate_credits")
+        if not d:
+            return None
+        cast = sorted(d.get("cast", []), key=lambda c: c.get("order", 999))
+        return {"id": mid, "d": [], "c": [c["name"] for c in cast[:CAST_N]]}
+    d = get(f"{path(mid)}/credits")
+    if not d:
+        return None
+    return {"id": mid, "d": [c["name"] for c in d.get("crew", []) if c.get("job") == "Director"][:3],
+            "c": [c["name"] for c in d.get("cast", [])[:CAST_N]]}
 
 
 def many(fn, items, workers=12):

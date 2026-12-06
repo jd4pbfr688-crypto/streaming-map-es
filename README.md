@@ -47,6 +47,13 @@ English, Spanish, French, Greek, or each country's own (the default follows the 
 title missing in the chosen language shows in English), and the film card adds the country's own title.
 The build writes each country's titles in the other languages to `site/titles.json`, from the three
 countries' caches and the English titles in `data/titles-en.jsonl`; the page fetches it when needed.
+Directors, series creators and actors in a film card's details are links: one shows every title of
+theirs in the country, on the map and as a poster gallery in their card (split into directed and cast),
+and search finds people too (*Bradley Cooper*). The build keeps each film's directors and its 10
+top-billed actors in `data/credits.jsonl` (shared by every country, fetched once per film by
+`python -m smap credits` or the weekly update) and writes `site/people.json`: everyone with two or more
+titles in the country. Related titles in a film card, and a service's most popular, are a swipeable
+poster gallery. Open a Garfield title and the map turns into a cat for a few seconds (a click or Esc skips it).
 The **Filters** button holds the rest, so the bar stays
 short on a phone: Films / Series, a minimum TMDB rating slider (titles with fewer than 50 votes count
 as unrated), a release-year range (two handles from 1950, which also takes in older titles, to this year), how many titles to draw, **My services** (tick the services you pay for: everything else

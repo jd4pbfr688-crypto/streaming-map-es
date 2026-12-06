@@ -123,6 +123,10 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .same small{color:var(--mute)}
 /* a swipeable row of posters: related films, a service's most popular, a person's films */
 .galw{position:relative;margin:2px -4px 0}
+.card.person{width:340px}.card.person h3{font-size:24px;margin-right:44px}.card.person .sub{margin:0 44px 8px 0}
+.plab{margin:10px 0 0;font-size:13px;color:var(--mute)}
+.pback{all:unset;cursor:pointer;font-size:13px;color:var(--mute);display:inline-block;margin:0 0 8px;padding:2px 0}.pback:hover,.pback:focus-visible{color:var(--ink);text-decoration:underline}
+.pn{all:unset;cursor:pointer;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:2px}.pn:hover,.pn:focus-visible{text-decoration-color:currentColor;outline:none;color:var(--hot,inherit)}
 .gal{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding:0 4px;padding:4px 4px 8px;overscroll-behavior-x:contain;scrollbar-width:none}
 .gal::-webkit-scrollbar{display:none}
 .gi{all:unset;flex:none;width:76px;scroll-snap-align:start;cursor:pointer;display:grid;gap:4px;align-content:start}
@@ -158,7 +162,7 @@ a{color:inherit}
  .schip,.lchip{font-size:13px;min-height:38px;padding:0 10px;white-space:nowrap}.schip small{display:none}
  .card{left:0;right:0;top:auto;bottom:0;width:auto;max-height:58svh;border-radius:14px 14px 0 0;border-width:1.5px 0 0}
  .card[hidden]{transform:translateY(24px)}
- .card.svc,.card.film{width:auto;padding:10px 14px 12px}.card.svc h3{font-size:20px}.card.svc .sub{font-size:13px}}
+ .card.svc,.card.film,.card.person{width:auto;padding:10px 14px 12px}.card.svc h3{font-size:20px}.card.svc .sub{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -170,7 +174,7 @@ a{color:inherit}
    <canvas id="mini" title="Overview: click or drag to move the view" aria-label="Overview map: click or drag to move the view"></canvas>
    <div class="ovtop">
     <div class="brand" data-c="es"><h1 id="brand" title="Every film and series on the main streaming services: where it is, who owns it, and where it is likely to go next. Updated weekly.">What's streaming in</h1><span class="cty" id="ctry" role="group" aria-label="Country"><button data-c="es" aria-pressed="true">Spain</button><button data-c="fr" aria-pressed="false">France</button><button data-c="gr" aria-pressed="false">Greece</button></span></div>
-    <div class="search"><input id="q" type="search" placeholder="Find a title, in any language" aria-label="Find a film or series, by its title in any language" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug"><ul class="sug" id="sug" role="listbox"></ul></div>
+    <div class="search"><input id="q" type="search" placeholder="Find a title or person, any language" aria-label="Find a film or series by its title in any language, or a director or actor" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug"><ul class="sug" id="sug" role="listbox"></ul></div>
     <div class="fwrap"><button class="fbtn" id="fbtn" aria-expanded="false" aria-controls="fpanel">Filters<span class="badge" id="fbadge"></span></button>
      <div class="fpanel" id="fpanel" role="dialog" aria-label="Filters" hidden>
       <div class="fhead"><button class="linkbtn" id="freset" hidden>Reset all filters</button></div>
@@ -230,8 +234,9 @@ let RMIN=0,YLO=0,YHI=0;const MINV=50,YMIN=1950;let YMAX=2026;   // RMIN: minimum
 const yearIn=y=>!(YLO||YHI)||(y>0&&(!YLO||y>=YLO)&&(!YHI||y<=YHI)),yearOk=f=>yearIn(f.yr);
 const rateOf=f=>f.v>=MINV&&f.r>0?f.r:-1,rateOk=f=>(!RMIN||rateOf(f)>=RMIN*10)&&yearOk(f);
 const packRY=f=>(f.yr||0)*1000+rateOf(f)+1;   // year and rating in one GPU attribute (exact in a float)
+let PERSON=null,PKEY='';   // a director's or actor's titles, shown like one service: {name, ids, made (directed or created), list}
 let SVCI=-1;   // the one service shown (its index in PK), or -1 for all: a filter like the others, chosen in the panel or by clicking a logo
-const svcOk=f=>SVCI<0||f.p.includes(SVCI),erk=f=>svcOk(f)?f.rk:1e9;   // erk: the rank the GPU sees, out of every tier when filtered out
+const svcOk=f=>(SVCI<0||f.p.includes(SVCI))&&(!PERSON||PERSON.ids.has(f.id)),erk=f=>svcOk(f)?f.rk:1e9;   // erk: the rank the GPU sees, out of every tier when filtered out
 const vis=f=>statusOn[f.b]&&KON[f.tv]&&rateOk(f)&&svcOk(f)&&f.rk<TIER_N[TIER];
 
 // ---------- data ----------
@@ -1082,9 +1087,9 @@ let rateRaf=0;$('#rmin').addEventListener('input',e=>{const r=+e.target.value;$(
 
 // ---------- card ----------
 function setHash(h){try{history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}}
-function selectFilm(f,fly){if(!f)return;if(!KON[f.tv])setKind(0);if(!rateOk(f)){setRate(0);setYears(0,0)}if(f.rk>=TIER_N[TIER])setTier(TIER_N.findIndex(n=>f.rk<n));if(!svcOk(f)){$('#hp').value='';applyFocus()}if(!vis(f)){statusOn[f.b]=true;syncChips();buildMini()}sel=f;setHash('film-'+f.id);renderCard();drawBase();drawOver();animateSel();if(fly)flyTo(f.x,f.yy,Math.max(tf.k,16/(s0*SP)))}
-function clearSel(){sel=null;setHash('');$('#hp').value='';applyFocus();renderCard();drawOver()}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sel&&document.activeElement!==q)clearSel()});
+function selectFilm(f,fly){if(!f)return;if(!CAT&&!RM()&&isCatFilm(f)&&(!navigator.userActivation||navigator.userActivation.isActive)){const ac=catAudio();setTimeout(()=>catEgg(ac),60);fly=false}if(!KON[f.tv])setKind(0);if(!rateOk(f)){setRate(0);setYears(0,0)}if(f.rk>=TIER_N[TIER])setTier(TIER_N.findIndex(n=>f.rk<n));if(!svcOk(f)){$('#hp').value='';PERSON=null;applyFocus()}if(!vis(f)){statusOn[f.b]=true;syncChips();buildMini()}sel=f;setHash('film-'+f.id);renderCard();drawBase();drawOver();animateSel();if(fly)flyTo(f.x,f.yy,Math.max(tf.k,16/(s0*SP)))}
+function clearSel(){const back=PERSON&&sel&&!sel.type;sel=null;if(back)setHash(personHash(PERSON.name));else{setHash('');PERSON=null;$('#hp').value=''}applyFocus();renderCard();drawOver()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(sel||PERSON)&&document.activeElement!==q){const out=!sel;clearSel();if(out)goTo(d3.zoomIdentity,650)}});
 function selectHub(h){if(sel===h){clearSel();goTo(d3.zoomIdentity,650);return}sel=h;setHash('');
   $('#hp').value=h.i;
   applyFocus();renderCard();drawOver();fitFilms(films.filter(vis))}
@@ -1092,6 +1097,38 @@ const sameRoute=f=>{
   const pool=films.filter(x=>x!==f&&vis(x)&&(f.st==='licensed'&&f.n>=0?x.st==='licensed'&&x.n===f.n&&x.p.some(p=>f.p.includes(p)):x.m===f.m));
   return {list:pool.sort((a,b)=>b.v-a.v).slice(0,12),n:pool.length,
     label:f.st==='licensed'&&f.n>=0?`Also licensed on ${PN[f.p[0]]}${f.p.length>1?' and others':''}, heading to ${PN[f.n]}`:`Also on exactly ${COMBOS.get(f.m).name}`}};
+// ---------- people ----------
+// people.json (per country, written by the build): {name: [title ids]}, an id negative where the person directed or
+// created the title. Everyone with two or more titles in the country; with one, their title is the film clicked on.
+const PEOPLE={},PEOPLEP={};let PIX=null;
+function loadPeople(c){if(PEOPLE[c])return Promise.resolve(PEOPLE[c]);
+  return PEOPLEP[c]||(PEOPLEP[c]=fetch(COUNTRIES[c].base+'people.json').then(r=>r.ok?r.json():null).catch(()=>null)
+    .then(n=>{PEOPLEP[c]=null;if(n){PEOPLE[c]=n;PIX=null}return n}))}
+const personHash=n=>'person-'+encodeURIComponent(n);
+async function selectPerson(name,from){
+  const P=await loadPeople(CUR);let ids=P&&P[name];
+  if(!ids){if(!from)return;const d=(await sheetFor(from.id)||{})[from.id];ids=[d&&d[3].includes(name)?-from.id:from.id]}
+  const list=ids.map(i=>byId.get(Math.abs(i))).filter(Boolean);if(!list.length)return;
+  PERSON={name,ids:new Set(list.map(f=>f.id)),made:new Set(ids.filter(i=>i<0).map(i=>-i)),list};
+  // every title of theirs within reach: the tier, kinds and statuses they are in (rating and year filters stay)
+  const far=Math.max(...list.map(f=>f.rk));if(far>=TIER_N[TIER])setTier(TIER_N.findIndex(n=>far<n));
+  if(list.some(f=>!KON[f.tv]))setKind(0);
+  if(list.some(f=>!statusOn[f.b])){list.forEach(f=>statusOn[f.b]=true);syncChips();buildMini()}
+  $('#hp').value='';sel=null;setHash(personHash(name));applyFocus();renderCard();drawOver();
+  const shown=list.filter(vis);if(shown.length)fitFilms(shown)}
+function renderPerson(c){
+  const L=[...PERSON.list].sort((a,b)=>b.v-a.v),shown=L.filter(vis),made=shown.filter(f=>PERSON.made.has(f.id)),cast=shown.filter(f=>!PERSON.made.has(f.id));
+  const n=(k,w)=>`${fmt(k)} ${w}${k===1?'':'s'}`,mine=MINEI.size?shown.filter(yours).length:-1;
+  c.classList.remove('svc','film');c.classList.add('person');
+  c.innerHTML=`<button class="x" id="clearsel" aria-label="Close, and show everything">×</button><h3>${esc(PERSON.name)}</h3>
+   <p class="sub">${[made.length?`${made.some(f=>!f.tv)?'Directed':'Created'} ${n(made.length,'title')}`:'',cast.length?`in the cast of ${n(cast.length,'title')}`:''].filter(Boolean).join(' · ')} streaming in ${esc(CN)}</p>
+   ${mine>=0?`<p class="yours${mine?'':' no'}">${mine?`✓ ${fmt(mine)} on your services`:'None on your services'}</p>`:''}
+   ${made.length?`<div class="pgal"><p class="plab">${made.some(f=>!f.tv)?'Directed':'Created'}</p>${gallery(made.slice(0,60))}</div>`:''}
+   ${cast.length?`<div class="pgal"><p class="plab">Cast</p>${gallery(cast.slice(0,60))}</div>`:''}
+   ${shown.length<L.length?`<p class="note">${n(L.length-shown.length,'more title')} hidden by your rating or year filter.</p>`:''}
+   <p class="note">Counts the ${CASTN} top-billed actors of each title · × shows everything again</p>`;
+  galArrows(c)}
+const CASTN=10;
 // a gallery tile's poster comes from the same sheets as the map's (slot f.ps: sheet, then 20 a row)
 function galPoster(f){if(f.ps<0)return '';const k=Math.floor(f.ps/PSH),i=f.ps%PSH,z=76/80,nn=String(k).padStart(2,'0');
   const hd=PHD[k]&&PHD[k]!=='loading'?`url(${BASE}posters-hd/${nn}.jpg),`:'';
@@ -1102,7 +1139,9 @@ function galArrows(root){for(const w of root.querySelectorAll('.galw')){const g=
   const upd=()=>{l.hidden=g.scrollLeft<4;r.hidden=g.scrollLeft+g.clientWidth>=g.scrollWidth-4};g.addEventListener('scroll',upd,{passive:true});upd()}}
 function renderCard(){
   const c=$('#card');
-  c.hidden=!sel;if(!sel)return;
+  c.hidden=!sel&&!PERSON;if(!sel&&!PERSON)return;
+  if(!sel){renderPerson(c);return}
+  c.classList.remove('person');
   if(sel.type){const isP=true,list=films.filter(f=>f.p.includes(sel.i));
     const cnt=[0,0,0,0];list.forEach(f=>cnt[f.b]++);
     const extra=isP?(()=>{const leaving=list.filter(f=>f.st==='licensed'&&f.n>=0&&f.n!==sel.i).length,arriving=films.filter(f=>f.st==='licensed'&&f.n===sel.i&&!f.p.includes(sel.i)).length;
@@ -1118,7 +1157,7 @@ function renderCard(){
   c.classList.remove('svc');c.classList.add('film');
   const f=sel,nt=nextText(f),h=HIST[f.id]||[],sr=sameRoute(f);
   const to=f.lv?`<span class="to k1"><span class="lab">Leaving</span>Netflix, ${esc(dfmt(D.leaving[f.id]))}</span>`:f.n>=0?`<span class="to k${nt.k}"><span class="lab">${f.b===0||f.st==='exclusive'?'Stays on':f.c==='medium'?'Likely next':'Possibly next'}</span>${esc(PN[f.n])}</span>`:`<span class="to k3"><span class="lab">Next</span>No prediction</span>`;
-  c.innerHTML=`<button class="x" id="clearsel" aria-label="Close">×</button>
+  c.innerHTML=`<button class="x" id="clearsel" aria-label="${PERSON?'Back to '+esc(PERSON.name):'Close'}">×</button>${PERSON?`<button class="pback" id="pback">← ${esc(PERSON.name)}</button>`:''}
    <div class="ficha"><div class="poster" id="poster" aria-hidden="true"><span>${esc(f.t.slice(0,1))}</span></div>
     <div class="fhead"><h3>${esc(f.t)}</h3><p class="sub" id="fsub">${esc(f.y)}</p>${f.t!==f.t0?`<p class="sub own">In ${esc(CN)}: ${esc(f.t0)}</p>`:''}
      <div class="rate" id="rate"><b>–</b><span>Rating<br>loading…</span></div></div></div>
@@ -1148,13 +1187,15 @@ async function fillSheet(f){
   rate.classList.toggle('lo',votes>=5&&rating<5.5);rate.classList.toggle('hi',votes>=5&&rating>=7);
   const parts=f.tv?['Series',f.y?'since '+f.y:'',seasons?`${seasons} season${seasons>1?'s':''}`:'',mins?`${mins} min episodes`:'',ctry.map(c=>REGION?REGION.of(c):c).join(', ')].filter(Boolean):[f.y,mins?`${mins} min`:'',ctry.map(c=>REGION?REGION.of(c):c).join(', ')].filter(Boolean);$('#fsub').textContent=parts.join(' · ');
   if(pos){const p=$('#poster');p.innerHTML='';p.style.backgroundImage=`url(${BASE}posters-hd/${String(pos[0]).padStart(2,'0')}.jpg),url(${BASE}posters/${String(pos[0]).padStart(2,'0')}.jpg)`;const k=(p.offsetWidth||80)/80;p.style.backgroundPosition=`-${(pos[1]%20)*80*k}px -${Math.floor(pos[1]/20)*120*k}px`;p.classList.add('has')}
-  const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`:'';
-  $('#facts').innerHTML=row('Original title',orig)+row(f.tv?'Created by':dirs.length>1?'Directors':'Director',dirs.join(', '))+row('Cast',cast.join(', '))+row('Genre',genres.join(', '))+row('Production',[f.s,GK[f.g]!=='indie'&&GN[f.g]!==f.s?`part of ${GN[f.g]}`:''].filter(Boolean).join(', '));
+  const row=(k,v,ppl)=>!v||!v.length?'':ppl?`<div><dt>${k}</dt><dd class="ppl">${v.map(n=>`<button class="pn" data-person="${esc(n)}" title="Show every title with ${esc(n)}">${esc(n)}</button>`).join(', ')}</dd></div>`:`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`;
+  $('#facts').innerHTML=row('Original title',orig)+row(f.tv?'Created by':dirs.length>1?'Directors':'Director',dirs,1)+row('Cast',cast,1)+row('Genre',genres.join(', '))+row('Production',[f.s,GK[f.g]!=='indie'&&GN[f.g]!==f.s?`part of ${GN[f.g]}`:''].filter(Boolean).join(', '));
 }
 $('#card').addEventListener('click',e=>{const gn=e.target.closest('.gnav');if(gn){const g=gn.parentNode.querySelector('.gal');g.scrollBy({left:+gn.dataset.g*(g.clientWidth-40),behavior:'smooth'});return}
+  const pn=e.target.closest('[data-person]');if(pn){selectPerson(pn.dataset.person,sel&&!sel.type?sel:null);return}
+  if(e.target.id==='pback'){clearSel();return}
   const a=e.target.closest('[data-id]');if(a){e.preventDefault();selectFilm(byId.get(+a.dataset.id),true)}
   if(e.target.id==='more'){MORE=!MORE;renderCard();$('#more').focus()}
-  if(e.target.id==='clearsel'){const hub=sel&&sel.type;clearSel();if(hub)goTo(d3.zoomIdentity,650)}});
+  if(e.target.id==='clearsel'){const hub=(sel&&sel.type)||!sel,back=PERSON&&sel&&!sel.type;clearSel();if(hub)goTo(d3.zoomIdentity,650);else if(back)fitFilms(PERSON.list.filter(vis))}});
 
 const q=$('#q'),sug=$('#sug');let sugItems=[],sugAt=-1;
 // ---------- titles in your language ----------
@@ -1195,10 +1236,15 @@ function suggest(){const t=fold(q.value);
     if(r!==0)for(let i=0;i<e.on.length;i++){const ri=rank(e.on[i],t,w);if(ri>=0&&(r<0||ri+0.5<r)){r=ri+0.5;via=e.o[i]}}   // the title shown wins a tie
     if(r>=0)hits.push({f:e.f,r,via})}
   hits.sort((a,b)=>a.r-b.r||b.f.v-a.f.v);
-  const top=hits.slice(0,8);sugItems=top.map(h=>h.f);sugAt=-1;
-  sug.innerHTML=top.length?top.map((h,i)=>`<li role="option" id="sg${i}" data-i="${i}" aria-selected="false">${esc(h.f.t)} <small>${h.via?esc('“'+h.via+'” · '):''}${esc(h.f.y)}${h.f.tv?' · series':''} · ${esc(h.f.p.map(p=>PN[p]).join(', '))}</small></li>`).join(''):`<li aria-disabled="true">Nothing with that title in ${esc(CN)}</li>`;
+  // people: a name that starts with what is typed, or has a word that does; at most 3, the busiest first
+  const ppl=[];if(t.length>=3&&PEOPLE[CUR]){if(!PIX){const P=PEOPLE[CUR];PIX=Object.keys(P).map(n=>({n,k:' '+fold(n),c:P[n].length,d:P[n].filter(i=>i<0).length}))}
+    for(const e of PIX){const r=rank(e.k,t,w);if(r>=0&&r<=2)ppl.push({...e,r})}ppl.sort((a,b)=>a.r-b.r||b.c-a.c);ppl.length=Math.min(ppl.length,hits.length&&hits[0].r<1?2:3)}
+  else if(t.length>=3&&!PEOPLE[CUR]){const c=CUR;loadPeople(c).then(n=>{if(n&&c===CUR&&document.activeElement===q)suggest()})}
+  const top=[...ppl.map(p=>({p})),...hits.slice(0,8-ppl.length)];sugItems=top.map(h=>h.p?{person:h.p.n}:h.f);sugAt=-1;
+  const role=p=>p.d*2>p.c?(p.d===p.c?'director':'director, actor'):'actor';
+  sug.innerHTML=top.length?top.map((h,i)=>h.p?`<li role="option" id="sg${i}" data-i="${i}" aria-selected="false" class="sp">${esc(h.p.n)} <small>${role(h.p)} · ${fmt(h.p.c)} titles here</small></li>`:`<li role="option" id="sg${i}" data-i="${i}" aria-selected="false">${esc(h.f.t)} <small>${h.via?esc('“'+h.via+'” · '):''}${esc(h.f.y)}${h.f.tv?' · series':''} · ${esc(h.f.p.map(p=>PN[p]).join(', '))}</small></li>`).join(''):`<li aria-disabled="true">Nothing with that title in ${esc(CN)}</li>`;
   sug.classList.add('on');q.setAttribute('aria-expanded','true')}
-q.addEventListener('focus',()=>loadNames(CUR));
+q.addEventListener('focus',()=>{loadNames(CUR);loadPeople(CUR)});
 q.addEventListener('input',suggest);
 q.addEventListener('keydown',e=>{if(!sugItems.length)return;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sugAt=(sugAt+(e.key==='ArrowDown'?1:-1)+sugItems.length)%sugItems.length;
@@ -1207,17 +1253,17 @@ q.addEventListener('keydown',e=>{if(!sugItems.length)return;
   if(e.key==='Escape'){sug.classList.remove('on')}});
 sug.addEventListener('mousedown',e=>{const li=e.target.closest('li[data-i]');if(li){e.preventDefault();choose(sugItems[+li.dataset.i])}});
 q.addEventListener('blur',()=>setTimeout(()=>sug.classList.remove('on'),150));
-function choose(f){if(!f)return;sug.classList.remove('on');q.value=f.t;selectFilm(f,true);q.blur()}
+function choose(f){if(!f)return;if(f.person){sug.classList.remove('on');q.value=f.person;selectPerson(f.person);q.blur();return}sug.classList.remove('on');q.value=f.t;selectFilm(f,true);q.blur()}
 
 // ---------- one service ----------
 // Showing one service filters the map like the other filters: the rest fade away, nothing is tinted.
 function applyFocus(){
   const p=$('#hp').value,i=p===''?-1:+p;
   $('#hp').classList.toggle('on',i>=0);
-  if(i!==SVCI){SVCI=i;if(sel&&!sel.type&&!vis(sel)){sel=null;setHash('')}hov=null;if(films.length){refilter();lineKey='';dirty=true}}
+  const pk=PERSON?PERSON.name:'';if(i!==SVCI||pk!==PKEY){SVCI=i;PKEY=pk;if(sel&&!sel.type&&!vis(sel)){sel=null;setHash('')}hov=null;if(films.length){refilter();lineKey='';dirty=true}}
   syncBadge();crossfade(drawBase);drawOver();
 }
-$('#hp').addEventListener('input',()=>{if(sel&&sel.type)sel=null;applyFocus();renderCard();drawOver();if(SVCI>=0)fitFilms(films.filter(vis));else goTo(d3.zoomIdentity,650)});
+$('#hp').addEventListener('input',()=>{if(sel&&sel.type)sel=null;if(PERSON){PERSON=null;if(!sel)setHash('')}applyFocus();renderCard();drawOver();if(SVCI>=0)fitFilms(films.filter(vis));else goTo(d3.zoomIdentity,650)});
 for(const [id,key] of [['#tnow','now'],['#tnext','next']])$(id).addEventListener('click',e=>{lineOn[key]=!lineOn[key];e.currentTarget.setAttribute('aria-pressed',lineOn[key]);crossfade(drawBase);drawOver()});
 function syncChips(){document.querySelectorAll('.schip').forEach(b=>b.setAttribute('aria-pressed',statusOn[+b.dataset.b]))}
 $('#stchips').addEventListener('click',e=>{const b=e.target.closest('.schip');if(!b)return;const i=+b.dataset.b;
@@ -1254,12 +1300,13 @@ async function switchCountry(c){
   if(MORPH.on){MORPH.on=false;MORPH.m=1}
   align(d);
   const oldBy=byId,oldTop=TIER_N[TIER],oldHubs=hubs,hp=$('#hp').value,hpKey=hp===''?null:PK[+hp],oldSv=SVCI,oldOk=o=>oldSv<0||o.p.includes(oldSv),
-        selId=sel&&!sel.type?sel.id:null,selT=selId!=null?sel.t:'',selKey=sel&&sel.type==='p'?PK[sel.i]:null;
-  CUR=c;D=d;decode();applyTitles();
+        selId=sel&&!sel.type?sel.id:null,selT=selId!=null?sel.t:'',selKey=sel&&sel.type==='p'?PK[sel.i]:null,pName=PERSON?PERSON.name:null;PERSON=null;PKEY='';
+  CUR=c;D=d;PIX=null;decode();applyTitles();
   // a picked film stays in view: open the tier and status it is in here
   const sf=selId!=null?byId.get(selId):null;
   if(sf){if(sf.rk>=TIER_N[TIER]){TIER=TIER_N.findIndex(n=>sf.rk<n);try{localStorage.setItem('smap-tier',TIER)}catch(e){}}if(!statusOn[sf.b])statusOn[sf.b]=true;if(!KON[sf.tv])KON=[1,1];if(!rateOk(sf)){RMIN=0;YLO=YHI=0}}
   setupCountry();SVCI=hpKey==null?-1:PK.indexOf(hpKey);if(sf&&!svcOk(sf))SVCI=-1;syncKind();syncRate();syncYears();applyTier();
+  if(pName&&!sf)setTimeout(()=>selectPerson(pName),0);
   for(const f of films){const o=oldBy.get(f.id);f.ox=o?o.x:f.x;f.oy=o?o.yy:f.yy}
   for(const h of hubs){const o=oldHubs.find(x=>x.type===h.type&&x.id===h.id);h.ox=o?o.x:null;h.oy=o?o.y:null}
   const ghosts=[];if(!RM())for(const o of oldBy.values())if(o.rk<oldTop&&oldOk(o)&&!byId.has(o.id))ghosts.push(o);
@@ -1306,7 +1353,80 @@ async function load(){
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readColors();buildMini();drawBase();drawOver()});
   document.fonts?.ready.then(()=>{drawBase();drawOver()});
   const hm=/^#film-(\d+)$/.exec(location.hash);if(hm&&byId.get(+hm[1]))requestAnimationFrame(()=>selectFilm(byId.get(+hm[1]),true));
+  const pm=/^#person-(.+)$/.exec(location.hash);if(pm){let n='';try{n=decodeURIComponent(pm[1])}catch(e){}if(n)selectPerson(n)}
 }
+
+// ---------- the cat ----------
+// An easter egg: open a Garfield title and the map zooms out until its round cloud of films is the eye of a big
+// orange tabby (an original cat, drawn here), who blinks and meows, then everything goes back. Any click or Esc
+// skips it; it never plays with reduced motion. The meow is made in the browser, so there is no sound file.
+let CAT=null;
+const isCatFilm=f=>/\bgarfield\b/.test(fold([f.t0,f.t,NAMES[CUR]&&NAMES[CUR].en&&NAMES[CUR].en[f.id]].filter(Boolean).join(' ')));
+const CAT_SVG=(front)=>{   // cat units: the right eye (the map's ring of films) is at 0,0 with a radius of 100
+  const fur='#e8892c',dark='#b8601a',light='#fff6ea',pink='#f2a0a8',eye=(x,map)=>front
+    ?`<clipPath id="ce${x<0?'l':'r'}"><ellipse cx="${x}" cy="0" rx="112" ry="100"/></clipPath><g clip-path="url(#ce${x<0?'l':'r'})"><rect class="lid" x="${x-130}" y="-110" width="260" height="220" fill="${fur}"/></g>
+       <ellipse cx="${x}" cy="0" rx="112" ry="100" fill="none" stroke="#3a2412" stroke-width="9"/>`
+    :`<ellipse cx="${x}" cy="0" rx="112" ry="100" fill="url(#iris)"/>${map?'':`<ellipse cx="${x}" cy="0" rx="20" ry="86" fill="#1d140c"/><circle cx="${x+34}" cy="-36" r="15" fill="#fff" opacity=".85"/>`}`;
+  if(front)return `<g>${eye(-320,0)}${eye(0,1)}</g>`;
+  return `<defs><radialGradient id="iris"><stop offset="0" stop-color="#d9e46a"/><stop offset=".75" stop-color="#8fbf3a"/><stop offset="1" stop-color="#5f8f2a"/></radialGradient></defs>
+   <path d="M-560 760 C-700 700 -760 560 -640 520 C-560 495 -560 600 -520 640" fill="none" stroke="${fur}" stroke-width="70" stroke-linecap="round"/>
+   <ellipse cx="-160" cy="560" rx="360" ry="300" fill="${fur}"/>
+   <ellipse cx="-160" cy="560" rx="170" ry="240" fill="${light}"/>
+   <ellipse cx="-280" cy="830" rx="95" ry="55" fill="${light}"/><ellipse cx="-40" cy="830" rx="95" ry="55" fill="${light}"/>
+   <path d="M-470 -150 L-420 -400 L-260 -250 Z M150 -150 L100 -400 L-60 -250 Z" fill="${fur}" stroke="${fur}" stroke-width="30" stroke-linejoin="round"/>
+   <path d="M-430 -190 L-405 -330 L-310 -245 Z M110 -190 L85 -330 L-10 -245 Z" fill="${pink}"/>
+   <ellipse cx="-160" cy="40" rx="370" ry="310" fill="${fur}"/>
+   <path d="M-200 -265 q10 70 0 120 M-160 -270 q0 80 0 130 M-120 -265 q-10 70 0 120 M-525 40 h70 M-530 90 h60 M205 40 h-70 M210 90 h-60" stroke="${dark}" stroke-width="16" stroke-linecap="round" fill="none"/>
+   <ellipse cx="-215" cy="170" rx="75" ry="55" fill="${light}"/><ellipse cx="-105" cy="170" rx="75" ry="55" fill="${light}"/><ellipse cx="-160" cy="215" rx="60" ry="40" fill="${light}"/>
+   <ellipse class="mouth" cx="-160" cy="205" rx="36" ry="40" fill="#7a2c34"/>
+   <path d="M-190 118 L-130 118 L-160 150 Z" fill="${pink}" stroke="#c46f7a" stroke-width="5" stroke-linejoin="round"/>
+   <path d="M-160 150 v18 M-160 168 q-25 25 -45 5 M-160 168 q25 25 45 5" stroke="#3a2412" stroke-width="7" stroke-linecap="round" fill="none"/>
+   <path d="M-260 165 L-470 130 M-260 185 L-475 195 M-60 165 L150 130 M-60 185 L155 195" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+   ${eye(-320,0)}${eye(0,1)}`};
+function meow(ac,t){   // a two-formant "mi-aow": a buzzy tone whose pitch rises and falls, its vowel moving from ee to ow
+  const o=ac.createOscillator(),lfo=ac.createOscillator(),lg=ac.createGain(),g=ac.createGain(),out=ac.createGain();o.type='sawtooth';
+  const f=o.frequency;f.setValueAtTime(430,t);f.linearRampToValueAtTime(760,t+.2);f.linearRampToValueAtTime(690,t+.48);f.exponentialRampToValueAtTime(390,t+.9);
+  lfo.frequency.value=6.5;lg.gain.value=14;lfo.connect(lg).connect(f);
+  for(const [a,b,c,q] of [[600,950,700,5],[2500,1700,1000,7]]){const bp=ac.createBiquadFilter();bp.type='bandpass';bp.Q.value=q;
+    bp.frequency.setValueAtTime(a,t);bp.frequency.linearRampToValueAtTime(b,t+.35);bp.frequency.linearRampToValueAtTime(c,t+.9);o.connect(bp).connect(g)}
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(1,t+.07);g.gain.setValueAtTime(1,t+.5);g.gain.exponentialRampToValueAtTime(.0001,t+.95);
+  out.gain.value=.9;g.connect(out).connect(ac.destination);o.start(t);lfo.start(t);o.stop(t+1);lfo.stop(t+1)}
+const catAudio=()=>{try{return new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}};   // made inside the click, so it may play
+function catEgg(ac){
+  if(CAT||RM()||!films.length){if(ac)ac.close();return}
+  const card=$('#card'),cvs=[...box.querySelectorAll('canvas:not(#mini)')],anims=[],timers=[];
+  CAT={done:false};
+  const end=()=>{if(CAT.done)return;CAT.done=true;timers.forEach(clearTimeout);anims.forEach(a=>{try{a.cancel()}catch(e){}});
+    cvs.forEach(c=>{c.style.transform='';c.style.transformOrigin='';c.style.opacity=''});CAT.svgs&&CAT.svgs.forEach(e=>e.remove());CAT.block&&CAT.block.remove();
+    card.style.visibility='';removeEventListener('keydown',key,true);if(ac)setTimeout(()=>ac.close(),1200);CAT=null;dirty=true;drawBase();drawOver()};
+  const key=e=>{if(e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();end()}};addEventListener('keydown',key,true);
+  const later=(ms,fn)=>timers.push(setTimeout(()=>{if(!CAT||CAT.done)return;try{fn()}catch(e){end()}},ms));
+  goTo(d3.zoomIdentity,900);card.style.visibility='hidden';
+  const block=document.createElement('div');block.style.cssText='position:absolute;inset:0;z-index:3;cursor:pointer';block.title='Click to skip';
+  block.addEventListener('pointerdown',e=>{e.stopPropagation();end()});box.appendChild(block);CAT.block=block;
+  later(950,()=>{
+    const cx=SX(EX.cx),cy=SY(EX.cy),u0=0.5*Math.max(EX.w,EX.h)*s0*tf.k*1.02/100;   // px per cat unit: the eye's radius is the ring's
+    const mk=(front,z)=>{const e=document.createElementNS('http://www.w3.org/2000/svg','svg');e.setAttribute('width',W);e.setAttribute('height',H);e.setAttribute('aria-hidden','true');
+      e.style.cssText=`position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:${z};opacity:0`;
+      e.innerHTML=`<g transform="translate(${cx} ${cy}) scale(${u0})">${CAT_SVG(front)}</g>`;return e};
+    const back=mk(false,0),front=mk(true,2);box.insertBefore(back,box.firstChild);box.appendChild(front);CAT.svgs=[back,front];
+    for(const c of cvs){c.style.position='absolute';if(c.style.zIndex==='')c.style.zIndex='1'}
+    if(GL)cvs.filter(c=>c.id!=='gl').forEach(c=>anims.push(c.animate([{opacity:1},{opacity:.2}],{duration:700,fill:'forwards'})));   // service logos and lines step back
+    [back,front].forEach(e=>anims.push(e.animate([{opacity:0},{opacity:1}],{duration:800,fill:'forwards'})));
+    front.querySelectorAll('.lid').forEach(l=>{l.style.transformBox='fill-box';l.style.transformOrigin='50% 0';l.style.transform='scaleY(0)'});
+    const mouth=back.querySelector('.mouth');mouth.style.transformBox='fill-box';mouth.style.transformOrigin='50% 0';mouth.style.transform='scaleY(.05)';
+    // zoom out until the whole cat fits, its middle a little above the screen's
+    const zt=Math.min(.8*W/820,.8*H/1300),z=zt/u0,tx=W/2-cx+160*zt,ty=H*.47-cy-270*zt;
+    const els=[...cvs,back,front];els.forEach(e=>e.style.transformOrigin=`${cx}px ${cy}px`);
+    const zoomed=`translate(${tx}px,${ty}px) scale(${z})`;
+    later(900,()=>els.forEach(e=>anims.push(e.animate([{transform:'none'},{transform:zoomed}],{duration:2300,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'}))));
+    later(3500,()=>front.querySelectorAll('.lid').forEach(l=>anims.push(l.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)',offset:.45},{transform:'scaleY(1)',offset:.55},{transform:'scaleY(0)'}],{duration:420,easing:'ease-in-out'}))));
+    later(4100,()=>{if(ac){if(ac.state==='suspended')ac.resume();meow(ac,ac.currentTime+.02)}
+      anims.push(mouth.animate([{transform:'scaleY(.05)'},{transform:'scaleY(1)',offset:.25},{transform:'scaleY(.8)',offset:.6},{transform:'scaleY(.05)'}],{duration:950,easing:'ease-in-out'}))});
+    later(5400,()=>{els.forEach(e=>anims.push(e.animate([{transform:zoomed},{transform:'none'}],{duration:1600,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'})));
+      [back,front].forEach(e=>anims.push(e.animate([{opacity:1},{opacity:0}],{duration:600,delay:1100,fill:'forwards'})));
+      if(GL)cvs.filter(c=>c.id!=='gl').forEach(c=>anims.push(c.animate([{opacity:.2},{opacity:1}],{duration:600,delay:1100,fill:'forwards'})))});
+    later(7200,end)})}
 load();
 }
 </script>

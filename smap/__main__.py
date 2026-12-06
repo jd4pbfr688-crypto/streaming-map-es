@@ -69,6 +69,7 @@ def update(day, allow_drop=False):
 
     films = fetch_details(by_film)
     fetch_english_titles(by_film, films)
+    fetch_credits(by_film)
 
     own = store.load(store.OWNERSHIP, "qid")
     need = sorted({f["wikidata"] for i, f in films.items() if i in by_film and f.get("wikidata")} - set(own))
@@ -124,9 +125,25 @@ def fetch_english_titles(ids, films):
     return have
 
 
+def fetch_credits(ids):
+    """Directors and top-billed cast of films not cached yet (data/credits.jsonl, shared by every country)."""
+    have = store.load(store.CREDITS, "id")
+    missing = sorted(i for i in ids if i not in have)
+    if not missing:
+        return have
+    log(f"Fetching cast and directors of {len(missing)} films")
+    for i in range(0, len(missing), 4000):
+        for d in tmdb.many(tmdb.credits, missing[i:i + 4000]):
+            if d:
+                have[d["id"]] = d
+        store.save(store.CREDITS, have, "id")
+        log(f"  {min(i + 4000, len(missing))}/{len(missing)}")
+    return have
+
+
 def main():
     ap = argparse.ArgumentParser(prog="smap")
-    ap.add_argument("cmd", choices=["update", "build", "score", "details", "titles", "netflix"])
+    ap.add_argument("cmd", choices=["update", "build", "score", "details", "titles", "credits", "netflix"])
     ap.add_argument("--date", default=date.today().isoformat())
     ap.add_argument("--allow-drop", action="store_true")
     ap.add_argument("--country", default=os.environ.get("SMAP_COUNTRY", "es"), help="es (default), fr or gr")
@@ -137,6 +154,8 @@ def main():
         fetch_details(history.read_snapshot(history.snapshot_dates()[-1]))
     elif a.cmd == "titles":
         fetch_english_titles(history.read_snapshot(history.snapshot_dates()[-1]), store.load(store.FILMS, "id"))
+    elif a.cmd == "credits":
+        fetch_credits(history.read_snapshot(history.snapshot_dates()[-1]))
     elif a.cmd == "netflix":
         day = history.snapshot_dates()[-1]
         snap = history.read_snapshot(day)
@@ -144,6 +163,7 @@ def main():
             history.write_snapshot(day, snap)
             fetch_details(snap)
             fetch_english_titles(snap, store.load(store.FILMS, "id"))
+            fetch_credits(snap)
             build_site(day, log=log)
     elif a.cmd == "build":
         build_site(history.snapshot_dates()[-1], log=log)
