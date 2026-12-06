@@ -52,7 +52,11 @@ theirs in the country, on the map and as a poster gallery in their card (split i
 and search finds people too (*Bradley Cooper*). The build keeps each film's directors and its 10
 top-billed actors in `data/credits.jsonl` (shared by every country, fetched once per film by
 `python -m smap credits` or the weekly update) and writes `site/people.json`: everyone with two or more
-titles in the country. Related titles in a film card, and a service's most popular, are a swipeable
+titles in the country. A person's titles are drawn as a sun: the services that carry them packed together in the
+middle (the others put away) and the posters in rings around them, each on the side of its services,
+with its title underneath, as big as the view allows. Any other filter that leaves 400 titles or fewer
+draws them bigger in place, with their titles. People in the search suggestions are coloured: actors
+violet, directors blue. Related titles in a film card, and a service's most popular, are a swipeable
 poster gallery. Open a Garfield title and the map turns into a cat for a few seconds (a click or Esc skips it).
 The **Filters** button holds the rest, so the bar stays
 short on a phone: Films / Series, a minimum TMDB rating slider (titles with fewer than 50 votes count

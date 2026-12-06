@@ -369,11 +369,71 @@ function placeFilms(){
   for(const f of films){const p=posIn(f,TIER);f.x=p[0];f.yy=p[1];f.sz=f.sz0;
     if(plan){let sx=0,sy=0,k=0;for(const i of f.p)if(has[i]){sx+=dx[i];sy+=dy[i];k++}if(k){f.x+=sx/k;f.yy+=sy/k}}}   // titles travel with their services
   const V=films.filter(vis),u=0.42*SP*SZT,n=V.length;
-  if(n){const X=Float64Array.from(V,f=>f.x),Y=Float64Array.from(V,f=>f.yy),
+  SUN=n>0&&n<=FEW_MAX&&!!PERSON;   // an actor's or director's titles
+  if(SUN)sunLayout(V);
+  else if(n){const X=Float64Array.from(V,f=>f.x),Y=Float64Array.from(V,f=>f.yy),
       HW=Float64Array.from(V,f=>PHW*u*f.sz0*PGAP),HH=Float64Array.from(V,f=>PHH*u*f.sz0*PGAP);
     if(n<=RELAX_MAX||(plan&&n<=RESPACE_MAX)){relaxRects(X,Y,HW,HH,{iters:n>6000?30:n>2500?40:70,pull:0.05,free:15});V.forEach((f,i)=>{f.x=X[i];f.yy=Y[i]})}
     const fit=fitRects(X,Y,HW,HH);V.forEach((f,i)=>f.sz=f.sz0*fit[i])}
   qt=d3.quadtree(films.filter(f=>f.rk<TIER_N[TIER]&&KON[f.tv]&&rateOk(f)&&svcOk(f)),f=>f.x,f=>f.yy);tierCombos()}
+// An actor's or director's titles are laid out as a sun: their services packed together in the middle, and the
+// posters in rings around them, each on the side of its services (the most voted on the inner ring), its title
+// underneath. It is worked out in screen pixels at the zoom that will fit it: the biggest posters whose rings
+// still fit the view (logos and titles keep their size on screen), then turned into map units for that zoom.
+let SUN=false;
+const SUN_CELL=52,SUN_PAD=30,SUN_GAP=12,SUN_K=3;let SUN_LABEL=20,SUN_FIT=SUN_K;   // px: between two logos, from the cluster to the posters, a title's height, the gap between posters (a title may be as wide as its poster and this gap)
+function sunRings(items,Rh,Hs,m){   // positions in px for posters Hs tall (a median title), and the diameter it needs
+  // a poster and its title make a block hw x hl (half sizes); seen from the centre at angle t it spans te round the
+  // ring and re outwards: on the sides of the sun neighbours stack by height, at the top and bottom by width
+  let r0=Rh+SUN_PAD,i=0,out=r0;
+  for(const it of items){it.sz=m*Math.max(0.65,Math.min(1.35,Math.sqrt(it.f.sz0/m)));it.hh=Hs/2*it.sz/m;it.hw=it.hh*PHW/PHH;it.hl=it.hh+SUN_LABEL/2}   // sizes still follow votes, in a narrower range
+  while(i<items.length){
+    const ring=[];let used=0,reMax=0;
+    while(i<items.length){const it=items[i],re=sunRe(it,it.t),te=sunTe(it,it.t),h=Math.max(reMax,re);
+      if(ring.length&&used+2*te+SUN_GAP>2*Math.PI*(r0+h))break;used+=2*te+SUN_GAP;reMax=h;ring.push(it);i++}
+    const r=r0+reMax;placeRing(ring,r,SUN_GAP);out=r+reMax;r0=out+SUN_GAP}
+  for(const it of items)it.y-=SUN_LABEL/2;   // the block's centre is a little below the poster's
+  return 2*out}
+const sunTe=(it,t)=>it.hw*Math.abs(Math.sin(t))+it.hl*Math.abs(Math.cos(t)),sunRe=(it,t)=>it.hw*Math.abs(Math.cos(t))+it.hl*Math.abs(Math.sin(t));
+// the services carrying the person's titles, packed together like cells of a honeycomb: the one with the most
+// in the middle, the rest round it in their usual order. The others are put away for as long as the person is shown.
+function sunCluster(P,V){
+  const n=new Map(P.map(h=>[h.i,V.filter(f=>f.p.includes(h.i)).length])),on=P.filter(h=>n.get(h.i)>0).sort((a,b)=>n.get(b.i)-n.get(a.i));
+  const cells=[[0,0]];for(let k=1;cells.length<on.length;k++){const ring=[];
+    for(let a=0;a<6*k;a++){const side=Math.floor(a/k),st=a%k,c0=[[k,0],[0,k],[-k,k],[-k,0],[0,-k],[k,-k]][side],d=[[-1,1],[-1,0],[0,-1],[1,-1],[1,0],[0,1]][side];
+      const q=c0[0]+d[0]*st,r=c0[1]+d[1]*st;ring.push([SUN_CELL*(q+r/2),SUN_CELL*r*Math.sqrt(3)/2])}
+    ring.sort((p,q)=>Math.atan2(p[1],p[0])-Math.atan2(q[1],q[0]));cells.push(...ring)}
+  const pos=new Map(),mid=on[0],rest=on.slice(1).sort((a,b)=>Math.atan2(a.by,a.bx)-Math.atan2(b.by,b.bx));
+  if(mid)pos.set(mid.i,cells[0]);
+  // the outer cells, taken in angle order, go to the services in their ring order
+  const outer=cells.slice(1,1+rest.length).sort((p,q)=>Math.atan2(p[1],p[0])-Math.atan2(q[1],q[0]));rest.forEach((h,k)=>pos.set(h.i,outer[k]));
+  P.forEach(h=>h.sunOff=!pos.has(h.i));
+  return {pos,R:Math.max(0,...[...pos.values()].map(([x,y])=>Math.hypot(x,y)))+SUN_CELL/2}}
+function sunLayout(V){
+  const P=hubs.filter(h=>h.type==='p'),cl=sunCluster(P,V);
+  // a title points away from the cluster on the side of its services (a title only on the middle one: spread round)
+  let spread=0;const dir=f=>{let x=0,y=0;for(const i of f.p){const p=cl.pos.get(i);if(p){const d=Math.hypot(p[0],p[1]);if(d){x+=p[0]/d;y+=p[1]/d}}}
+    return Math.hypot(x,y)<1e-6?(spread++)*2.39996:Math.atan2(y,x)};
+  const items=V.map(f=>({f,t:0})).sort((a,b)=>b.f.v-a.f.v||a.f.id-b.f.id),m=V.map(f=>f.sz0).sort((a,b)=>a-b)[V.length>>1]||1;
+  items.forEach(it=>it.t=dir(it.f));
+  SUN_LABEL=narrow?0:20;   // on a phone the titles are left to the card's gallery, and the posters get their room
+  const v=viewArea(),fit=0.8*Math.min(v.w,v.h-(narrow?40:120));let lo=16,hi=180;
+  for(let k=0;k<14;k++){const mid=(lo+hi)/2;if(sunRings(items,cl.R,mid,m)<=fit)lo=mid;else hi=mid}
+  const D=sunRings(items,cl.R,lo,m);SUN_FIT=SUN_K*Math.min(1,fit/D);   // too many to fit at the smallest size: zoom out a little
+  const px=s0*SUN_K,c=[EX.cx,EX.cy];   // map units at zoom SUN_K, round the full map's centre
+  P.forEach(h=>{const p=cl.pos.get(h.i)||[0,0];h.x=c[0]+p[0]/px;h.y=c[1]+p[1]/px;h.a=Math.atan2(p[1],p[0])});
+  for(const it of items){it.f.x=c[0]+it.x/px;it.f.yy=c[1]+it.y/px;it.f.sz=it.sz}
+  SZT=(lo/2/PHH)/(0.42*SP*px*m);if(!LOOP||RM())AN.szk=SZT}
+// posters round one ring: each wants its own angle; neighbours closer than their blocks are pushed apart
+function placeRing(ring,r,gap){const n=ring.length;ring.sort((a,b)=>a.t-b.t);
+  const th=ring.map(it=>it.t),need=(k,j)=>(sunTe(ring[k],th[k])+sunTe(ring[j],th[j])+gap)/r;
+  if(n>1){const tot=ring.reduce((s,it,k)=>s+need(k,(k+1)%n),0);
+    if(tot>=2*Math.PI*0.97){let a=th[0];const w=ring.map((it,k)=>need(k,(k+1)%n)*2*Math.PI/tot);for(let k=0;k<n;k++){th[k]=a;a+=w[k]}}
+    else for(let it=0;it<300;it++){let moved=false;
+      for(let k=0;k<n;k++){const j=(k+1)%n,want=need(k,j);let d=th[j]-th[k];if(j===0)d+=2*Math.PI;
+        if(d<want-1e-9){const push=(want-d)/2;th[k]-=push;th[j]+=push;moved=true}}
+      if(!moved)break}}
+  ring.forEach((it,k)=>{it.x=r*Math.cos(th[k]);it.y=r*Math.sin(th[k])})}
 // for each rectangle, the scale (at most 1, at least FIT_MIN) at which it clears its neighbours. Rectangles go
 // biggest (most voted) first and give way only to those already placed, so a title never shrinks for a less
 // voted one; nor is it drawn bigger than a more voted one it would touch, so size ranks votes among neighbours.
@@ -553,24 +613,26 @@ function crossfade(fn){
 // Titles appear once films are far enough apart; most-voted first, no overlaps.
 let LBL=[],lblK=1;
 function placeLabels(r){
-  const sep=tf.k*s0*SP,big=SZT>3&&rawR()>=9;setHint(sep>=11||big);lblK=tf.k;if(sep<11&&!big)return [];   // big: a short list, drawn big, always shows its titles
+  const sep=tf.k*s0*SP,big=SUN?!narrow:(SZT>3&&rawR()>=9);setHint(sep>=11||big);lblK=tf.k;if(sep<11&&!big)return [];   // big: a short list, drawn big, always shows its titles
   const fs=narrow?11:12;xb.font=`500 ${fs}px Archivo, sans-serif`;
   const cell=fs+4,grid=new Set(),cand=[],out=[];
   for(const f of films){if(!vis(f))continue;const x=SX(f.x),y=SY(f.yy);if(x>0&&y>0&&x<W-20&&y<H)cand.push([f,x,y])}
   cand.sort((a,b)=>b[0].v-a[0].v);
   const max=narrow?120:320;
   for(const [f,x,y] of cand){if(out.length>=max)break;if(f===sel||f===hov)continue;
-    const full=xb.measureText(f.t).width,w=Math.min(full,160),dx=postered(f)?rawR()*f.sz*0.87+4:r*f.sz+3,c0=Math.floor((x+dx)/cell),c1=Math.floor((x+dx+w)/cell),row=Math.floor(y/cell);
+    const full=xb.measureText(f.t).width,under=SUN&&postered(f),lim=under?2*rawR()*f.sz*PHW+SUN_GAP-2:160,w=Math.min(full,lim),dx=under?-w/2:postered(f)?rawR()*f.sz*0.87+4:r*f.sz+3,yy=under?y+rawR()*f.sz*PHH+fs:y,c0=Math.floor((x+dx)/cell),c1=Math.floor((x+dx+w)/cell),row=Math.floor(yy/cell);
     let free=true;for(let c=c0;c<=c1&&free;c++)for(const rr of [row-1,row,row+1])if(grid.has(c+','+rr))free=false;
     if(!free)continue;for(let c=c0;c<=c1;c++)grid.add(c+','+row);
-    out.push([f,full>160?f.t.slice(0,Math.floor(f.t.length*160/full)-1)+'…':f.t])}
+    out.push([f,full>lim?f.t.slice(0,Math.floor(f.t.length*lim/full)-1)+'…':f.t])}
   return out;
 }
 function paintLabelList(list,t){
   if(!list.length)return;const r=dotR(),fs=narrow?11:12;
   xb.font=`500 ${fs}px Archivo, sans-serif`;xb.textBaseline='middle';xb.textAlign='left';xb.lineWidth=3;xb.strokeStyle=C.bg;xb.fillStyle=C.ink;
-  for(const [f,txt] of list){if(!vis(f)||f===sel||f===hov)continue;const o=wob(f,t),q=rp(SX(f.x),SY(f.yy)),x=SX(f.x)+o[0]+q[0]+(postered(f)?rawR()*f.sz*0.87+4:r*f.sz+3)*mgAt(SX(f.x),SY(f.yy),1.3*rawR()*f.sz),y=SY(f.yy)+o[1]+q[1];
-    if(x<-200||y<-20||x>W+20||y>H+20)continue;xb.strokeText(txt,x,y);xb.fillText(txt,x,y)}
+  for(const [f,txt] of list){if(!vis(f)||f===sel||f===hov)continue;const o=wob(f,t),q=rp(SX(f.x),SY(f.yy)),mg=mgAt(SX(f.x),SY(f.yy),1.3*rawR()*f.sz),under=SUN&&postered(f);
+    const x=SX(f.x)+o[0]+q[0]+(under?0:(postered(f)?rawR()*f.sz*0.87+4:r*f.sz+3)*mg),y=SY(f.yy)+o[1]+q[1]+(under?(rawR()*f.sz*PHH+3)*mg+fs/2+2:0);
+    if(x<-200||y<-20||x>W+20||y>H+20)continue;xb.textAlign=under?'center':'left';xb.strokeText(txt,x,y);xb.fillText(txt,x,y)}
+  xb.textAlign='left'
 }
 function paintLabels(t){
   const dpr=devicePixelRatio||1;xb.setTransform(dpr,0,0,dpr,0,0);xb.clearRect(0,0,W,H);
@@ -846,6 +908,7 @@ function drawHubs(cx,t=0){
   const live=LOOP&&!RM();
   const cm=MORPH.on&&MORPH.c?MORPH.m:1;hubCrowd();
   [...hubs.map(h=>[h,cm<1&&h.ox==null?cm:1]),...(cm<1?HGHOST.map(h=>[h,1-cm]):[])].sort((a,b)=>b[0].n-a[0].n).forEach(([h,al])=>{if(al<0.02)return;
+    if(SUN&&h.sunOff)return;
     if(MINEI.size&&h.type==='p'&&!MINEI.has(h.i)&&sel!==h)al*=0.4;
     const hm=MORPH.on?MORPH.m:1,mv=hm<1&&h.ox!=null,x=SX(mv?h.ox+(h.x-h.ox)*hm:h.x),y=SY(mv?h.oy+(h.y-h.oy)*hm:h.y),hot=(hov===h||sel===h);cx.globalAlpha=al;
     const r=hubR(h)*(live?1+0.035*Math.sin(t*1.4+h.i*1.7):1)*(hot?1.15:1),img=h.type==='p'&&h.img;
@@ -858,6 +921,7 @@ function drawHubs(cx,t=0){
     if(h.type==='p'){cx.fillStyle=hot?C.hot:C.ink;cx.fill()}else{cx.fillStyle=C.bg;cx.fill();cx.lineWidth=2;cx.strokeStyle=hot?C.hot:C.ink;cx.stroke()}}
     const name=shortName(h.name);
     cx.font=`${h.type==='p'?600:500} ${h.type==='p'?fs:fs-1}px Archivo, sans-serif`;cx.lineWidth=4;cx.strokeStyle=C.bg;cx.fillStyle=h.type==='p'?C.ink:C.mute;
+    if(SUN&&!hot)return;   // in a person's cluster the logos speak for themselves; a name shows under the pointer
     if(h.type==='p'){const c=Math.cos(h.a),s=Math.sin(h.a);cx.textAlign=Math.abs(c)<0.3?'center':c>0?'left':'right';cx.textBaseline=Math.abs(c)<0.3?(s>0?'top':'bottom'):'middle';
       const ro=img?r*1.25+5:r+7,lx=x+c*ro,ly=y+s*ro,w=cx.measureText(name).width;fits(cx.textAlign==='left'?lx:cx.textAlign==='right'?lx-w:lx-w/2,ly-fs,w,fs*2);cx.strokeText(name,lx,ly);cx.fillText(name,lx,ly)}
     else{const w=cx.measureText(name).width;if(!(hot||fits(x-w/2,y+r+4,w,fs+2)))return;cx.textAlign='center';cx.textBaseline='top';cx.strokeText(name,x,y+r+4);cx.fillText(name,x,y+r+4)}});
@@ -958,7 +1022,7 @@ function drawMini(){
 
 function pick(e){
   const rc=cb.getBoundingClientRect(),X=e.clientX-rc.left,Y=e.clientY-rc.top;
-  for(const h of hubs)if(Math.hypot(SX(h.x)-X,SY(h.y)-Y)<=hubR(h)+(coarse?16:10))return h;
+  for(const h of hubs)if(!(SUN&&h.sunOff)&&Math.hypot(SX(h.x)-X,SY(h.y)-Y)<=hubR(h)+(coarse?16:10))return h;
   // generous: at least 16 px (26 on touch), and a whole poster once posters show (a poster is up to 2.6 radii tall).
   // With a service picked (or highlighted), only its titles answer: the faded ones cannot be hovered or clicked.
   const sx=(tf.invertX(X)-W/2)/s0+EX.cx,sy=(tf.invertY(Y)-H/2)/s0+EX.cy,rad=Math.max(coarse?26:16,dotR()+10,rawR()*2.4)/(s0*tf.k);
@@ -1011,6 +1075,7 @@ const tFor=(x,y,k,v=viewArea())=>d3.zoomIdentity.translate(v.cx-k*(W/2+s0*(x-EX.
 function goTo(t,ms){stopGlide();zsel.interrupt();if(RM())zsel.call(zoom.transform,t);else zsel.transition().duration(ms).ease(d3.easeCubicInOut).call(zoom.transform,t)}
 const flyTo=(x,y,k)=>{const t=tFor(x,y,k),d=Math.hypot(t.x-tf.x,t.y-tf.y)/Math.max(W,H)/Math.max(1,Math.min(t.k,tf.k))+Math.abs(Math.log2(k/tf.k))*0.35;goTo(t,Math.min(1600,Math.max(450,380+d*380)))};
 function fitFilms(list){
+  if(SUN){flyTo(EX.cx,EX.cy,SUN_FIT);return}   // the sun was laid out for this zoom
   list=list.filter(vis);if(!list.length)return;
   let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(const f of list){if(f.x<x0)x0=f.x;if(f.x>x1)x1=f.x;if(f.yy<y0)y0=f.yy;if(f.yy>y1)y1=f.yy}
   const v=viewArea(),k=Math.max(0.6,Math.min(40,0.8*Math.min(v.w/((x1-x0)*s0+40),(v.h-120)/((y1-y0)*s0+40))));flyTo((x0+x1)/2,(y0+y1)/2,k)}
