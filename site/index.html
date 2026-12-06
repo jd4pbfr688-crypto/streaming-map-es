@@ -73,6 +73,7 @@ h1,h3{font-family:"Archivo Narrow",Archivo,sans-serif;font-weight:700;line-heigh
 .mine button[aria-pressed=true]{border-color:var(--ink);background:var(--soft);font-weight:600}.mine button[aria-pressed=true]::after{content:"✓";margin-left:auto}
 .fpanel .fhead{display:flex;justify-content:flex-end;min-height:4px;margin:-6px 0 2px}
 .linkbtn{font:inherit;font-size:13px;font-weight:500;text-transform:none;letter-spacing:0;border:0;background:none;color:var(--ink);text-decoration:underline;cursor:pointer;padding:0;min-height:24px}
+.fhead .sub.own{margin-top:2px;font-size:12px}
 .yours{margin:8px 0 0;font-size:13px;font-weight:600}.yours.no{color:var(--mute);font-weight:400}
 @media(min-width:601px){body:has(#card.film:not([hidden])) .ovtop{right:416px}body:has(#card.svc:not([hidden])) .ovtop{right:376px}}   /* the bar wraps instead of running under an open card */
 #hp.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);font-weight:600}.search input{width:100%}.ovtop select{flex:0 1 190px}
@@ -147,10 +148,11 @@ a{color:inherit}
    <canvas id="mini" title="Overview: click or drag to move the view" aria-label="Overview map: click or drag to move the view"></canvas>
    <div class="ovtop">
     <div class="brand" data-c="es"><h1 id="brand" title="Every film and series on the main streaming services: where it is, who owns it, and where it is likely to go next. Updated weekly.">What's streaming in</h1><span class="cty" id="ctry" role="group" aria-label="Country"><button data-c="es" aria-pressed="true">Spain</button><button data-c="fr" aria-pressed="false">France</button><button data-c="gr" aria-pressed="false">Greece</button></span></div>
-    <div class="search"><input id="q" type="search" placeholder="Find a film or series" aria-label="Find a film or series" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug"><ul class="sug" id="sug" role="listbox"></ul></div>
+    <div class="search"><input id="q" type="search" placeholder="Find a title, in any language" aria-label="Find a film or series, by its title in any language" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug"><ul class="sug" id="sug" role="listbox"></ul></div>
     <div class="fwrap"><button class="fbtn" id="fbtn" aria-expanded="false" aria-controls="fpanel">Filters<span class="badge" id="fbadge"></span></button>
      <div class="fpanel" id="fpanel" role="dialog" aria-label="Filters" hidden>
       <div class="fhead"><button class="linkbtn" id="freset" hidden>Reset all filters</button></div>
+      <div class="fsec"><h4>Titles in</h4><select id="tlang" aria-label="Language of the titles"></select><p class="fnote">Any country, in the language you read. A title missing in that language shows in English.</p></div>
       <div class="fsec"><h4>Show</h4>
     <div class="seg" id="kind" role="group" aria-label="Show films, series or both"><button data-k="0" aria-pressed="true" title="Show or hide films">Films</button><button data-k="1" aria-pressed="true" title="Show or hide series (the rounded squares)">Series</button></div>
     </div>
@@ -212,7 +214,7 @@ function decode(){
   PK=D.platforms.map(p=>p[0]);PN=D.platforms.map(p=>p[1]);
   GK=D.groups.map(g=>g[0]);GN=D.groups.map(g=>g[1]);GH=D.groups.map(g=>g[2]==null?-1:PK.indexOf(g[2]));
   films=D.films.map(r=>{const p=[];for(let i=0;i<PK.length;i++)if(r[5]&(1<<i))p.push(i);
-    const st=D.statuses[r[6]];return {id:r[0],t:r[1],y:r[2],s:D.studios[r[3]],g:r[4],p,st,b:BUCKET[st],n:r[7],c:D.confs[r[8]],lead:r[9],x:r[10],yy:r[11],v:r[12],src:r[13],m:r[5],ps:r[14]??-1,r:r[15]??-1,sz0:SZF(r[12]),sz:1,tv:r[0]>=1e8?1:0,ph:((r[0]*0.6180339887)%1)*6.2831853,fq:0.75+((r[0]*0.7548776662)%1)*0.5}});
+    const st=D.statuses[r[6]];return {id:r[0],t:r[1],t0:r[1],y:r[2],s:D.studios[r[3]],g:r[4],p,st,b:BUCKET[st],n:r[7],c:D.confs[r[8]],lead:r[9],x:r[10],yy:r[11],v:r[12],src:r[13],m:r[5],ps:r[14]??-1,r:r[15]??-1,sz0:SZF(r[12]),sz:1,tv:r[0]>=1e8?1:0,ph:((r[0]*0.6180339887)%1)*6.2831853,fq:0.75+((r[0]*0.7548776662)%1)*0.5}});
   films.forEach(f=>byId.set(f.id,f));
   // tiers: the 1,000 and 5,000 most-voted films each have their own layout on the same ring
   const rk=[...films].sort((a,b)=>b.v-a.v||a.id-b.id);rk.forEach((f,i)=>f.rk=i);
@@ -1057,9 +1059,9 @@ function renderCard(){
   const to=f.n>=0?`<span class="to k${nt.k}"><span class="lab">${f.b===0||f.st==='exclusive'?'Stays on':f.c==='medium'?'Likely next':'Possibly next'}</span>${esc(PN[f.n])}</span>`:`<span class="to k3"><span class="lab">Next</span>No prediction</span>`;
   c.innerHTML=`<button class="x" id="clearsel" aria-label="Close">×</button>
    <div class="ficha"><div class="poster" id="poster" aria-hidden="true"><span>${esc(f.t.slice(0,1))}</span></div>
-    <div class="fhead"><h3>${esc(f.t)}</h3><p class="sub" id="fsub">${esc(f.y)}</p>
+    <div class="fhead"><h3>${esc(f.t)}</h3><p class="sub" id="fsub">${esc(f.y)}</p>${f.t!==f.t0?`<p class="sub own">In ${esc(CN)}: ${esc(f.t0)}</p>`:''}
      <div class="rate" id="rate"><b>–</b><span>Rating<br>loading…</span></div></div></div>
-   <div class="route"><span><span class="lab">Now on</span><span class="chips">${f.p.map(p=>`<span class="pc${MINEI.has(p)?' mine':''}">${MINEI.has(p)?'✓ ':''}${esc(PN[p])}</span>`).join('')}</span></span><span class="arr" aria-hidden="true">→</span>${to}</div>
+   <div class="route"><span><span class="lab">Now on in ${esc(CN)}</span><span class="chips">${f.p.map(p=>`<span class="pc${MINEI.has(p)?' mine':''}">${MINEI.has(p)?'✓ ':''}${esc(PN[p])}</span>`).join('')}</span></span><span class="arr" aria-hidden="true">→</span>${to}</div>
    ${MINEI.size?(yours(f)?`<p class="yours">✓ You can watch it with your services</p>`:`<p class="yours no">Not on any of your services</p>`):''}
    <button class="more" id="more" aria-expanded="${MORE}" aria-controls="cardmore">${MORE?'Fewer details':'More details'}</button>
    <div id="cardmore"${MORE?'':' hidden'}><dl class="facts" id="facts"></dl>
@@ -1091,14 +1093,49 @@ $('#card').addEventListener('click',e=>{const a=e.target.closest('[data-id]');if
   if(e.target.id==='more'){MORE=!MORE;renderCard();$('#more').focus()}
   if(e.target.id==='clearsel'){const hub=sel&&sel.type;clearSel();if(hub)goTo(d3.zoomIdentity,650)}});
 
-// ---------- search with suggestions ----------
 const q=$('#q'),sug=$('#sug');let sugItems=[],sugAt=-1;
-const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-function suggest(){const t=norm(q.value.trim());
+// ---------- titles in your language ----------
+// titles.json (per country, written by the build) holds each film's title in English, Spanish, French and
+// Greek, and its original title: shown when "Titles in" is another language, and searched in any of them.
+const LANGS=[['','Each country\'s own'],['en','English'],['es','Español'],['fr','Français'],['el','Ελληνικά']],CLANG={es:'es',fr:'fr',gr:'el'};
+let TL=(()=>{try{const v=localStorage.getItem('smap-tlang');if(v!=null&&LANGS.some(l=>l[0]===v))return v}catch(e){}
+  const n=(navigator.language||'en').slice(0,2).toLowerCase();return ['es','fr','el'].includes(n)?n:'en'})();
+const NAMES={},NAMEP={};
+function loadNames(c){if(NAMES[c])return Promise.resolve(NAMES[c]);
+  return NAMEP[c]||(NAMEP[c]=fetch(COUNTRIES[c].base+'titles.json').then(r=>r.ok?r.json():null).catch(()=>null)
+    .then(n=>{NAMEP[c]=null;if(n)NAMES[c]=n;return n}))}
+const ownLang=c=>!TL||TL===CLANG[c];
+function titleIn(f){if(ownLang(CUR))return f.t0;const N=NAMES[CUR];if(!N)return f.t0;
+  return (N[TL]&&N[TL][f.id])||(TL!=='en'&&N.en&&N.en[f.id])||f.t0}
+function applyTitles(){for(const f of films)f.t=titleIn(f);SIX=null}
+function syncTlang(){$('#tlang').innerHTML=LANGS.map(([v,l])=>`<option value="${v}"${v===TL?' selected':''}>${esc(l)}</option>`).join('')}
+$('#tlang').addEventListener('input',async e=>{TL=e.target.value;try{localStorage.setItem('smap-tlang',TL)}catch(x){}
+  if(!ownLang(CUR))await loadNames(CUR);applyTitles();drawBase();drawOver();renderCard();if(q.value.trim().length>1)suggest()});
+
+// ---------- search with suggestions ----------
+// A film is found by any of its titles (the one shown, the country's own, and those in titles.json, fetched
+// on the first search). Typing is folded like smap.site.fold: lower case, no accents, final sigma as sigma,
+// punctuation as spaces; every word typed must appear.
+const fold=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ς/g,'σ').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+let SIX=null,SIXF=null;
+// folded titles of the films on show, rebuilt when the country, the language or titles.json change
+function searchIndex(){if(SIX&&SIXF===films)return SIX;const N=NAMES[CUR]||{};SIXF=films;
+  return SIX=films.map(f=>{const o=[...new Set([f.t0,...Object.values(N).map(d=>d[f.id])])].filter(t=>t&&t!==f.t);
+    return {f,n:' '+fold(f.t),o,on:o.map(t=>' '+fold(t))}})}
+// 0 exact, 1 starts with, 2 a word starts with, 3 the words appear anywhere; -1 no match
+function rank(n,t,w){if(n===' '+t)return 0;if(n.startsWith(' '+t))return 1;if(n.includes(' '+t))return 2;return w.every(x=>n.includes(x))?3:-1}
+function suggest(){const t=fold(q.value);
   if(t.length<2){sug.classList.remove('on');q.setAttribute('aria-expanded','false');sugItems=[];return}
-  sugItems=films.filter(f=>norm(f.t).includes(t)).slice(0,8);sugAt=-1;
-  sug.innerHTML=sugItems.length?sugItems.map((f,i)=>`<li role="option" id="sg${i}" data-i="${i}" aria-selected="false">${esc(f.t)} <small>${esc(f.y)}${f.tv?' · series':''} · ${esc(f.p.map(p=>PN[p]).join(', '))}</small></li>`).join(''):'<li aria-disabled="true">Nothing with that title</li>';
+  if(!NAMES[CUR]){const c=CUR;loadNames(c).then(n=>{if(n&&c===CUR){SIX=null;if(document.activeElement===q)suggest()}})}
+  const w=t.split(' '),hits=[];
+  for(const e of searchIndex()){let r=rank(e.n,t,w),via='';
+    if(r!==0)for(let i=0;i<e.on.length;i++){const ri=rank(e.on[i],t,w);if(ri>=0&&(r<0||ri+0.5<r)){r=ri+0.5;via=e.o[i]}}   // the title shown wins a tie
+    if(r>=0)hits.push({f:e.f,r,via})}
+  hits.sort((a,b)=>a.r-b.r||b.f.v-a.f.v);
+  const top=hits.slice(0,8);sugItems=top.map(h=>h.f);sugAt=-1;
+  sug.innerHTML=top.length?top.map((h,i)=>`<li role="option" id="sg${i}" data-i="${i}" aria-selected="false">${esc(h.f.t)} <small>${h.via?esc('“'+h.via+'” · '):''}${esc(h.f.y)}${h.f.tv?' · series':''} · ${esc(h.f.p.map(p=>PN[p]).join(', '))}</small></li>`).join(''):`<li aria-disabled="true">Nothing with that title in ${esc(CN)}</li>`;
   sug.classList.add('on');q.setAttribute('aria-expanded','true')}
+q.addEventListener('focus',()=>loadNames(CUR));
 q.addEventListener('input',suggest);
 q.addEventListener('keydown',e=>{if(!sugItems.length)return;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sugAt=(sugAt+(e.key==='ArrowDown'?1:-1)+sugItems.length)%sugItems.length;
@@ -1148,14 +1185,14 @@ function setupCountry(){
 async function switchCountry(c){
   if(c===CUR||!COUNTRIES[c]||SWITCHING||!films.length)return;SWITCHING=true;
   const btn=$(`#ctry [data-c="${c}"]`),label=btn.textContent;btn.setAttribute('aria-busy','true');
-  let d;try{d=await getData(c,got=>{btn.textContent=`${(got/1048576).toFixed(1)} MB`})}
+  let d;try{d=await getData(c,got=>{btn.textContent=`${(got/1048576).toFixed(1)} MB`});if(!ownLang(c))await loadNames(c)}
   catch(e){btn.textContent=label;btn.removeAttribute('aria-busy');SWITCHING=false;btn.title='Could not load. Try again.';return}
   btn.textContent=label;btn.removeAttribute('aria-busy');btn.title='';
   if(MORPH.on){MORPH.on=false;MORPH.m=1}
   align(d);
   const oldBy=byId,oldTop=TIER_N[TIER],oldHubs=hubs,hp=$('#hp').value,hpKey=hp===''?null:PK[+hp],oldSv=SVCI,oldOk=o=>oldSv<0||o.p.includes(oldSv),
         selId=sel&&!sel.type?sel.id:null,selT=selId!=null?sel.t:'',selKey=sel&&sel.type==='p'?PK[sel.i]:null;
-  CUR=c;D=d;decode();
+  CUR=c;D=d;decode();applyTitles();
   // a picked film stays in view: open the tier and status it is in here
   const sf=selId!=null?byId.get(selId):null;
   if(sf){if(sf.rk>=TIER_N[TIER]){TIER=TIER_N.findIndex(n=>sf.rk<n);try{localStorage.setItem('smap-tier',TIER)}catch(e){}}if(!statusOn[sf.b])statusOn[sf.b]=true;if(!KON[sf.tv])KON=[1,1];if(!rateOk(sf))RMIN=0}
@@ -1187,7 +1224,8 @@ async function load(){
   try{const c=localStorage.getItem('smap-country');if(COUNTRIES[c])CUR=c}catch(e){}
   try{D=await getData(CUR,got=>{$('#load').textContent=`Loading film data… ${(got/1048576).toFixed(1)} MB`})}
   catch(err){$('#load').textContent='The film data could not be loaded. Reload the page to try again.';return}
-  align(D);decode();$('#load').remove();setupCountry();
+  if(!ownLang(CUR))await loadNames(CUR);
+  align(D);decode();applyTitles();syncTlang();$('#load').remove();setupCountry();
   {const xs=[...films.map(f=>f.x),...hubs.map(h=>h.x)],ys=[...films.map(f=>f.yy),...hubs.map(h=>h.y)];
    const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);EX={cx:(x0+x1)/2,cy:(y0+y1)/2,w:x1-x0,h:y1-y0}}
   try{const t=+localStorage.getItem('smap-tier');if(t>=0&&t<=2)TIER=t;const k=+localStorage.getItem('smap-kind');if(k>=1&&k<=2){KON=[k!==2?1:0,k!==1?1:0];AN.kd=[...KON]}const r=+localStorage.getItem('smap-rate');if(r>0&&r<=9.5&&r*2===Math.round(r*2))RMIN=r}catch(e){}

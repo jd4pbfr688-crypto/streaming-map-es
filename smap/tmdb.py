@@ -176,6 +176,14 @@ def current_platforms(mid):
             if p["provider_id"] in PROVIDER_TO_PLATFORM}
 
 
+def english_title(mid):
+    """{"id", "title"} with the film's English title ("" if TMDB has none), or None if TMDB has no such film."""
+    d = get(path(mid), language="en-US")
+    if not d:
+        return None
+    return {"id": mid, "title": d.get("name" if is_tv(mid) else "title") or ""}
+
+
 def many(fn, items, workers=12):
     with ThreadPoolExecutor(workers) as pool:
         return list(pool.map(fn, items))

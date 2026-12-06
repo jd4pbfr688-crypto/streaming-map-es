@@ -40,7 +40,14 @@ The map sits on plain white (always light, whatever the system setting);
 the country shows in its colours on the title, like a match scoreboard.
 Every title is drawn as the silhouette of its poster, in its status colour, and turns into the poster
 itself (corners rounded the same way) as you zoom in. Rest the pointer on a poster and it grows into a
-big card over the map, with its details beside it; the card stays while the pointer is on it, and a click opens the title. The **Filters** button holds the rest, so the bar stays
+big card over the map, with its details beside it; the card stays while the pointer is on it, and a click opens the title. Search finds a title by its name in any language, whichever country is shown: Spanish, French, Greek,
+English or the original (*Vengadores*, *Avengers* or *Εκδικητές*, accents and capitals optional), and says
+which name matched. **Titles in** (in Filters) shows every title in one language across all countries:
+English, Spanish, French, Greek, or each country's own (the default follows the browser's language; a
+title missing in the chosen language shows in English), and the film card adds the country's own title.
+The build writes each country's titles in the other languages to `site/titles.json`, from the three
+countries' caches and the English titles in `data/titles-en.jsonl`; the page fetches it when needed.
+The **Filters** button holds the rest, so the bar stays
 short on a phone: Films / Series, a minimum TMDB rating slider (titles with fewer than 50 votes count
 as unrated), how many titles to draw, **My services** (tick the services you pay for: everything else
 fades, cards say whether you can watch a title and what adding a service would bring; remembered by
@@ -65,6 +72,7 @@ How past predictions did is reported by `python -m smap score`.
 python -m smap update        # weekly: crawl, snapshot, record moves, predict, build the site
 python -m smap build         # rebuild site/ from saved data only (no network)
 python -m smap score         # how past predictions did
+python -m smap titles        # fetch missing English titles for search (update does this too)
 python -m smap update --country fr   # the same for France (also: SMAP_COUNTRY=fr)
 python -m smap update --country gr   # and for Greece
 python -m unittest discover -s tests -t .

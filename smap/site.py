@@ -1,9 +1,9 @@
 """Build site/data.json (compact) and the precomputed network layout."""
-import json, subprocess, urllib.request
+import json, re, subprocess, unicodedata, urllib.request
 from collections import defaultdict
 
 from . import history, ring, store, tmdb
-from .config import COUNTRY, COUNTRY_NAME, DATA, PLATFORMS, ROOT, SITE, REGION
+from .config import COUNTRY, COUNTRY_NAME, DATA, DATA_OF, PLATFORMS, ROOT, SITE, REGION
 from .model import Rules, predict
 
 STATUSES = ["home", "original", "licensed", "exclusive", "indie"]
@@ -39,6 +39,7 @@ def build_site(day, log=print):
     logos = ensure_logos(log)
 
     slots = write_sheets(films, meta, log)
+    write_names(films, meta, log)
     studios, si = [], {}
     rows = []
     for f in films:
@@ -79,6 +80,46 @@ def build_site(day, log=print):
     SITE.mkdir(exist_ok=True)
     (SITE / "data.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
     log(f"Wrote {SITE.name}/data.json ({(SITE / 'data.json').stat().st_size // 1024} KB, {len(rows)} films)")
+
+
+def fold(s):
+    """A title as the page's search compares it: lower case, no accents, Greek final sigma as sigma,
+    punctuation as spaces (the page folds titles and what is typed the same way)."""
+    s = unicodedata.normalize("NFD", s.lower()).replace("ς", "σ")
+    return " ".join(re.sub(r"[^\w]+|_", " ", "".join(c for c in s if not unicodedata.combining(c))).split())
+
+
+LANG_OF = {"es": "es", "fr": "fr", "gr": "el"}   # the language each country's TMDB titles are in
+
+
+def write_names(films, meta, log):
+    """site/titles.json: each film's title in the other languages, for the page's "Titles in" choice and its search.
+
+    {"en": {id: title}, "es": {...}, "fr": {...}, "el": {...}, "orig": {...}}. Every country names a film by its
+    TMDB id, so Spanish, French and Greek titles come from the three countries' caches (a film another country
+    does not have is missing there, and the page falls back to English), English from data/titles-en.jsonl or,
+    for a film made in English, its original title. A title the same as this country's own is left out.
+    The page fetches the file when titles are shown in another language, or on the first search."""
+    caches = {LANG_OF[c]: (meta if c == COUNTRY else store.load(d / "films.jsonl", "id")) for c, d in DATA_OF.items()}
+    english = store.load(store.TITLES, "id")
+    out = {"en": {}, **{l: {} for l in caches if l != LANG_OF[COUNTRY]}, "orig": {}}
+    for f in films:
+        i, own = f["id"], f["title"]
+        m = meta.get(i) or {}
+        en = (english.get(i) or {}).get("title") or (m.get("original_title") if m.get("lang") == "en" else "")
+        got = {"en": en, "orig": m.get("original_title") or ""}
+        for l, cache in caches.items():
+            if l in out:
+                got[l] = (cache.get(i) or {}).get("title") or ""
+        if got["orig"] == en:
+            got["orig"] = ""   # the page looks in English first; no need to ship it twice
+        for l, t in got.items():
+            if t and t != own:
+                out[l][i] = t
+    (SITE / "titles.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
+    (SITE / "aka.json").unlink(missing_ok=True)
+    log(f"Wrote {SITE.name}/titles.json ({(SITE / 'titles.json').stat().st_size // 1024} KB, "
+        + ", ".join(f"{l} {len(v)}" for l, v in out.items()) + ")")
 
 
 SHEETS, SHARDS = SITE / "sheet", 16

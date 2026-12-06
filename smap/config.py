@@ -77,6 +77,9 @@ _suffix = "" if COUNTRY == "es" else f"-{COUNTRY}"
 DATA = ROOT / f"data{_suffix}"
 SITE = ROOT / f"site{_suffix}"
 RULES = ROOT / "rules"
+# each country's data folder, so a build can read the titles the other countries' caches hold (for search)
+DATA_OF = {c: ROOT / ("data" if c == "es" else f"data-{c}") for c in COUNTRIES}
+TITLES_EN = ROOT / "data" / "titles-en.jsonl"   # English titles of non-English films, shared by every country
 OWNERS = RULES / f"owners{_suffix}.json"
 OVERRIDES = RULES / f"overrides{_suffix}.json"
 

@@ -1,10 +1,11 @@
 """Caches of slow-changing data, one JSON object per line, sorted by key."""
 import json
 
-from .config import DATA
+from .config import DATA, TITLES_EN
 
 FILMS = DATA / "films.jsonl"          # TMDB metadata per film
 OWNERSHIP = DATA / "ownership.jsonl"  # Wikidata company + ancestor items per film item
+TITLES = TITLES_EN                    # {"id", "title"}: English title, for search in any language
 
 
 def load(path, key):

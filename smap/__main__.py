@@ -3,6 +3,7 @@
   python -m smap update        crawl, record snapshot + moves, predict, build the site
   python -m smap build         rebuild the site from saved data only (no network)
   python -m smap score         print how past predictions did
+  python -m smap titles        fetch missing English titles (for search) without a full update
 
   Add --country fr for France or --country gr for Greece (default es, Spain).
 """
@@ -62,6 +63,7 @@ def update(day, allow_drop=False):
     history.write_snapshot(day, by_film)
 
     films = fetch_details(by_film)
+    fetch_english_titles(by_film, films)
 
     own = store.load(store.OWNERSHIP, "qid")
     need = sorted({f["wikidata"] for i, f in films.items() if i in by_film and f.get("wikidata")} - set(own))
@@ -88,9 +90,27 @@ def fetch_details(ids):
     return films
 
 
+def fetch_english_titles(ids, films):
+    """English titles of this week's non-English films, so the page's search finds a film by its English
+    name in any country. Films made in English already carry it as their original title. Shared by every
+    country (data/titles-en.jsonl) and fetched once per film."""
+    have = store.load(store.TITLES, "id")
+    missing = sorted(i for i in ids if i not in have and films.get(i, {}).get("lang") not in (None, "en"))
+    if not missing:
+        return have
+    log(f"Fetching English titles of {len(missing)} films")
+    for i in range(0, len(missing), 4000):
+        for d in tmdb.many(tmdb.english_title, missing[i:i + 4000]):
+            if d:
+                have[d["id"]] = d
+        store.save(store.TITLES, have, "id")
+        log(f"  {min(i + 4000, len(missing))}/{len(missing)}")
+    return have
+
+
 def main():
     ap = argparse.ArgumentParser(prog="smap")
-    ap.add_argument("cmd", choices=["update", "build", "score", "details"])
+    ap.add_argument("cmd", choices=["update", "build", "score", "details", "titles"])
     ap.add_argument("--date", default=date.today().isoformat())
     ap.add_argument("--allow-drop", action="store_true")
     ap.add_argument("--country", default=os.environ.get("SMAP_COUNTRY", "es"), help="es (default), fr or gr")
@@ -99,6 +119,8 @@ def main():
         update(a.date, a.allow_drop)
     elif a.cmd == "details":
         fetch_details(history.read_snapshot(history.snapshot_dates()[-1]))
+    elif a.cmd == "titles":
+        fetch_english_titles(history.read_snapshot(history.snapshot_dates()[-1]), store.load(store.FILMS, "id"))
     elif a.cmd == "build":
         build_site(history.snapshot_dates()[-1], log=log)
     else:
