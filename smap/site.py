@@ -89,6 +89,7 @@ def build_site(day, log=print):
     }
     SITE.mkdir(exist_ok=True)
     (SITE / "data.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
+    store.gz(SITE / "data.json")
     log(f"Wrote {SITE.name}/data.json ({(SITE / 'data.json').stat().st_size // 1024} KB, {len(rows)} films)")
 
 
@@ -122,6 +123,7 @@ def write_people(films, meta, log):
                 people[n].append(rank)
     out = {n: ids for n, ids in sorted(people.items()) if len(ids) > 1}
     (SITE / "people.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
+    store.gz(SITE / "people.json")
     log(f"Wrote {SITE.name}/people.json ({(SITE / 'people.json').stat().st_size // 1024} KB, {len(out)} people)")
 
 
@@ -153,6 +155,7 @@ def write_names(films, meta, log):
             if t and t != own:
                 out[l][i] = t
     (SITE / "titles.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
+    store.gz(SITE / "titles.json")
     (SITE / "aka.json").unlink(missing_ok=True)
     log(f"Wrote {SITE.name}/titles.json ({(SITE / 'titles.json').stat().st_size // 1024} KB, "
         + ", ".join(f"{l} {len(v)}" for l, v in out.items()) + ")")
@@ -189,11 +192,13 @@ def write_sheets(films, meta, log):
         if m.get("seasons"):
             shards[f["id"] % SHARDS][f["id"]].append(m["seasons"])
     SHEETS.mkdir(parents=True, exist_ok=True)
-    for old in SHEETS.glob("*.json"):   # shards left over from an earlier, larger split
-        if not old.stem.isdigit() or int(old.stem) >= SHARDS:
+    for old in [*SHEETS.glob("*.json"), *SHEETS.glob("*.z.txt")]:   # shards left over from an earlier, larger split
+        n = old.name.split(".")[0]
+        if not n.isdigit() or int(n) >= SHARDS:
             old.unlink()
     for i, sh in enumerate(shards):
         (SHEETS / f"{i:02d}.json").write_text(json.dumps(sh, ensure_ascii=False, separators=(",", ":")))
+        store.gz(SHEETS / f"{i:02d}.json")
     log(f"Wrote film sheets ({len(films)} films, {len(index)} posters)")
     return index
 

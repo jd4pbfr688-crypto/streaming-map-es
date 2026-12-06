@@ -8,7 +8,7 @@ streams, and where it can be rented or bought. Each country's page leaves out wh
 Files (site/else/, shared by every country):
   index.json      [[id, year, kind (0 film, 1 series), "title|other titles"], ...], most voted first
   providers.json  {provider id: name}
-  NN.json         SHARDS files by id: {id: {"s": {provider: [countries streaming it]},
+  NN.json         SHARDS files by id: {id: {"s": {provider: "countries streaming it" ("ARBRMX")},
                                             "r": {country: [providers renting it]}, "b": {country: [buying]}}}
                   ("r" and "b" only for the map's countries)
 """
@@ -104,20 +104,23 @@ def write_site(log=print):
     shards = [{} for _ in range(SHARDS)]
     for r in rows:
         by = {}
-        for cc, ps in r["s"].items():
+        for cc, ps in sorted(r["s"].items()):
             for p in ps:
-                by.setdefault(str(p), []).append(cc)
-        rec = {"s": by}
+                by[str(p)] = by.get(str(p), "") + cc   # countries as one string of two-letter codes
+        rec = {"s": by} if by else {}
         rent = {cc: v[0] for cc, v in r["rb"].items() if v[0]}
         buy = {cc: v[1] for cc, v in r["rb"].items() if v[1]}
         if rent:
             rec["r"] = rent
         if buy:
             rec["b"] = buy
-        shards[r["id"] % SHARDS][r["id"]] = rec
+        if rec:   # a title found nowhere has no entry
+            shards[r["id"] % SHARDS][r["id"]] = rec
     for i, sh in enumerate(shards):
         (OUT / f"{i:02d}.json").write_text(json.dumps(sh, separators=(",", ":")))
     used = {p for r in rows for ps in r["s"].values() for p in ps} | {p for r in rows for v in r["rb"].values() for x in v for p in x}
     (OUT / "providers.json").write_text(json.dumps({k: v for k, v in names.items() if int(k) in used}, ensure_ascii=False, separators=(",", ":")))
-    size = sum(f.stat().st_size for f in OUT.glob("*.json")) // 1024
-    log(f"Wrote site/else/ ({len(index)} titles, {size} KB in {SHARDS + 2} files)")
+    for f in OUT.glob("*.json"):
+        store.gz(f)
+    size = sum(f.stat().st_size for f in OUT.glob("*.z.txt")) // 1024
+    log(f"Wrote site/else/ ({len(index)} titles, {size} KB compressed in {SHARDS + 2} files)")

@@ -23,3 +23,12 @@ def save(path, rows, key):
         for r in sorted(rows.values(), key=lambda r: r[key]):
             fh.write(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n")
     tmp.replace(path)
+
+
+def gz(path):
+    """Write the compressed copy of a page file that gets published: gzip, as base64 text, beside it as NAME.z.txt
+    (data.json -> data.z.txt). About half the size of the JSON; the page unpacks it. The artifact holds at most
+    256 MiB and serves only text, image and media types, so the JSON travels this way."""
+    import base64, gzip
+    out = path.with_name(path.name.removesuffix(".json") + ".z.txt")
+    out.write_bytes(base64.b64encode(gzip.compress(path.read_bytes(), 9, mtime=0)))

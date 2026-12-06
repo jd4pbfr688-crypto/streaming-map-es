@@ -1186,10 +1186,19 @@ const sameRoute=f=>{
 // people.json (per country, written by the build): {name: [titles]}, each title its rank by votes (f.rk), or -(rank+1)
 // where the person directed or created it. Everyone with two or more titles in the country; with one, their title is the film clicked on.
 let FACES=null,FACESP=null;
+// the page's JSON is published compressed (the artifact holds at most 256 MiB and serves no .gz): NAME.z.txt is the
+// gzipped JSON as base64 text, fetched and unpacked here. prog(bytes) reports progress.
+async function getJ(url,prog){const res=await fetch(url);if(!res.ok)throw new Error(res.status);
+  const reader=res.body.getReader(),parts=[];let got=0;
+  for(;;){const {done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;prog&&prog(got)}
+  let buf=new Uint8Array(got);{let o=0;parts.forEach(p=>{buf.set(p,o);o+=p.length})}
+  if(buf[0]!==123&&buf[0]!==91){const t=atob(new TextDecoder().decode(buf));buf=new Uint8Array(t.length);for(let i=0;i<t.length;i++)buf[i]=t.charCodeAt(i)}   // not '{' or '[': base64
+  if(buf[0]===0x1f&&buf[1]===0x8b)buf=new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  return JSON.parse(new TextDecoder().decode(buf))}
 const loadFaces=()=>FACES?Promise.resolve(FACES):FACESP||(FACESP=fetch('faces.json').then(r=>r.ok?r.json():null).catch(()=>null).then(x=>{FACESP=null;if(x)FACES=x;return x}));
 const PEOPLE={},PEOPLEP={};let ELS=null,PMIN=false;   // PMIN: the person's card folded down to their name, to leave the map their whole weblet PIX=null,BYRK=[];
 function loadPeople(c){if(PEOPLE[c])return Promise.resolve(PEOPLE[c]);
-  return PEOPLEP[c]||(PEOPLEP[c]=fetch(COUNTRIES[c].base+'people.json').then(r=>r.ok?r.json():null).catch(()=>null)
+  return PEOPLEP[c]||(PEOPLEP[c]=getJ(COUNTRIES[c].base+'people.z.txt').catch(()=>null)
     .then(n=>{PEOPLEP[c]=null;if(n){PEOPLE[c]=n;PIX=null}return n}))}
 const personHash=n=>'person-'+encodeURIComponent(n);
 async function selectPerson(name,from){
@@ -1225,7 +1234,7 @@ function renderPerson(c){
 // where each one streams in every country and can be rented or bought here; providers.json, the services' names.
 const ELSE={ix:null,p:null,prov:{},sh:{}};
 function loadElse(){if(ELSE.ix)return Promise.resolve(ELSE.ix);
-  return ELSE.p||(ELSE.p=Promise.all([fetch('else/index.json').then(r=>r.ok?r.json():null),fetch('else/providers.json').then(r=>r.ok?r.json():{})])
+  return ELSE.p||(ELSE.p=Promise.all([getJ('else/index.z.txt').catch(()=>null),getJ('else/providers.z.txt').catch(()=>({}))])
     .then(([ix,pv])=>{ELSE.p=null;if(!ix)return null;ELSE.prov=pv||{};
       return ELSE.ix=ix.map(([id,y,tv,ts])=>{const o=ts.split('|');return {id,y,tv,t:o[0],o:o.slice(1),n:' '+fold(o[0]),on:o.slice(1).map(x=>' '+fold(x))}})})
     .catch(()=>(ELSE.p=null)))}
@@ -1233,7 +1242,7 @@ const RNAME=(()=>{try{const d=new Intl.DisplayNames(['en'],{type:'region'});retu
 async function showElse(x){sel=null;PERSON=null;$('#hp').value='';setHash('title-'+x.id);ELS={e:x,rec:undefined};applyFocus();renderCard();drawOver();
   for(const c in COUNTRIES)if(c!==CUR&&!DATA[c])getData(c).then(()=>{if(ELS&&ELS.e===x)renderCard()}).catch(()=>{});
   const k=String(x.id%32).padStart(2,'0');
-  const d=await(ELSE.sh[k]||(ELSE.sh[k]=fetch(`else/${k}.json`).then(r=>r.ok?r.json():null).catch(()=>null)));
+  const d=await(ELSE.sh[k]||(ELSE.sh[k]=getJ(`else/${k}.z.txt`).catch(()=>null)));
   if(!d)ELSE.sh[k]=null;if(ELS&&ELS.e===x){ELS.rec=d?d[x.id]||{}:null;renderCard()}}
 function renderElse(c){const {e:x,rec}=ELS,CC=CUR.toUpperCase(),pn=p=>ELSE.prov[p]||'Service '+p;
   if(byId.get(x.id)){const f=byId.get(x.id);setTimeout(()=>{if(ELS&&ELS.e===x)selectFilm(f,true)},0)}   // the country shown now has it
@@ -1243,7 +1252,8 @@ function renderElse(c){const {e:x,rec}=ELS,CC=CUR.toUpperCase(),pn=p=>ELSE.prov[
   let body;
   if(rec===undefined)body='<p class="note">Looking up where it can be watched…</p>';
   else if(rec===null)body='<p class="note">Could not load where it can be watched. Try again later.</p>';
-  else{const s=rec.s||{},here=Object.keys(s).filter(p=>s[p].includes(CC)),rent=(rec.r||{})[CC]||[],buy=(rec.b||{})[CC]||[];
+  else{const s={};for(const [p,v] of Object.entries(rec.s||{}))s[p]=Array.isArray(v)?v:v.match(/../g)||[];   // "ARBRMX": two letters a country
+    const here=Object.keys(s).filter(p=>s[p].includes(CC)),rent=(rec.r||{})[CC]||[],buy=(rec.b||{})[CC]||[];
     const rb=[...new Set([...rent,...buy])].map(p=>({p,how:[rent.includes(p)?'rent':'',buy.includes(p)?'buy':''].filter(Boolean).join(' or ')}))
       .sort((a,b)=>b.how.length-a.how.length||pn(a.p).localeCompare(pn(b.p)));
     const away=Object.keys(s).map(p=>({p,cs:s[p].filter(k=>k!==CC).map(RNAME).sort((a,b)=>a.localeCompare(b))})).filter(a=>a.cs.length)
@@ -1309,7 +1319,7 @@ function renderCard(){
 // the film sheet (poster, rating, credits) lives in 64 small files, fetched when a film is opened
 const SHEET=new Map(),REGION=(()=>{try{return new Intl.DisplayNames(['en'],{type:'region'})}catch(e){return null}})();
 const sheetFor=id=>{const k=CUR+String(id%16).padStart(2,'0');   // 16 shards a country, as smap/site.py writes them
- if(!SHEET.has(k))SHEET.set(k,fetch(`${BASE}sheet/${k.slice(-2)}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{SHEET.delete(k);return null}));return SHEET.get(k)};
+ if(!SHEET.has(k))SHEET.set(k,getJ(`${BASE}sheet/${k.slice(-2)}.z.txt`).catch(()=>{SHEET.delete(k);return null}));return SHEET.get(k)};
 async function fillSheet(f){
   const sh=await sheetFor(f.id);if(sel!==f)return;
   const d=sh&&sh[f.id],rate=$('#rate');
@@ -1352,7 +1362,7 @@ let TL=(()=>{try{const v=localStorage.getItem('smap-tlang');if(v!=null&&LANGS.so
   const n=(navigator.language||'en').slice(0,2).toLowerCase();return ['es','fr','el'].includes(n)?n:'en'})();
 const NAMES={},NAMEP={};
 function loadNames(c){if(NAMES[c])return Promise.resolve(NAMES[c]);
-  return NAMEP[c]||(NAMEP[c]=fetch(COUNTRIES[c].base+'titles.json').then(r=>r.ok?r.json():null).catch(()=>null)
+  return NAMEP[c]||(NAMEP[c]=getJ(COUNTRIES[c].base+'titles.z.txt').catch(()=>null)
     .then(n=>{NAMEP[c]=null;if(n)NAMES[c]=n;return n}))}
 const ownLang=c=>!TL||TL===CLANG[c];
 function titleIn(f){if(ownLang(CUR))return f.t0;const N=NAMES[CUR];if(!N)return f.t0;
@@ -1423,12 +1433,7 @@ $('#stchips').addEventListener('click',e=>{const b=e.target.closest('.schip');if
   if(statusOn[i]&&statusOn.filter(Boolean).length===1)return; // keep at least one status visible
   statusOn[i]=!statusOn[i];syncChips();syncBadge();refilter();if(sel&&!sel.type&&!vis(sel)){sel=null;setHash('');renderCard()}hov=null;buildMini();crossfade(drawBase);drawOver()});
 
-async function getData(c,prog){if(DATA[c])return DATA[c];
-  const res=await fetch(COUNTRIES[c].base+'data.json');if(!res.ok)throw new Error(res.status);
-  const reader=res.body.getReader(),parts=[];let got=0;
-  for(;;){const {done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;prog&&prog(got)}
-  const buf=new Uint8Array(got);let o=0;parts.forEach(p=>{buf.set(p,o);o+=p.length});
-  return DATA[c]=JSON.parse(new TextDecoder().decode(buf))}
+async function getData(c,prog){if(DATA[c])return DATA[c];return DATA[c]=await getJ(COUNTRIES[c].base+'data.z.txt',prog)}
 // everything on the page that names the country or its services
 function setupCountry(){
   CN=D.country||COUNTRIES[CUR].name;BASE=COUNTRIES[CUR].base;document.title='Streaming Map '+CN;

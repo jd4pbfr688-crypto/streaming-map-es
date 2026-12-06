@@ -24,3 +24,4 @@ site-gr/people.json
 data/elsewhere.jsonl
 site/else/
 data/faces-img/
+*.z.txt

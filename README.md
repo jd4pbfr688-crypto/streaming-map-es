@@ -155,6 +155,13 @@ Needs Python 3.11+ and Node 18+ (`npm install` once, for the layout).
    at twice the size in `site/posters-hd/` (from TMDB's w185 images), which the page loads only for big
    posters: zoomed in close, the grown card under the pointer, and the film panel.
 
+## Publishing
+
+The page is published as a Claude artifact, which holds at most 256 MiB and serves only text, image and media
+files. So the page's JSON (each country's `data.json`, `titles.json`, `people.json`, `sheet/NN.json`, and
+`site/else/`) is published compressed: the build writes `NAME.z.txt` (the gzipped JSON as base64 text, about half the
+size) beside each file, and the page unpacks it in the browser. Only the `.z.txt` files are published.
+
 ## Credentials
 
 TMDB needs an **API Read Access Token**. In the Claude cloud environment it is a saved network
