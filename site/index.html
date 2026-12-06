@@ -88,7 +88,11 @@ h1,h3{font-family:"Archivo Narrow",Archivo,sans-serif;font-weight:700;line-heigh
 @media(min-width:601px){body:has(#card.film:not([hidden])) .ovtop{right:416px}body:has(#card.svc:not([hidden])) .ovtop{right:376px}}   /* the bar wraps instead of running under an open card */
 #hp.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);font-weight:600}.search input{width:100%}.ovtop select{flex:0 1 190px}
 .sug{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;z-index:5;list-style:none;margin:0;padding:4px;display:none;max-height:360px;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.12)}
-.sug.on{display:block}.sug li{padding:8px 10px;border-radius:4px;cursor:pointer;min-height:40px}.sug li[aria-selected=true],.sug li:hover{background:var(--soft)}
+.sug.on{display:block}
+/* people in the suggestions: actors in violet, directors in blue, so they stand apart from titles */
+.sug li.sp{font-weight:600}.sug li.sp::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 7px 1px 0;background:currentColor;vertical-align:middle}
+.sug li.act{color:light-dark(#6d3fd0,#b9a0ff)}.sug li.dir{color:light-dark(#1d5fc4,#7fb2ff)}.sug li.sp small{color:inherit;opacity:.8;font-weight:500}
+.sug li{padding:8px 10px;border-radius:4px;cursor:pointer;min-height:40px}.sug li[aria-selected=true],.sug li:hover{background:var(--soft)}
 .sug small{color:var(--mute)}
 .ovleg{position:absolute;left:12px;bottom:26px;right:226px;display:flex;flex-wrap:wrap;gap:8px 16px;z-index:3;pointer-events:none}
 .chiprow{display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto}
@@ -290,8 +294,14 @@ function applyTier(){SP=SPS[TIER];for(const h of hubs){h.ox=h.x;h.oy=h.y}sizeTar
 // more voted title is always drawn bigger; it is steep at the low end so the many obscure titles leave room.
 const SZ_LO=0.25,SZ_TOP=30000,SZ_K=1.5,SZF=v=>SZ_LO+(2-SZ_LO)*Math.min(1,Math.log10(1+v)/Math.log10(1+SZ_TOP))**SZ_K;
 let SZT=1,sizeTO=0;const RELAX_MAX=6000,RESPACE_MAX=12000;   // RESPACE_MAX: when the ring redraws, re-space up to this many
-function sizeTarget(){const nA=films.filter(f=>f.rk<TIER_N[TIER]).length,nV=films.filter(vis).length;
-  SZT=nV>RELAX_MAX?1:Math.min(3,Math.max(1,Math.pow(nA/Math.max(1,nV),0.3)));if(!LOOP||RM())AN.szk=SZT;
+// A short list (a person's titles, a tight filter) grows further, until its posters would cover about FEW_FILL of
+// the ring's disc: 30 titles are drawn as big posters with their names, not as specks scattered round the ring.
+const FEW_MAX=400,FEW_FILL=0.35,FEW_TOP=60;
+function sizeTarget(){const nA=films.filter(f=>f.rk<TIER_N[TIER]).length,V=films.filter(vis),nV=V.length;
+  let few=0;if(nV&&nV<=FEW_MAX){const P=hubs.filter(h=>h.type==='p'),rw=P.reduce((a,h)=>a+Math.hypot(h.bx,h.by),0)/Math.max(1,P.length),
+      m=V.map(f=>f.sz0).sort((a,b)=>a-b)[nV>>1]||1;
+    few=Math.min(FEW_TOP,Math.sqrt(FEW_FILL*Math.PI*rw*rw/nV/(4*PHW*PHH))/(0.42*SP*m))}
+  SZT=nV>RELAX_MAX?1:Math.max(few,Math.min(3,Math.max(1,Math.pow(nA/Math.max(1,nV),0.3))));if(!LOOP||RM())AN.szk=SZT;
   dirty=true;clearTimeout(sizeTO);sizeTO=setTimeout(()=>{drawBase();drawOver()},LOOP&&!RM()?700:0)}   // labels and posters once the size settles
 let MORPH={on:false,t0:0,a:1e9,m:1};
 // ---------- the ring follows what is shown ----------
@@ -543,14 +553,14 @@ function crossfade(fn){
 // Titles appear once films are far enough apart; most-voted first, no overlaps.
 let LBL=[],lblK=1;
 function placeLabels(r){
-  const sep=tf.k*s0*SP;setHint(sep>=11);lblK=tf.k;if(sep<11)return [];
+  const sep=tf.k*s0*SP,big=SZT>3&&rawR()>=9;setHint(sep>=11||big);lblK=tf.k;if(sep<11&&!big)return [];   // big: a short list, drawn big, always shows its titles
   const fs=narrow?11:12;xb.font=`500 ${fs}px Archivo, sans-serif`;
   const cell=fs+4,grid=new Set(),cand=[],out=[];
   for(const f of films){if(!vis(f))continue;const x=SX(f.x),y=SY(f.yy);if(x>0&&y>0&&x<W-20&&y<H)cand.push([f,x,y])}
   cand.sort((a,b)=>b[0].v-a[0].v);
   const max=narrow?120:320;
   for(const [f,x,y] of cand){if(out.length>=max)break;if(f===sel||f===hov)continue;
-    const full=xb.measureText(f.t).width,w=Math.min(full,160),c0=Math.floor((x+r+3)/cell),c1=Math.floor((x+r+3+w)/cell),row=Math.floor(y/cell);
+    const full=xb.measureText(f.t).width,w=Math.min(full,160),dx=postered(f)?rawR()*f.sz*0.87+4:r*f.sz+3,c0=Math.floor((x+dx)/cell),c1=Math.floor((x+dx+w)/cell),row=Math.floor(y/cell);
     let free=true;for(let c=c0;c<=c1&&free;c++)for(const rr of [row-1,row,row+1])if(grid.has(c+','+rr))free=false;
     if(!free)continue;for(let c=c0;c<=c1;c++)grid.add(c+','+row);
     out.push([f,full>160?f.t.slice(0,Math.floor(f.t.length*160/full)-1)+'…':f.t])}
@@ -1126,9 +1136,8 @@ function renderPerson(c){
    ${made.length?`<div class="pgal"><p class="plab">${made.some(f=>!f.tv)?'Directed':'Created'}</p>${gallery(made.slice(0,60))}</div>`:''}
    ${cast.length?`<div class="pgal"><p class="plab">Cast</p>${gallery(cast.slice(0,60))}</div>`:''}
    ${shown.length<L.length?`<p class="note">${n(L.length-shown.length,'more title')} hidden by your rating or year filter.</p>`:''}
-   <p class="note">Counts the ${CASTN} top-billed actors of each title · × shows everything again</p>`;
+`;
   galArrows(c)}
-const CASTN=10;
 // a gallery tile's poster comes from the same sheets as the map's (slot f.ps: sheet, then 20 a row)
 function galPoster(f){if(f.ps<0)return '';const k=Math.floor(f.ps/PSH),i=f.ps%PSH,z=76/80,nn=String(k).padStart(2,'0');
   const hd=PHD[k]&&PHD[k]!=='loading'?`url(${BASE}posters-hd/${nn}.jpg),`:'';
@@ -1171,7 +1180,7 @@ function renderCard(){
    <div><dt>Status</dt><dd><span class="dot k${f.b}"></span>${esc(STLABEL[f.b])}</dd></div>
    <div><dt>Moves recorded</dt><dd>${h.length?`<ul class="hist">${h.map(m=>`<li><time>${esc(dfmt(m[0]))}</time>${m[2]>0?'Arrived on':'Left'} ${esc(PN[m[1]])}</li>`).join('')}</ul>`:`<span class="note">None since tracking began on ${esc(dfmt(D.first))}.</span>`}</dd></div>
    ${sr.list.length?`<div><dt>${esc(sr.label)} (${fmt(sr.n)})</dt><dd>${gallery(sr.list)}</dd></div>`:''}
-  </dl><p class="note">Rating, poster and details from TMDB · link to this film: add <b>#film-${f.id}</b> to the page address</p></div>`;
+  </dl><p class="note">Rating, poster and details from TMDB · <button class="linkbtn" id="copylink">Copy link to this film</button></p></div>`;
   galArrows(c);fillSheet(f);
 }
 // the film sheet (poster, rating, credits) lives in 64 small files, fetched when a film is opened
@@ -1193,6 +1202,8 @@ async function fillSheet(f){
 $('#card').addEventListener('click',e=>{const gn=e.target.closest('.gnav');if(gn){const g=gn.parentNode.querySelector('.gal');g.scrollBy({left:+gn.dataset.g*(g.clientWidth-40),behavior:'smooth'});return}
   const pn=e.target.closest('[data-person]');if(pn){selectPerson(pn.dataset.person,sel&&!sel.type?sel:null);return}
   if(e.target.id==='pback'){clearSel();return}
+  if(e.target.id==='copylink'){const b=e.target,u=location.href.split('#')[0]+'#film-'+sel.id,done=t=>{b.textContent=t;setTimeout(()=>{if(b.isConnected)b.textContent='Copy link to this film'},1800)};
+    (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>done('Link copied'),()=>{prompt('Link to this film:',u)});return}
   const a=e.target.closest('[data-id]');if(a){e.preventDefault();selectFilm(byId.get(+a.dataset.id),true)}
   if(e.target.id==='more'){MORE=!MORE;renderCard();$('#more').focus()}
   if(e.target.id==='clearsel'){const hub=(sel&&sel.type)||!sel,back=PERSON&&sel&&!sel.type;clearSel();if(hub)goTo(d3.zoomIdentity,650);else if(back)fitFilms(PERSON.list.filter(vis))}});
@@ -1236,13 +1247,13 @@ function suggest(){const t=fold(q.value);
     if(r!==0)for(let i=0;i<e.on.length;i++){const ri=rank(e.on[i],t,w);if(ri>=0&&(r<0||ri+0.5<r)){r=ri+0.5;via=e.o[i]}}   // the title shown wins a tie
     if(r>=0)hits.push({f:e.f,r,via})}
   hits.sort((a,b)=>a.r-b.r||b.f.v-a.f.v);
-  // people: a name that starts with what is typed, or has a word that does; at most 3, the busiest first
-  const ppl=[];if(t.length>=3&&PEOPLE[CUR]){if(!PIX){const P=PEOPLE[CUR];PIX=Object.keys(P).map(n=>({n,k:' '+fold(n),c:P[n].length,d:P[n].filter(i=>i<0).length}))}
-    for(const e of PIX){const r=rank(e.k,t,w);if(r>=0&&r<=2)ppl.push({...e,r})}ppl.sort((a,b)=>a.r-b.r||b.c-a.c);ppl.length=Math.min(ppl.length,hits.length&&hits[0].r<1?2:3)}
+  // people: a name that starts with what is typed, or has a word that does; at most 3, by their best-known title
+  const ppl=[];if(t.length>=3&&PEOPLE[CUR]){if(!PIX){const P=PEOPLE[CUR];PIX=Object.keys(P).map(n=>{const i=P[n][0],f=BYRK[i<0?-i-1:i];return {n,k:' '+fold(n),c:P[n].length,d:P[n].filter(i=>i<0).length,v:f?f.v:0}})}
+    for(const e of PIX){const r=rank(e.k,t,w);if(r>=0&&r<=2)ppl.push({...e,r})}ppl.sort((a,b)=>b.v-a.v||b.c-a.c);ppl.length=Math.min(ppl.length,hits.length&&hits[0].r<1?2:3)}
   else if(t.length>=3&&!PEOPLE[CUR]){const c=CUR;loadPeople(c).then(n=>{if(n&&c===CUR&&document.activeElement===q)suggest()})}
   const top=[...ppl.map(p=>({p})),...hits.slice(0,8-ppl.length)];sugItems=top.map(h=>h.p?{person:h.p.n}:h.f);sugAt=-1;
   const role=p=>p.d===p.c?'director':p.d?'director, actor':'actor';
-  sug.innerHTML=top.length?top.map((h,i)=>h.p?`<li role="option" id="sg${i}" data-i="${i}" aria-selected="false" class="sp">${esc(h.p.n)} <small>${role(h.p)} · ${fmt(h.p.c)} titles here</small></li>`:`<li role="option" id="sg${i}" data-i="${i}" aria-selected="false">${esc(h.f.t)} <small>${h.via?esc('“'+h.via+'” · '):''}${esc(h.f.y)}${h.f.tv?' · series':''} · ${esc(h.f.p.map(p=>PN[p]).join(', '))}</small></li>`).join(''):`<li aria-disabled="true">Nothing with that title in ${esc(CN)}</li>`;
+  sug.innerHTML=top.length?top.map((h,i)=>h.p?`<li role="option" id="sg${i}" data-i="${i}" aria-selected="false" class="sp ${h.p.d*2>=h.p.c?'dir':'act'}">${esc(h.p.n)} <small>${role(h.p)} · ${fmt(h.p.c)} titles here</small></li>`:`<li role="option" id="sg${i}" data-i="${i}" aria-selected="false">${esc(h.f.t)} <small>${h.via?esc('“'+h.via+'” · '):''}${esc(h.f.y)}${h.f.tv?' · series':''} · ${esc(h.f.p.map(p=>PN[p]).join(', '))}</small></li>`).join(''):`<li aria-disabled="true">Nothing with that title in ${esc(CN)}</li>`;
   sug.classList.add('on');q.setAttribute('aria-expanded','true')}
 q.addEventListener('focus',()=>loadNames(CUR));   // people.json is bigger: fetched once three letters are typed, or a name is clicked
 q.addEventListener('input',suggest);
@@ -1363,10 +1374,11 @@ async function load(){
 let CAT=null;
 const isCatFilm=f=>/\bgarfield\b/.test(fold([f.t0,f.t,NAMES[CUR]&&NAMES[CUR].en&&NAMES[CUR].en[f.id]].filter(Boolean).join(' ')));
 const CAT_SVG=(front)=>{   // cat units: the right eye (the map's ring of films) is at 0,0 with a radius of 100
-  const fur='#e8892c',dark='#b8601a',light='#fff6ea',pink='#f2a0a8',eye=(x,map)=>front
-    ?`<clipPath id="ce${x<0?'l':'r'}"><ellipse cx="${x}" cy="0" rx="112" ry="100"/></clipPath><g clip-path="url(#ce${x<0?'l':'r'})"><rect class="lid" x="${x-130}" y="-110" width="260" height="220" fill="${fur}"/></g>
+  const fur='#e8892c',dark='#b8601a',light='#fff6ea',pink='#f2a0a8',
+    pupil=x=>`<circle cx="${x+6}" cy="8" r="56" fill="#1d140c"/><circle cx="${x+30}" cy="-18" r="20" fill="#fff"/><circle cx="${x-14}" cy="30" r="8" fill="#fff" opacity=".8"/>`,eye=(x,map)=>front
+    ?`${map?`<g class="mpup" opacity="0">${pupil(x)}</g>`:''}<clipPath id="ce${x<0?'l':'r'}"><ellipse cx="${x}" cy="0" rx="112" ry="100"/></clipPath><g clip-path="url(#ce${x<0?'l':'r'})"><rect class="lid" x="${x-130}" y="-110" width="260" height="220" fill="${fur}"/></g>
        <ellipse cx="${x}" cy="0" rx="112" ry="100" fill="none" stroke="#3a2412" stroke-width="9"/>`
-    :`<ellipse cx="${x}" cy="0" rx="112" ry="100" fill="url(#iris)"/>${map?'':`<ellipse cx="${x}" cy="0" rx="20" ry="86" fill="#1d140c"/><circle cx="${x+34}" cy="-36" r="15" fill="#fff" opacity=".85"/>`}`;
+    :`<ellipse cx="${x}" cy="0" rx="112" ry="100" fill="url(#iris)"/>${map?'':pupil(x)}`;
   if(front)return `<g>${eye(-320,0)}${eye(0,1)}</g>`;
   return `<defs><radialGradient id="iris"><stop offset="0" stop-color="#d9e46a"/><stop offset=".75" stop-color="#8fbf3a"/><stop offset="1" stop-color="#5f8f2a"/></radialGradient></defs>
    <path d="M-560 760 C-700 700 -760 560 -640 520 C-560 495 -560 600 -520 640" fill="none" stroke="${fur}" stroke-width="70" stroke-linecap="round"/>
@@ -1419,12 +1431,14 @@ function catEgg(ac){
     const zt=Math.min(.8*W/820,.8*H/1300),z=zt/u0,tx=W/2-cx+160*zt,ty=H*.47-cy-270*zt;
     const els=[...cvs,back,front];els.forEach(e=>e.style.transformOrigin=`${cx}px ${cy}px`);
     const zoomed=`translate(${tx}px,${ty}px) scale(${z})`;
-    later(900,()=>els.forEach(e=>anims.push(e.animate([{transform:'none'},{transform:zoomed}],{duration:2300,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'}))));
+    later(900,()=>{els.forEach(e=>anims.push(e.animate([{transform:'none'},{transform:zoomed}],{duration:2300,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'})));
+      anims.push(front.querySelector('.mpup').animate([{opacity:0},{opacity:0,offset:.3},{opacity:.92}],{duration:2300,fill:'forwards'}))});   // as it zooms out, the map eye gets its pupil: two matching eyes
     later(3500,()=>front.querySelectorAll('.lid').forEach(l=>anims.push(l.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)',offset:.45},{transform:'scaleY(1)',offset:.55},{transform:'scaleY(0)'}],{duration:420,easing:'ease-in-out'}))));
     later(4100,()=>{if(ac){if(ac.state==='suspended')ac.resume();meow(ac,ac.currentTime+.02)}
       anims.push(mouth.animate([{transform:'scaleY(.05)'},{transform:'scaleY(1)',offset:.25},{transform:'scaleY(.8)',offset:.6},{transform:'scaleY(.05)'}],{duration:950,easing:'ease-in-out'}))});
     later(5400,()=>{els.forEach(e=>anims.push(e.animate([{transform:zoomed},{transform:'none'}],{duration:1600,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'})));
       [back,front].forEach(e=>anims.push(e.animate([{opacity:1},{opacity:0}],{duration:600,delay:1100,fill:'forwards'})));
+      anims.push(front.querySelector('.mpup').animate([{opacity:.92},{opacity:0}],{duration:700,fill:'forwards'}));
       if(GL)cvs.filter(c=>c.id!=='gl').forEach(c=>anims.push(c.animate([{opacity:.2},{opacity:1}],{duration:600,delay:1100,fill:'forwards'})))});
     later(7200,end)})}
 load();
