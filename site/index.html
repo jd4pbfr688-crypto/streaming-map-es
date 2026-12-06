@@ -82,7 +82,7 @@ h1,h3{font-family:"Archivo Narrow",Archivo,sans-serif;font-weight:700;line-heigh
 .chiprow{display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto}
 .schip,.lchip{font:inherit;font-size:14px;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.06)}
 .schip[aria-pressed=false],.lchip[aria-pressed=false]{opacity:.5;text-decoration:line-through;box-shadow:none}
-.schip i{width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px rgba(0,0,0,.25)}.schip small{color:var(--mute);font-variant-numeric:tabular-nums}
+.schip i{width:9px;height:13px;border-radius:2px;background:var(--c);box-shadow:0 0 0 1px rgba(0,0,0,.25)}.schip small{color:var(--mute);font-variant-numeric:tabular-nums}
 .ln{width:20px;height:0;border-top:2px solid var(--c)}.ln.l1{border-top-style:dashed}
 .zhint{align-self:center;font-size:13px;color:var(--mute);pointer-events:none;background:var(--paper);padding:2px 6px;border-radius:4px}
 .credit{position:absolute;left:12px;right:12px;bottom:4px;margin:0;font-size:11px;color:var(--mute);z-index:3;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -119,7 +119,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .facts>div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px}.facts dd{font-size:14px}
 .card dl{margin:0;display:grid;gap:10px}.card dt{font-size:13px;color:var(--mute)}.card dd{margin:0}
 .chips{display:flex;flex-wrap:wrap;gap:4px}.pc{font-size:13px;border:1px solid var(--line);border-radius:4px;padding:1px 7px;white-space:nowrap}.pc.mine{border-color:var(--ink);font-weight:600}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px}
+.dot{display:inline-block;width:8px;height:12px;border-radius:2px;background:var(--c);margin-right:6px}
 .k0{--c:var(--s1)}.k1{--c:var(--s2)}.k2{--c:var(--s3)}.k3{--c:var(--s0)}
 .hist{list-style:none;margin:0;padding:0;font-size:14px}.hist li{display:flex;gap:8px}.hist time{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
 a{color:inherit}
@@ -562,21 +562,23 @@ float rateVis(float r){return uRmin>0.5?step(uRmin-0.5,r):1.0;}`;
 const TIERVIS=`float tierVis(float a,float b){return mix(step(a+0.5,uTopA),step(b+0.5,uTopB),uMix);}`;
 const VS_PT=`attribute vec2 aPosA,aPosB;attribute vec2 aWob;attribute float aB;attribute vec2 aFlag;attribute float aSz,aRkA,aRkB,aSheet,aKind,aMine,aRate;
 ${GHEAD}uniform float uDpr,uR,uRp,uLoaded[64];uniform vec3 uC0,uC1,uC2,uC3,uHot;
-varying vec3 vCol,vHotC;varying float vA,vRing,vAA,vSq;
+varying vec3 vCol,vHotC;varying float vA,vRing,vSize,vR;
 ${WOBGL}${TIERVIS}
 void main(){vec4 e=vec4(equal(vec4(aB),vec4(0.0,1.0,2.0,3.0)));
  float hasP=aSheet>=0.0?uLoaded[int(max(aSheet,0.0))]:0.0,poster=hasP*smoothstep(7.0,10.0,uRp*aSz);
- float on=dot(uOn,e)*tierVis(aRkA,aRkB)*(1.0-poster)*mix(uKd.x,uKd.y,aKind)*mix(1.0,0.1,uMine*(1.0-aMine))*rateVis(aRate);vSq=aKind;vec2 aPos=mix(aPosA,aPosB,uMix);
+ float on=dot(uOn,e)*tierVis(aRkA,aRkB)*(1.0-poster)*mix(uKd.x,uKd.y,aKind)*mix(1.0,0.1,uMine*(1.0-aMine))*rateVis(aRate);vec2 aPos=mix(aPosA,aPosB,uMix);
  float foc=aFlag.x*uDim,breathe=uAmp>0.0?1.0+0.12*sin(uT*1.3*aWob.y+aWob.x*2.0):1.0;
- float mg=mag(sbase(aPos),1.3*uRp*aSz),r=uR*aSz*breathe*mg+foc*0.6,ring=(foc>0.5&&uR>2.2)?min(1.4,0.3*uR):0.0,size=(r+ring)*2.0+1.5;
+ float mg=mag(sbase(aPos),1.3*uRp*aSz),r=uR*aSz*breathe*mg+foc*0.6,ring=(foc>0.5&&uR>2.2)?min(1.4,0.3*uR):0.0,size=(r*1.3+ring)*2.0+1.5;   // a poster's silhouette: 2.6 radii tall
  gl_Position=on<0.01?vec4(2.0,2.0,2.0,1.0):clip(aPos,wob(aWob.x,aWob.y));
  gl_PointSize=on<0.01?0.0:size*uDpr;
  vec3 c=uC0*e.x+uC1*e.y+uC2*e.z+uC3*e.w;vCol=mix(c,uHot,aFlag.y*0.6);vHotC=uHot;
- vA=on*mix(0.92,foc>0.5?1.0:0.035,uDim);vRing=ring>0.0?r/(r+ring+0.75):2.0;vAA=1.5/size;}`;
-const FS_PT=`precision mediump float;varying vec3 vCol,vHotC;varying float vA,vRing,vAA,vSq;
-void main(){vec2 q=abs(gl_PointCoord*2.0-1.0);float d=vSq>0.5?pow(pow(q.x,4.0)+pow(q.y,4.0),0.25):length(q);/* series: rounded square */
- float a=(1.0-smoothstep(1.0-vAA*2.0,1.0,d))*vA;if(a<0.003)discard;
- gl_FragColor=vec4((d>vRing?vHotC:vCol)*a,a);}`;
+ vA=on*mix(0.92,foc>0.5?1.0:0.035,uDim);vRing=ring;vSize=size;vR=r;}`;
+// every title is the silhouette of its poster (2:3, corners rounded as the posters are), so zooming in swaps a shape for a picture
+const FS_PT=`precision mediump float;varying vec3 vCol,vHotC;varying float vA,vRing,vSize,vR;
+void main(){vec2 hs=vec2(0.865,1.3)*vR+vRing,q=abs((gl_PointCoord-0.5)*vSize);float rad=min(hs.x,max(0.6,0.234*vR)+vRing);
+ vec2 k=q-hs+rad;float d=length(max(k,0.0))+min(max(k.x,k.y),0.0)-rad;
+ float a=clamp(0.5-d,0.0,1.0)*vA;if(a<0.003)discard;
+ gl_FragColor=vec4((vRing>0.0&&d>-vRing?vHotC:vCol)*a,a);}`;
 const VS_LN=`attribute vec2 aPos;attribute vec3 aWob;attribute float aB;attribute float aD;attribute float aFoc;attribute float aRk,aKind,aMine,aRate;
 ${GHEAD}varying float vA,vD;
 ${WOBGL}
@@ -826,7 +828,7 @@ function paintOver(t){
     if(strong&&el<1500){const ph=(el%750)/750;xo.beginPath();xo.arc(x,y,r+4+ph*18,0,7);xo.globalAlpha=1-ph;xo.lineWidth=2;xo.strokeStyle=C.hot;xo.stroke();xo.globalAlpha=1}
     const pst=postered(f),mz=mgAt(SX(pp[0]),SY(pp[1]),1.3*rawR()*f.sz),pr=rawR()*f.sz*mz;
     if(pst){const w=pr*1.73*pop+4,h=pr*2.6*pop+4;xo.lineWidth=strong?3:2;xo.strokeStyle=strong?C.hot:C.ink;xo.beginPath();xo.roundRect(x-w/2,y-h/2,w,h,Math.max(1.5,h*0.09)+2);xo.stroke()}
-    else{xo.beginPath();xo.arc(x,y,(rr*mz+3)*pop+(strong?1:0),0,7);xo.fillStyle=C.k[f.b];xo.fill();xo.lineWidth=2;xo.strokeStyle=C.ink;xo.stroke()}
+    else{const R=(rr*mz)*pop,w=R*1.73+5+(strong?2:0),h=R*2.6+5+(strong?2:0);xo.beginPath();xo.roundRect(x-w/2,y-h/2,w,h,Math.max(0.6,0.234*R)+2.5);xo.fillStyle=C.k[f.b];xo.fill();xo.lineWidth=2;xo.strokeStyle=C.ink;xo.stroke()}
     const lx=pst?x+pr*0.87+6:x+rr*mz+7,ly=pst?y-pr*1.3+8:y-12;
     xo.font=`600 ${fs}px Archivo, sans-serif`;xo.textAlign='left';xo.textBaseline='middle';xo.lineWidth=5;xo.strokeStyle=C.bg;xo.strokeText(f.t,lx,ly);xo.fillStyle=C.ink;xo.fillText(f.t,lx,ly)};
   const hub=hov&&hov.type&&!(hov.type==='p'&&hov.i===SVCI)?hov:null;   // hovering a logo tints its titles; the one shown is not tinted
