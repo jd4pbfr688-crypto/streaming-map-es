@@ -83,7 +83,7 @@ h1,h3{font-family:"Archivo Narrow",Archivo,sans-serif;font-weight:700;line-heigh
 .schip[aria-pressed=false],.lchip[aria-pressed=false]{opacity:.5;text-decoration:line-through;box-shadow:none}
 .schip i{width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px rgba(0,0,0,.25)}.schip small{color:var(--mute);font-variant-numeric:tabular-nums}
 .ln{width:20px;height:0;border-top:2px solid var(--c)}.ln.l1{border-top-style:dashed}
-.zhint{align-self:center;font-size:13px;color:var(--mute);pointer-events:none;background:var(--soft);padding:2px 6px;border-radius:4px}
+.zhint{align-self:center;font-size:13px;color:var(--mute);pointer-events:none;background:var(--paper);padding:2px 6px;border-radius:4px}
 .credit{position:absolute;left:12px;right:12px;bottom:4px;margin:0;font-size:11px;color:var(--mute);z-index:3;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mini{position:absolute;inset:auto 12px 26px auto;width:200px;height:150px;z-index:3;background:var(--bg);border:1.5px solid var(--line);border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.1);cursor:crosshair;touch-action:none}
 .zb{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px;z-index:3}
@@ -854,7 +854,7 @@ function drawMini(){
   let ax=MX(sx(0)),ay=MY(sy(0)),bx=MX(sx(W)),by=MY(sy(H));
   ax=Math.max(1,ax);ay=Math.max(1,ay);bx=Math.min(MM.w-1,bx);by=Math.min(MM.h-1,by);
   if(bx-ax<4){const c=(ax+bx)/2;ax=c-2;bx=c+2}if(by-ay<4){const c=(ay+by)/2;ay=c-2;by=c+2}
-  xm.fillStyle=C.hot;xm.globalAlpha=0.1;xm.fillRect(ax,ay,bx-ax,by-ay);xm.globalAlpha=1;xm.lineWidth=2;xm.strokeStyle=C.hot;xm.strokeRect(ax,ay,bx-ax,by-ay);
+  xm.lineWidth=2;xm.strokeStyle=C.hot;xm.strokeRect(ax,ay,bx-ax,by-ay);
 }
 {let drag=false,moved=false;
  const at=e=>{const r=mm.getBoundingClientRect();return [EX.cx+(e.clientX-r.left-MM.w/2)/MM.m,EX.cy+(e.clientY-r.top-MM.h/2)/MM.m]};
