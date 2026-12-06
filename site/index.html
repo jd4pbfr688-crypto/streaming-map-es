@@ -15,7 +15,8 @@
  --bg:light-dark(#ffffff,#141414);--ink:light-dark(#171717,#efefef);--mute:light-dark(#5f5f5f,#a3a3a3);
  --line:light-dark(#e4e4e4,#2c2c2c);--soft:light-dark(#f4f1ec,#15171b);
  --red:light-dark(#b3122e,#7d0d22);--onred:#fff;
- --s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s0:light-dark(#b5b5b5,#5a5a5a);
+ --s1:#9381ff;--s2:#b8b8ff;--s3:#f8f7ff;   /* staying, licensed, recent exclusive: the lavender palette (coolors 9381ff-b8b8ff-f8f7ff) */
+ --s0:light-dark(#b5b5b5,#5a5a5a);
  --st0:light-dark(#f7f5f0,#23262c);--st1:light-dark(#f4f1ec,#15171b);--st2:light-dark(#ede8e0,#0b0c0e);   /* the stage: paper, or a dark cinema */
  --rib:light-dark(rgba(23,23,23,.13),rgba(239,239,239,.14));--hot:light-dark(#b3122e,#ff5a6e);--good:light-dark(#006c10,#0aac23)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -82,7 +83,7 @@ h1,h3{font-family:"Archivo Narrow",Archivo,sans-serif;font-weight:700;line-heigh
 .chiprow{display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto}
 .schip,.lchip{font:inherit;font-size:14px;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.06)}
 .schip[aria-pressed=false],.lchip[aria-pressed=false]{opacity:.5;text-decoration:line-through;box-shadow:none}
-.schip i{width:11px;height:11px;border-radius:50%;background:var(--c)}.schip small{color:var(--mute);font-variant-numeric:tabular-nums}
+.schip i{width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px rgba(0,0,0,.25)}.schip small{color:var(--mute);font-variant-numeric:tabular-nums}
 .ln{width:20px;height:0;border-top:2px solid var(--c)}.ln.l1{border-top-style:dashed}
 .zhint{align-self:center;font-size:13px;color:var(--mute);pointer-events:none;background:var(--soft);padding:2px 6px;border-radius:4px}
 .credit{position:absolute;left:12px;right:12px;bottom:4px;margin:0;font-size:11px;color:var(--mute);z-index:3;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
