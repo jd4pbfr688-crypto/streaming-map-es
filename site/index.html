@@ -250,7 +250,7 @@ function decode(){
   // Netflix's own leaving date beats a guess that the title stays there (the build does the same; this covers older data)
   {const ni=PK.indexOf('netflix');if(ni>=0&&D.leaving)for(const f of films)if(D.leaving[f.id]&&(f.n===ni||(f.n<0&&f.b===0))){f.st='licensed';f.b=1;f.n=-1;f.c='none';f.lv=1}}
   // tiers: the 1,000 and 5,000 most-voted films each have their own layout on the same ring
-  const rk=[...films].sort((a,b)=>b.v-a.v||a.id-b.id);rk.forEach((f,i)=>f.rk=i);
+  const rk=[...films].sort((a,b)=>b.v-a.v||a.id-b.id);rk.forEach((f,i)=>f.rk=i);BYRK=rk;
   films.forEach(f=>f.pa=[f.x,f.yy]);const tn={};
   for(const T of D.tiers||[]){tn[T.n]=T;for(let i=0;i<T.n&&i<rk.length;i++)rk[i]['p'+T.n]=[T.xy[2*i],T.xy[2*i+1]]}
   SPS=[(tn[1000]||D).spacing,(tn[5000]||D).spacing,D.spacing];TIER_N[2]=films.length+1;
@@ -1098,18 +1098,18 @@ const sameRoute=f=>{
   return {list:pool.sort((a,b)=>b.v-a.v).slice(0,12),n:pool.length,
     label:f.st==='licensed'&&f.n>=0?`Also licensed on ${PN[f.p[0]]}${f.p.length>1?' and others':''}, heading to ${PN[f.n]}`:`Also on exactly ${COMBOS.get(f.m).name}`}};
 // ---------- people ----------
-// people.json (per country, written by the build): {name: [title ids]}, an id negative where the person directed or
-// created the title. Everyone with two or more titles in the country; with one, their title is the film clicked on.
-const PEOPLE={},PEOPLEP={};let PIX=null;
+// people.json (per country, written by the build): {name: [titles]}, each title its rank by votes (f.rk), or -(rank+1)
+// where the person directed or created it. Everyone with two or more titles in the country; with one, their title is the film clicked on.
+const PEOPLE={},PEOPLEP={};let PIX=null,BYRK=[];
 function loadPeople(c){if(PEOPLE[c])return Promise.resolve(PEOPLE[c]);
   return PEOPLEP[c]||(PEOPLEP[c]=fetch(COUNTRIES[c].base+'people.json').then(r=>r.ok?r.json():null).catch(()=>null)
     .then(n=>{PEOPLEP[c]=null;if(n){PEOPLE[c]=n;PIX=null}return n}))}
 const personHash=n=>'person-'+encodeURIComponent(n);
 async function selectPerson(name,from){
   const P=await loadPeople(CUR);let ids=P&&P[name];
-  if(!ids){if(!from)return;const d=(await sheetFor(from.id)||{})[from.id];ids=[d&&d[3].includes(name)?-from.id:from.id]}
-  const list=ids.map(i=>byId.get(Math.abs(i))).filter(Boolean);if(!list.length)return;
-  PERSON={name,ids:new Set(list.map(f=>f.id)),made:new Set(ids.filter(i=>i<0).map(i=>-i)),list};
+  if(!ids){if(!from)return;const d=(await sheetFor(from.id)||{})[from.id];ids=[d&&d[3].includes(name)?-from.rk-1:from.rk]}
+  const at=i=>BYRK[i<0?-i-1:i],list=ids.map(at).filter(Boolean);if(!list.length)return;
+  PERSON={name,ids:new Set(list.map(f=>f.id)),made:new Set(ids.filter(i=>i<0).map(i=>at(i)).filter(Boolean).map(f=>f.id)),list};
   // every title of theirs within reach: the tier, kinds and statuses they are in (rating and year filters stay)
   const far=Math.max(...list.map(f=>f.rk));if(far>=TIER_N[TIER])setTier(TIER_N.findIndex(n=>far<n));
   if(list.some(f=>!KON[f.tv]))setKind(0);
@@ -1244,7 +1244,7 @@ function suggest(){const t=fold(q.value);
   const role=p=>p.d*2>p.c?(p.d===p.c?'director':'director, actor'):'actor';
   sug.innerHTML=top.length?top.map((h,i)=>h.p?`<li role="option" id="sg${i}" data-i="${i}" aria-selected="false" class="sp">${esc(h.p.n)} <small>${role(h.p)} · ${fmt(h.p.c)} titles here</small></li>`:`<li role="option" id="sg${i}" data-i="${i}" aria-selected="false">${esc(h.f.t)} <small>${h.via?esc('“'+h.via+'” · '):''}${esc(h.f.y)}${h.f.tv?' · series':''} · ${esc(h.f.p.map(p=>PN[p]).join(', '))}</small></li>`).join(''):`<li aria-disabled="true">Nothing with that title in ${esc(CN)}</li>`;
   sug.classList.add('on');q.setAttribute('aria-expanded','true')}
-q.addEventListener('focus',()=>{loadNames(CUR);loadPeople(CUR)});
+q.addEventListener('focus',()=>loadNames(CUR));   // people.json is bigger: fetched once three letters are typed, or a name is clicked
 q.addEventListener('input',suggest);
 q.addEventListener('keydown',e=>{if(!sugItems.length)return;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sugAt=(sugAt+(e.key==='ArrowDown'?1:-1)+sugItems.length)%sugItems.length;

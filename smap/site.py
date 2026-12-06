@@ -105,20 +105,21 @@ def directors(m, cr):
 
 
 def write_people(films, meta, log):
-    """site/people.json: {name: [film ids]} for every director, series creator and top-billed actor (CAST_N a
-    film, from data/credits.jsonl) with at least two titles in this country. A negative id is a title the person
-    directed or created. The page fetches it when a name is clicked or the search box is used; a person with one
+    """site/people.json: {name: [titles]} for every director, series creator and top-billed actor (CAST_N a
+    film, from data/credits.jsonl) with at least two titles in this country. A title is its rank by votes (most
+    voted first, then by id: the page ranks data.json's films the same way), which is shorter than its id;
+    -(rank + 1) for a title the person directed or created. The page fetches it when a name is clicked or the search box is used; a person with one
     title here needs no entry (their one title is the film the name was clicked on)."""
     credits = store.load(store.CREDITS, "id")
     people = defaultdict(list)
-    for f in sorted(films, key=lambda f: -(f.get("votes") or 0)):
-        i, m, cr = f["id"], meta.get(f["id"]) or {}, credits.get(f["id"]) or {}
+    for rank, f in enumerate(sorted(films, key=lambda f: (-(f.get("votes") or 0), f["id"]))):
+        m, cr = meta.get(f["id"]) or {}, credits.get(f["id"]) or {}
         made = directors(m, cr)
         for n in made:
-            people[n].append(-i)
+            people[n].append(-rank - 1)
         for n in cr.get("c") or m.get("cast") or []:
             if n not in made:
-                people[n].append(i)
+                people[n].append(rank)
     out = {n: ids for n, ids in sorted(people.items()) if len(ids) > 1}
     (SITE / "people.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
     log(f"Wrote {SITE.name}/people.json ({(SITE / 'people.json').stat().st_size // 1024} KB, {len(out)} people)")
