@@ -1,8 +1,8 @@
 """Build site/data.json (compact) and the precomputed network layout."""
-import json, re, subprocess, unicodedata, urllib.request
+import json, re, subprocess, time, unicodedata, urllib.request
 from collections import defaultdict
 
-from . import history, ring, store, tmdb
+from . import history, motn, ring, store, tmdb
 from .config import COUNTRY, COUNTRY_NAME, DATA, DATA_OF, PLATFORMS, ROOT, SITE, REGION
 from .model import Rules, predict
 
@@ -74,6 +74,9 @@ def build_site(day, log=print):
                  "x", "y", "votes", "src", "poster", "rating"],   # rating: TMDB score x 10
         "films": rows,
         "history": {str(k): v for k, v in hist.items()},
+        # Netflix's own leaving dates (Streaming Availability), for titles on Netflix here
+        "leaving": {k: time.strftime("%Y-%m-%d", time.gmtime(v)) for k, v in motn.load().get("leaving", {}).items()
+                    if "netflix" in snap.get(int(k), ())},
         "score": {k: v for k, v in sc.items() if k != "outcomes"},
         "outcomes": sc["outcomes"][-300:],
     }

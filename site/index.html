@@ -74,6 +74,7 @@ h1,h3{font-family:"Archivo Narrow",Archivo,sans-serif;font-weight:700;line-heigh
 .fpanel .fhead{display:flex;justify-content:flex-end;min-height:4px;margin:-6px 0 2px}
 .linkbtn{font:inherit;font-size:13px;font-weight:500;text-transform:none;letter-spacing:0;border:0;background:none;color:var(--ink);text-decoration:underline;cursor:pointer;padding:0;min-height:24px}
 .fhead .sub.own{margin-top:2px;font-size:12px}
+.leaving{margin:8px 0 0;font-size:13px;font-weight:600;color:#b20710}
 .yours{margin:8px 0 0;font-size:13px;font-weight:600}.yours.no{color:var(--mute);font-weight:400}
 @media(min-width:601px){body:has(#card.film:not([hidden])) .ovtop{right:416px}body:has(#card.svc:not([hidden])) .ovtop{right:376px}}   /* the bar wraps instead of running under an open card */
 #hp.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);font-weight:600}.search input{width:100%}.ovtop select{flex:0 1 190px}
@@ -1062,6 +1063,7 @@ function renderCard(){
     <div class="fhead"><h3>${esc(f.t)}</h3><p class="sub" id="fsub">${esc(f.y)}</p>${f.t!==f.t0?`<p class="sub own">In ${esc(CN)}: ${esc(f.t0)}</p>`:''}
      <div class="rate" id="rate"><b>–</b><span>Rating<br>loading…</span></div></div></div>
    <div class="route"><span><span class="lab">Now on in ${esc(CN)}</span><span class="chips">${f.p.map(p=>`<span class="pc${MINEI.has(p)?' mine':''}">${MINEI.has(p)?'✓ ':''}${esc(PN[p])}</span>`).join('')}</span></span><span class="arr" aria-hidden="true">→</span>${to}</div>
+   ${D.leaving&&D.leaving[f.id]&&PK.includes('netflix')?`<p class="leaving">Leaving Netflix on ${esc(dfmt(D.leaving[f.id]))}</p>`:''}
    ${MINEI.size?(yours(f)?`<p class="yours">✓ You can watch it with your services</p>`:`<p class="yours no">Not on any of your services</p>`):''}
    <button class="more" id="more" aria-expanded="${MORE}" aria-controls="cardmore">${MORE?'Fewer details':'More details'}</button>
    <div id="cardmore"${MORE?'':' hidden'}><dl class="facts" id="facts"></dl>

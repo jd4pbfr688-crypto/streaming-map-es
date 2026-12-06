@@ -73,6 +73,7 @@ python -m smap update        # weekly: crawl, snapshot, record moves, predict, b
 python -m smap build         # rebuild site/ from saved data only (no network)
 python -m smap score         # how past predictions did
 python -m smap titles        # fetch missing English titles for search (update does this too)
+python -m smap netflix       # bring Netflix's list up to date and correct the latest snapshot (update does this too)
 python -m smap update --country fr   # the same for France (also: SMAP_COUNTRY=fr)
 python -m smap update --country gr   # and for Greece
 python -m unittest discover -s tests -t .
@@ -86,6 +87,14 @@ Needs Python 3.11+ and Node 18+ (`npm install` once, for the layout).
    TMDB's listing does not tie the subscription filter to the service asked for (a film streaming
    on Netflix shows up under every store that rents it), so every film found, and every film of the
    previous week, is then confirmed against its own provider list; only confirmed services count.
+   **Netflix** is taken from a second source, the Streaming Availability API (Movie of the Night,
+   `smap/motn.py`), because TMDB keeps some Netflix titles long after they leave (about 1 in 10 Netflix
+   listings in a December 2026 sample). Each country's Netflix catalogue is listed once (about 500 requests,
+   resumed across runs when the free plan's 1,000 requests a month run out), then each week only the changes
+   are fetched (new, removed, leaving soon). Once a country's list is complete it replaces TMDB's Netflix
+   listings there, and cards show Netflix's own leaving dates. The key is a saved network secret for
+   api.movieofthenight.com (a second account can be saved for RapidAPI's copy of the API); the code reads
+   the quota left from every response and stops 25 requests short of the limit.
 2. **Snapshot and moves** (`smap/history.py`): each run is saved as `data/snapshots/DATE.csv` and
    compared with the previous one. A film missing from a listing is double-checked against its own
    provider list before it counts as having left. Moves go to `data/moves.csv`. If a service loses

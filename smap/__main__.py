@@ -4,6 +4,7 @@
   python -m smap build         rebuild the site from saved data only (no network)
   python -m smap score         print how past predictions did
   python -m smap titles        fetch missing English titles (for search) without a full update
+  python -m smap netflix       bring Netflix's list up to date and correct the latest snapshot with it, then build
 
   Add --country fr for France or --country gr for Greece (default es, Spain).
 """
@@ -13,7 +14,7 @@ from datetime import date
 if "--country" in sys.argv[:-1]:  # config is read at import, so set the country before importing the package
     os.environ["SMAP_COUNTRY"] = sys.argv[sys.argv.index("--country") + 1]
 
-from . import history, store, tmdb, wikidata
+from . import history, motn, store, tmdb, wikidata
 from .config import COUNTRY_NAME, PLATFORMS, is_tv
 from .site import build_site
 
@@ -44,6 +45,7 @@ def update(day, allow_drop=False):
     listed = sum(len(ps) for ps in by_film.values())
     by_film = {fid: ps for fid, ps in now.items() if ps}
     log(f"{len(by_film)} films confirmed on a service ({listed} listings, {sum(map(len, by_film.values()))} confirmed)")
+    netflix_fixed = check_netflix(by_film, day)
 
     if prev:
         count = lambda snap: {p: sum(1 for ps in snap.values() if p in ps) for p in PLATFORMS}
@@ -56,6 +58,9 @@ def update(day, allow_drop=False):
             # the first week with series: they were there before we looked, so they are not arrivals
             prev = {**prev, **{i: ps for i, ps in by_film.items() if is_tv(i)}}
         arrivals, departures = history.diff(prev, by_film)
+        if netflix_fixed == "first":   # this week's Netflix differences are TMDB's mistakes corrected, not moves
+            arrivals = [m for m in arrivals if m[1] != "netflix"]
+            departures = [m for m in departures if m[1] != "netflix"]
         log(f"Moves since {prev_days[-1]}: {len(arrivals)} arrivals, {len(departures)} departures")
         history.append_moves(day, arrivals, departures)
     else:
@@ -74,6 +79,17 @@ def update(day, allow_drop=False):
         store.save(store.OWNERSHIP, own, "qid")
 
     build_site(day, log=log)
+
+
+def check_netflix(by_film, day):
+    """Netflix as Streaming Availability lists it, in place of TMDB's (see smap/motn.py).
+    -> None (not used), "first" (used for the first time) or True."""
+    if "netflix" not in PLATFORMS:
+        return None
+    motn.sync(log=log)
+    if not motn.apply(by_film, log=log):
+        return None
+    return "first" if motn.first_applied(day) else True
 
 
 def fetch_details(ids):
@@ -110,7 +126,7 @@ def fetch_english_titles(ids, films):
 
 def main():
     ap = argparse.ArgumentParser(prog="smap")
-    ap.add_argument("cmd", choices=["update", "build", "score", "details", "titles"])
+    ap.add_argument("cmd", choices=["update", "build", "score", "details", "titles", "netflix"])
     ap.add_argument("--date", default=date.today().isoformat())
     ap.add_argument("--allow-drop", action="store_true")
     ap.add_argument("--country", default=os.environ.get("SMAP_COUNTRY", "es"), help="es (default), fr or gr")
@@ -121,6 +137,14 @@ def main():
         fetch_details(history.read_snapshot(history.snapshot_dates()[-1]))
     elif a.cmd == "titles":
         fetch_english_titles(history.read_snapshot(history.snapshot_dates()[-1]), store.load(store.FILMS, "id"))
+    elif a.cmd == "netflix":
+        day = history.snapshot_dates()[-1]
+        snap = history.read_snapshot(day)
+        if check_netflix(snap, day):
+            history.write_snapshot(day, snap)
+            fetch_details(snap)
+            fetch_english_titles(snap, store.load(store.FILMS, "id"))
+            build_site(day, log=log)
     elif a.cmd == "build":
         build_site(history.snapshot_dates()[-1], log=log)
     else:

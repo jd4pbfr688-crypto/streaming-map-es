@@ -445,6 +445,7 @@ tmdb_id,platform
 567,movistar
 567,skyshowtime
 572,filmin
+572,netflix
 577,filmin
 577,flixole
 578,movistar
@@ -495,7 +496,6 @@ tmdb_id,platform
 615,netflix
 616,hbomax
 616,movistar
-616,netflix
 616,prime
 618,filmin
 619,prime
@@ -1236,7 +1236,6 @@ tmdb_id,platform
 2015,netflix
 2018,prime
 2022,movistar
-2024,netflix
 2034,atresplayer
 2034,movistar
 2034,netflix
@@ -1269,7 +1268,6 @@ tmdb_id,platform
 2131,hbomax
 2131,movistar
 2133,atresplayer
-2133,netflix
 2134,filmin
 2142,movistar
 2154,filmin
@@ -1421,6 +1419,7 @@ tmdb_id,platform
 2779,prime
 2786,filmin
 2787,movistar
+2787,netflix
 2787,skyshowtime
 2789,movistar
 2789,skyshowtime
@@ -1625,8 +1624,6 @@ tmdb_id,platform
 4247,skyshowtime
 4248,movistar
 4248,skyshowtime
-4251,netflix
-4253,netflix
 4254,netflix
 4256,movistar
 4256,skyshowtime
@@ -1852,7 +1849,6 @@ tmdb_id,platform
 5279,filmin
 5279,prime
 5289,atresplayer
-5319,netflix
 5334,filmin
 5334,prime
 5336,filmin
@@ -2027,7 +2023,6 @@ tmdb_id,platform
 6949,filmin
 6951,disney
 6957,movistar
-6957,netflix
 6957,skyshowtime
 6963,movistar
 6964,netflix
@@ -2219,7 +2214,6 @@ tmdb_id,platform
 8447,filmin
 8447,prime
 8452,netflix
-8453,netflix
 8457,prime
 8467,prime
 8470,netflix
@@ -2240,7 +2234,6 @@ tmdb_id,platform
 8672,filmin
 8675,flixole
 8675,movistar
-8676,netflix
 8676,prime
 8681,disney
 8681,prime
@@ -2548,7 +2541,6 @@ tmdb_id,platform
 9567,rtve
 9569,movistar
 9570,disney
-9573,netflix
 9573,prime
 9574,disney
 9576,filmin
@@ -2645,7 +2637,6 @@ tmdb_id,platform
 9764,filmin
 9764,movistar
 9764,prime
-9767,netflix
 9769,prime
 9772,disney
 9775,flixole
@@ -3013,7 +3004,6 @@ tmdb_id,platform
 10623,netflix
 10625,movistar
 10625,skyshowtime
-10628,netflix
 10629,disney
 10633,prime
 10637,disney
@@ -3284,7 +3274,6 @@ tmdb_id,platform
 11238,disney
 11240,filmin
 11247,disney
-11247,netflix
 11249,movistar
 11249,skyshowtime
 11257,filmin
@@ -3398,7 +3387,6 @@ tmdb_id,platform
 11513,filmin
 11516,filmin
 11517,netflix
-11518,netflix
 11519,filmin
 11519,netflix
 11523,netflix
@@ -3485,7 +3473,6 @@ tmdb_id,platform
 11660,prime
 11663,movistar
 11665,movistar
-11665,netflix
 11665,prime
 11667,netflix
 11670,filmin
@@ -3515,7 +3502,6 @@ tmdb_id,platform
 11712,filmin
 11713,filmin
 11713,prime
-11763,netflix
 11767,prime
 11772,filmin
 11772,movistar
@@ -4032,7 +4018,6 @@ tmdb_id,platform
 13973,disney
 13982,filmin
 13982,prime
-13986,netflix
 13988,netflix
 13995,filmin
 14000,filmin
@@ -4049,7 +4034,6 @@ tmdb_id,platform
 14059,disney
 14071,netflix
 14071,prime
-14072,netflix
 14074,netflix
 14128,disney
 14135,filmin
@@ -4060,23 +4044,16 @@ tmdb_id,platform
 14154,prime
 14158,movistar
 14158,skyshowtime
-14159,netflix
 14160,disney
 14161,disney
 14161,movistar
 14161,netflix
-14162,netflix
-14163,netflix
 14164,disney
-14165,netflix
 14169,flixole
 14169,movistar
 14174,filmin
 14191,prime
-14193,netflix
-14194,netflix
 14207,prime
-14214,netflix
 14237,filmin
 14240,flixole
 14240,movistar
@@ -4165,7 +4142,6 @@ tmdb_id,platform
 14746,movistar
 14746,skyshowtime
 14749,disney
-14752,netflix
 14778,filmin
 14778,prime
 14784,movistar
@@ -4209,7 +4185,6 @@ tmdb_id,platform
 15073,filmin
 15073,prime
 15080,netflix
-15084,netflix
 15096,filmin
 15119,filmin
 15121,disney
@@ -4306,7 +4281,6 @@ tmdb_id,platform
 15838,prime
 15856,filmin
 15860,filmin
-15864,netflix
 15865,filmin
 15867,filmin
 15867,prime
@@ -4406,7 +4380,6 @@ tmdb_id,platform
 16331,hbomax
 16331,movistar
 16337,prime
-16344,netflix
 16346,netflix
 16358,filmin
 16363,prime
@@ -4537,12 +4510,10 @@ tmdb_id,platform
 17456,filmin
 17466,prime
 17467,movistar
-17478,netflix
 17481,filmin
 17487,flixole
 17487,movistar
 17494,prime
-17501,netflix
 17581,netflix
 17591,filmin
 17591,prime
@@ -4831,6 +4802,7 @@ tmdb_id,platform
 19265,movistar
 19267,filmin
 19267,movistar
+19301,netflix
 19305,filmin
 19317,flixole
 19317,movistar
@@ -4839,7 +4811,6 @@ tmdb_id,platform
 19383,filmin
 19403,filmin
 19403,prime
-19404,netflix
 19405,disney
 19414,filmin
 19429,filmin
@@ -4874,12 +4845,10 @@ tmdb_id,platform
 19606,filmin
 19606,prime
 19610,prime
-19616,netflix
 19621,filmin
 19662,filmin
 19662,prime
 19664,filmin
-19672,netflix
 19698,flixole
 19698,movistar
 19727,filmin
@@ -5005,7 +4974,6 @@ tmdb_id,platform
 20626,prime
 20628,filmin
 20640,filmin
-20656,netflix
 20662,movistar
 20662,netflix
 20662,skyshowtime
@@ -5061,7 +5029,6 @@ tmdb_id,platform
 21159,filmin
 21159,prime
 21168,prime
-21175,netflix
 21180,flixole
 21180,movistar
 21183,prime
@@ -5215,7 +5182,6 @@ tmdb_id,platform
 22596,filmin
 22602,prime
 22606,filmin
-22609,netflix
 22613,filmin
 22613,flixole
 22613,prime
@@ -5562,7 +5528,6 @@ tmdb_id,platform
 25627,rtve
 25628,filmin
 25633,filmin
-25638,netflix
 25643,netflix
 25647,filmin
 25647,prime
@@ -5600,7 +5565,6 @@ tmdb_id,platform
 25853,filmin
 25853,prime
 25858,filmin
-25869,netflix
 25874,filmin
 25876,filmin
 25896,prime
@@ -5646,7 +5610,6 @@ tmdb_id,platform
 26264,disney
 26271,filmin
 26271,prime
-26277,netflix
 26296,flixole
 26296,movistar
 26299,prime
@@ -5743,7 +5706,6 @@ tmdb_id,platform
 26811,movistar
 26814,filmin
 26814,prime
-26815,netflix
 26820,flixole
 26820,prime
 26842,filmin
@@ -5827,6 +5789,7 @@ tmdb_id,platform
 27149,filmin
 27150,prime
 27179,filmin
+27187,netflix
 27190,disney
 27201,filmin
 27205,movistar
@@ -6049,7 +6012,6 @@ tmdb_id,platform
 28450,movistar
 28468,flixole
 28468,movistar
-28472,netflix
 28478,disney
 28478,flixole
 28478,movistar
@@ -6103,7 +6065,6 @@ tmdb_id,platform
 28797,filmin
 28801,filmin
 28827,disney
-28827,netflix
 28848,filmin
 28855,filmin
 28859,filmin
@@ -6210,7 +6171,6 @@ tmdb_id,platform
 29535,movistar
 29537,flixole
 29537,movistar
-29538,netflix
 29540,flixole
 29540,movistar
 29568,filmin
@@ -6307,7 +6267,6 @@ tmdb_id,platform
 30200,netflix
 30237,filmin
 30239,prime
-30244,netflix
 30252,netflix
 30278,filmin
 30278,netflix
@@ -6355,7 +6314,6 @@ tmdb_id,platform
 30584,prime
 30593,filmin
 30623,netflix
-30627,netflix
 30628,movistar
 30644,filmin
 30648,filmin
@@ -6656,13 +6614,11 @@ tmdb_id,platform
 32657,disney
 32665,flixole
 32665,movistar
-32680,netflix
 32687,prime
 32688,flixole
 32690,filmin
 32695,flixole
 32695,movistar
-32695,netflix
 32716,filmin
 32720,filmin
 32831,filmin
@@ -6814,7 +6770,6 @@ tmdb_id,platform
 34205,disney
 34208,filmin
 34211,disney
-34211,netflix
 34223,filmin
 34276,filmin
 34280,filmin
@@ -6852,7 +6807,6 @@ tmdb_id,platform
 34723,disney
 34732,prime
 34746,filmin
-34764,netflix
 34768,filmin
 34783,filmin
 34783,netflix
@@ -6880,7 +6834,6 @@ tmdb_id,platform
 35022,filmin
 35026,filmin
 35030,filmin
-35053,netflix
 35056,disney
 35062,mubi
 35068,filmin
@@ -7007,6 +6960,7 @@ tmdb_id,platform
 36283,prime
 36324,netflix
 36325,disney
+36325,netflix
 36331,filmin
 36332,filmin
 36334,filmin
@@ -7058,7 +7012,6 @@ tmdb_id,platform
 36670,prime
 36671,prime
 36672,filmin
-36674,netflix
 36683,prime
 36685,disney
 36691,filmin
@@ -7113,7 +7066,6 @@ tmdb_id,platform
 37136,skyshowtime
 37137,movistar
 37137,skyshowtime
-37141,netflix
 37191,prime
 37193,filmin
 37193,netflix
@@ -7211,7 +7163,6 @@ tmdb_id,platform
 37821,atresplayer
 37821,netflix
 37821,prime
-37822,netflix
 37833,filmin
 37834,disney
 37835,flixole
@@ -7241,7 +7192,6 @@ tmdb_id,platform
 38004,flixole
 38006,filmin
 38008,netflix
-38014,netflix
 38023,filmin
 38031,movistar
 38031,skyshowtime
@@ -7305,6 +7255,7 @@ tmdb_id,platform
 38412,filmin
 38421,filmin
 38425,prime
+38438,netflix
 38446,filmin
 38448,filmin
 38448,prime
@@ -7317,7 +7268,6 @@ tmdb_id,platform
 38540,filmin
 38540,prime
 38553,filmin
-38554,netflix
 38555,filmin
 38555,prime
 38556,prime
@@ -7398,6 +7348,7 @@ tmdb_id,platform
 39164,prime
 39172,flixole
 39172,movistar
+39172,netflix
 39175,netflix
 39176,prime
 39182,hbomax
@@ -7531,7 +7482,6 @@ tmdb_id,platform
 40160,filmin
 40168,filmin
 40169,filmin
-40177,netflix
 40180,filmin
 40181,filmin
 40186,netflix
@@ -7650,7 +7600,6 @@ tmdb_id,platform
 41059,filmin
 41073,filmin
 41077,filmin
-41109,netflix
 41110,prime
 41123,filmin
 41154,disney
@@ -8108,7 +8057,6 @@ tmdb_id,platform
 43397,flixole
 43397,movistar
 43407,filmin
-43410,netflix
 43423,mubi
 43428,flixole
 43428,movistar
@@ -8219,7 +8167,6 @@ tmdb_id,platform
 43943,filmin
 43947,prime
 43950,filmin
-43971,netflix
 43978,mubi
 43988,prime
 44007,flixole
@@ -8289,7 +8236,6 @@ tmdb_id,platform
 44559,filmin
 44559,prime
 44603,prime
-44613,netflix
 44620,prime
 44630,filmin
 44646,prime
@@ -8344,8 +8290,6 @@ tmdb_id,platform
 44945,prime
 44962,netflix
 44965,netflix
-44977,netflix
-44978,netflix
 44994,netflix
 45000,filmin
 45002,netflix
@@ -8467,8 +8411,6 @@ tmdb_id,platform
 46342,filmin
 46358,filmin
 46359,filmin
-46386,netflix
-46415,netflix
 46437,flixole
 46437,movistar
 46443,flixole
@@ -8569,7 +8511,6 @@ tmdb_id,platform
 47108,prime
 47112,flixole
 47112,movistar
-47117,netflix
 47121,flixole
 47121,movistar
 47121,rtve
@@ -8828,7 +8769,6 @@ tmdb_id,platform
 49368,netflix
 49372,filmin
 49389,netflix
-49392,netflix
 49397,filmin
 49399,flixole
 49399,movistar
@@ -8914,7 +8854,6 @@ tmdb_id,platform
 50177,prime
 50183,filmin
 50190,filmin
-50212,netflix
 50215,netflix
 50289,netflix
 50294,prime
@@ -8989,6 +8928,7 @@ tmdb_id,platform
 51367,filmin
 51378,filmin
 51423,netflix
+51437,netflix
 51438,prime
 51442,filmin
 51445,prime
@@ -9108,7 +9048,6 @@ tmdb_id,platform
 52677,filmin
 52679,filmin
 52683,netflix
-52696,netflix
 52697,prime
 52705,netflix
 52748,filmin
@@ -9539,7 +9478,6 @@ tmdb_id,platform
 57993,filmin
 58048,flixole
 58048,movistar
-58051,netflix
 58061,flixole
 58061,movistar
 58097,flixole
@@ -9563,7 +9501,6 @@ tmdb_id,platform
 58293,filmin
 58293,prime
 58309,netflix
-58333,netflix
 58383,flixole
 58383,movistar
 58396,disney
@@ -9687,7 +9624,6 @@ tmdb_id,platform
 59835,filmin
 59835,rtve
 59851,prime
-59859,netflix
 59860,disney
 59860,prime
 59861,netflix
@@ -9770,7 +9706,6 @@ tmdb_id,platform
 60713,skyshowtime
 60732,flixole
 60732,movistar
-60740,netflix
 60744,netflix
 60759,netflix
 60769,netflix
@@ -9824,7 +9759,6 @@ tmdb_id,platform
 61134,movistar
 61138,filmin
 61183,prime
-61202,netflix
 61212,filmin
 61212,prime
 61221,filmin
@@ -9837,7 +9771,6 @@ tmdb_id,platform
 61298,filmin
 61302,filmin
 61361,netflix
-61373,netflix
 61387,mubi
 61389,netflix
 61391,filmin
@@ -9983,7 +9916,6 @@ tmdb_id,platform
 63195,filmin
 63214,filmin
 63215,filmin
-63223,netflix
 63225,netflix
 63230,filmin
 63260,flixole
@@ -10030,7 +9962,6 @@ tmdb_id,platform
 63657,netflix
 63663,filmin
 63682,filmin
-63683,netflix
 63690,netflix
 63727,prime
 63763,filmin
@@ -10116,7 +10047,6 @@ tmdb_id,platform
 64834,movistar
 64835,mubi
 64839,netflix
-64879,netflix
 64904,netflix
 64913,netflix
 64923,filmin
@@ -10166,6 +10096,7 @@ tmdb_id,platform
 65603,prime
 65609,netflix
 65632,filmin
+65651,netflix
 65671,flixole
 65671,movistar
 65674,flixole
@@ -10356,7 +10287,6 @@ tmdb_id,platform
 68730,movistar
 68730,prime
 68734,movistar
-68734,netflix
 68734,prime
 68737,movistar
 68737,skyshowtime
@@ -10581,7 +10511,6 @@ tmdb_id,platform
 72509,movistar
 72538,netflix
 72545,prime
-72564,netflix
 72570,prime
 72571,movistar
 72571,skyshowtime
@@ -10648,14 +10577,12 @@ tmdb_id,platform
 73358,skyshowtime
 73420,filmin
 73442,filmin
-73443,netflix
 73448,filmin
 73449,filmin
 73449,prime
 73462,filmin
 73462,prime
 73515,prime
-73583,netflix
 73604,filmin
 73610,filmin
 73738,filmin
@@ -10680,7 +10607,6 @@ tmdb_id,platform
 73999,disney
 74064,flixole
 74064,movistar
-74075,netflix
 74080,filmin
 74122,filmin
 74122,flixole
@@ -10710,13 +10636,11 @@ tmdb_id,platform
 74403,filmin
 74403,netflix
 74431,netflix
-74458,netflix
 74465,disney
 74513,filmin
 74523,prime
 74525,filmin
 74525,prime
-74526,netflix
 74534,disney
 74544,prime
 74569,netflix
@@ -10842,7 +10766,6 @@ tmdb_id,platform
 76076,filmin
 76083,prime
 76088,filmin
-76116,netflix
 76117,filmin
 76117,prime
 76119,filmin
@@ -10863,7 +10786,6 @@ tmdb_id,platform
 76216,prime
 76276,prime
 76285,disney
-76288,netflix
 76289,netflix
 76295,filmin
 76297,pluto
@@ -10952,7 +10874,6 @@ tmdb_id,platform
 77495,rtve
 77546,filmin
 77570,filmin
-77570,netflix
 77571,filmin
 77571,prime
 77621,mubi
@@ -11030,7 +10951,6 @@ tmdb_id,platform
 78408,flixole
 78408,movistar
 78409,netflix
-78442,netflix
 78460,netflix
 78480,filmin
 78480,movistar
@@ -11041,7 +10961,6 @@ tmdb_id,platform
 78570,prime
 78699,filmin
 78709,prime
-78803,netflix
 78830,netflix
 78854,netflix
 79013,netflix
@@ -11084,7 +11003,6 @@ tmdb_id,platform
 79406,filmin
 79423,mubi
 79446,netflix
-79464,netflix
 79500,filmin
 79500,prime
 79509,filmin
@@ -11165,6 +11083,7 @@ tmdb_id,platform
 80272,flixole
 80272,movistar
 80277,netflix
+80278,netflix
 80279,flixole
 80279,movistar
 80280,prime
@@ -11246,7 +11165,6 @@ tmdb_id,platform
 81029,atresplayer
 81029,netflix
 81044,netflix
-81070,netflix
 81077,disney
 81119,netflix
 81120,filmin
@@ -11347,14 +11265,12 @@ tmdb_id,platform
 82675,prime
 82687,netflix
 82688,filmin
-82688,netflix
 82688,prime
 82690,disney
 82693,movistar
 82693,rtve
 82695,movistar
 82697,netflix
-82698,netflix
 82702,movistar
 82702,netflix
 82702,prime
@@ -11362,7 +11278,7 @@ tmdb_id,platform
 82703,movistar
 82703,skyshowtime
 82737,filmin
-82777,netflix
+82771,netflix
 82789,flixole
 82789,movistar
 82792,filmin
@@ -11489,7 +11405,6 @@ tmdb_id,platform
 84427,filmin
 84473,filmin
 84474,filmin
-84515,netflix
 84519,netflix
 84609,prime
 84628,filmin
@@ -11600,13 +11515,11 @@ tmdb_id,platform
 85929,prime
 85942,filmin
 85944,netflix
-85985,netflix
 85998,filmin
 85998,prime
 85999,flixole
 85999,movistar
 85999,rtve
-86004,netflix
 86023,prime
 86037,flixole
 86037,movistar
@@ -12021,7 +11934,6 @@ tmdb_id,platform
 94870,flixole
 94870,movistar
 94874,filmin
-94898,netflix
 94904,prime
 94917,filmin
 94944,flixole
@@ -12051,7 +11963,6 @@ tmdb_id,platform
 95410,movistar
 95440,prime
 95448,filmin
-95482,netflix
 95519,prime
 95520,filmin
 95538,filmin
@@ -12077,6 +11988,7 @@ tmdb_id,platform
 95812,movistar
 95838,flixole
 95838,movistar
+95921,netflix
 95932,flixole
 95932,movistar
 95932,netflix
@@ -12177,7 +12089,6 @@ tmdb_id,platform
 97050,flixole
 97050,movistar
 97051,prime
-97060,netflix
 97063,flixole
 97063,movistar
 97068,flixole
@@ -12466,7 +12377,6 @@ tmdb_id,platform
 101421,flixole
 101421,movistar
 101422,filmin
-101433,netflix
 101449,netflix
 101535,flixole
 101535,movistar
@@ -12481,7 +12391,6 @@ tmdb_id,platform
 101564,movistar
 101591,filmin
 101711,netflix
-101728,netflix
 101731,movistar
 101731,prime
 101755,flixole
@@ -12670,7 +12579,6 @@ tmdb_id,platform
 103629,movistar
 103632,filmin
 103633,rtve
-103640,netflix
 103649,flixole
 103649,movistar
 103663,filmin
@@ -13195,6 +13103,7 @@ tmdb_id,platform
 112193,flixole
 112193,movistar
 112200,movistar
+112223,netflix
 112304,movistar
 112336,disney
 112454,prime
@@ -13239,6 +13148,7 @@ tmdb_id,platform
 113031,flixole
 113031,movistar
 113067,disney
+113067,netflix
 113102,mubi
 113162,flixole
 113162,movistar
@@ -13291,7 +13201,6 @@ tmdb_id,platform
 114350,movistar
 114354,filmin
 114403,mubi
-114436,netflix
 114444,filmin
 114478,netflix
 114516,prime
@@ -13502,7 +13411,6 @@ tmdb_id,platform
 116578,netflix
 116616,flixole
 116616,movistar
-116628,netflix
 116685,filmin
 116685,prime
 116689,filmin
@@ -13591,10 +13499,8 @@ tmdb_id,platform
 118198,movistar
 118199,prime
 118236,netflix
-118256,netflix
 118261,flixole
 118261,movistar
-118267,netflix
 118276,flixole
 118276,movistar
 118289,rtve
@@ -13611,7 +13517,6 @@ tmdb_id,platform
 118536,movistar
 118547,filmin
 118549,filmin
-118628,netflix
 118650,filmin
 118673,flixole
 118673,movistar
@@ -13935,7 +13840,6 @@ tmdb_id,platform
 125418,filmin
 125623,filmin
 125668,filmin
-125682,netflix
 125891,filmin
 125908,prime
 125947,filmin
@@ -14135,6 +14039,7 @@ tmdb_id,platform
 131023,prime
 131147,flixole
 131147,movistar
+131240,netflix
 131344,flixole
 131344,movistar
 131347,filmin
@@ -14169,7 +14074,6 @@ tmdb_id,platform
 132086,movistar
 132093,rtve
 132263,filmin
-132316,netflix
 132320,flixole
 132320,movistar
 132344,filmin
@@ -14267,7 +14171,6 @@ tmdb_id,platform
 134804,filmin
 134804,rtve
 134826,atresplayer
-134840,netflix
 134902,netflix
 134908,filmin
 135065,netflix
@@ -14361,7 +14264,6 @@ tmdb_id,platform
 137116,movistar
 137173,flixole
 137173,movistar
-137249,netflix
 137321,movistar
 137339,pluto
 137619,filmin
@@ -14381,7 +14283,6 @@ tmdb_id,platform
 137854,movistar
 137868,flixole
 138038,disney
-138078,netflix
 138094,netflix
 138095,flixole
 138095,prime
@@ -14435,7 +14336,6 @@ tmdb_id,platform
 139635,movistar
 139646,filmin
 139651,filmin
-139656,netflix
 139719,filmin
 139755,netflix
 139808,filmin
@@ -14582,7 +14482,6 @@ tmdb_id,platform
 143754,movistar
 143754,rtve
 143800,filmin
-143844,netflix
 143877,filmin
 143916,movistar
 143920,flixole
@@ -14746,7 +14645,6 @@ tmdb_id,platform
 147441,disney
 147512,flixole
 147512,movistar
-147513,netflix
 147575,flixole
 147575,movistar
 147580,disney
@@ -14767,7 +14665,6 @@ tmdb_id,platform
 148151,prime
 148249,flixole
 148249,movistar
-148265,netflix
 148285,flixole
 148285,movistar
 148606,disney
@@ -15104,7 +15001,6 @@ tmdb_id,platform
 161389,flixole
 161389,movistar
 161389,rtve
-161447,netflix
 161460,filmin
 161460,prime
 161505,flixole
@@ -15139,7 +15035,6 @@ tmdb_id,platform
 162656,disney
 162827,netflix
 162836,filmin
-162903,netflix
 162987,filmin
 162991,filmin
 163017,netflix
@@ -15223,7 +15118,6 @@ tmdb_id,platform
 166428,netflix
 166428,prime
 166428,skyshowtime
-166461,netflix
 166528,disney
 166680,filmin
 166820,flixole
@@ -15306,7 +15200,6 @@ tmdb_id,platform
 169453,netflix
 169453,prime
 169569,disney
-169569,netflix
 169607,mubi
 169726,filmin
 169813,filmin
@@ -15316,7 +15209,6 @@ tmdb_id,platform
 169864,netflix
 169881,movistar
 169881,prime
-169885,netflix
 169935,flixole
 169935,movistar
 169935,rtve
@@ -15352,7 +15244,6 @@ tmdb_id,platform
 170767,rtve
 170783,filmin
 170783,rtve
-170859,netflix
 170979,filmin
 170991,netflix
 171164,netflix
@@ -15418,6 +15309,7 @@ tmdb_id,platform
 173541,filmin
 173603,netflix
 173893,netflix
+173907,netflix
 173912,filmin
 173937,filmin
 174077,filmin
@@ -15499,7 +15391,6 @@ tmdb_id,platform
 179538,prime
 179538,rtve
 179553,filmin
-179711,netflix
 179718,netflix
 179807,prime
 179837,mubi
@@ -15529,7 +15420,6 @@ tmdb_id,platform
 180863,netflix
 181025,prime
 181103,disney
-181103,netflix
 181504,prime
 181533,disney
 181533,netflix
@@ -15565,6 +15455,7 @@ tmdb_id,platform
 183237,flixole
 183237,movistar
 183268,filmin
+183722,netflix
 183760,prime
 183784,disney
 183798,filmin
@@ -15700,7 +15591,6 @@ tmdb_id,platform
 188207,atresplayer
 188207,prime
 188222,netflix
-188306,netflix
 188473,disney
 188507,prime
 188640,filmin
@@ -15712,7 +15602,6 @@ tmdb_id,platform
 188761,filmin
 188858,rtve
 188927,movistar
-188927,netflix
 188927,skyshowtime
 189248,filmin
 189248,prime
@@ -15775,6 +15664,7 @@ tmdb_id,platform
 189346,movistar
 189348,flixole
 189348,movistar
+189349,netflix
 189351,filmin
 189353,prime
 189362,flixole
@@ -15797,7 +15687,6 @@ tmdb_id,platform
 189472,flixole
 189472,movistar
 189636,prime
-189800,netflix
 189854,disney
 189888,filmin
 189996,netflix
@@ -15816,7 +15705,6 @@ tmdb_id,platform
 190920,netflix
 191094,prime
 191101,filmin
-191121,netflix
 191229,flixole
 191229,movistar
 191263,netflix
@@ -15841,7 +15729,6 @@ tmdb_id,platform
 192402,movistar
 192404,filmin
 192468,prime
-192534,netflix
 192705,filmin
 192748,filmin
 192767,filmin
@@ -15851,7 +15738,6 @@ tmdb_id,platform
 193114,prime
 193143,flixole
 193143,movistar
-193197,netflix
 193294,flixole
 193294,movistar
 193305,filmin
@@ -15981,7 +15867,6 @@ tmdb_id,platform
 199015,pluto
 199015,skyshowtime
 199027,filmin
-199139,netflix
 199177,filmin
 199177,mubi
 199183,netflix
@@ -16019,7 +15904,6 @@ tmdb_id,platform
 199729,movistar
 199740,netflix
 199743,filmin
-199808,netflix
 199851,filmin
 199908,flixole
 199908,movistar
@@ -16029,7 +15913,6 @@ tmdb_id,platform
 200085,prime
 200236,filmin
 200331,filmin
-200401,netflix
 200441,flixole
 200441,movistar
 200441,rtve
@@ -16135,12 +16018,10 @@ tmdb_id,platform
 204584,pluto
 204668,filmin
 204711,netflix
-204848,netflix
 204922,flixole
 204922,movistar
 204922,prime
 204994,filmin
-205022,netflix
 205082,flixole
 205082,movistar
 205216,flixole
@@ -16176,21 +16057,17 @@ tmdb_id,platform
 206126,filmin
 206149,filmin
 206174,filmin
-206198,netflix
 206201,filmin
-206202,netflix
 206275,netflix
 206296,prime
 206408,filmin
 206408,prime
-206410,netflix
 206487,netflix
 206537,prime
 206608,flixole
 206608,movistar
 206647,prime
 206725,movistar
-206847,netflix
 207127,flixole
 207127,movistar
 207270,prime
@@ -16222,7 +16099,6 @@ tmdb_id,platform
 208540,prime
 208614,filmin
 208708,netflix
-208849,netflix
 208897,filmin
 208897,rtve
 208944,mubi
@@ -16255,7 +16131,6 @@ tmdb_id,platform
 209350,filmin
 209355,filmin
 209385,filmin
-209410,netflix
 209415,flixole
 209415,movistar
 209415,rtve
@@ -16294,7 +16169,6 @@ tmdb_id,platform
 210684,flixole
 210684,movistar
 210774,netflix
-210915,netflix
 210944,filmin
 211005,filmin
 211024,mubi
@@ -16331,6 +16205,7 @@ tmdb_id,platform
 212265,prime
 212304,flixole
 212304,movistar
+212409,netflix
 212413,netflix
 212464,flixole
 212464,movistar
@@ -16379,7 +16254,6 @@ tmdb_id,platform
 214758,rtve
 215062,filmin
 215211,rtve
-215248,netflix
 215323,prime
 215335,prime
 215396,flixole
@@ -16599,7 +16473,6 @@ tmdb_id,platform
 223782,filmin
 223895,prime
 223978,filmin
-224061,netflix
 224090,filmin
 224141,disney
 224160,filmin
@@ -16640,7 +16513,6 @@ tmdb_id,platform
 225691,movistar
 225728,filmin
 225757,prime
-225977,netflix
 226033,filmin
 226274,filmin
 226332,flixole
@@ -16657,7 +16529,6 @@ tmdb_id,platform
 226940,filmin
 226940,flixole
 226940,movistar
-227056,netflix
 227083,filmin
 227094,flixole
 227094,movistar
@@ -16692,7 +16563,6 @@ tmdb_id,platform
 227904,rtve
 227973,disney
 228066,disney
-228092,netflix
 228116,mubi
 228150,movistar
 228152,filmin
@@ -16705,7 +16575,6 @@ tmdb_id,platform
 228326,disney
 228556,filmin
 228561,filmin
-228568,netflix
 228600,flixole
 228600,movistar
 228869,filmin
@@ -16765,16 +16634,13 @@ tmdb_id,platform
 232572,prime
 232572,rtve
 232612,filmin
-232672,netflix
 232677,filmin
 232868,flixole
 232868,movistar
-233104,netflix
 233147,flixole
 233147,movistar
 233204,filmin
 233419,disney
-233419,netflix
 233487,prime
 233639,prime
 233792,flixole
@@ -16818,14 +16684,12 @@ tmdb_id,platform
 236881,mubi
 236886,mubi
 236994,disney
-236994,netflix
 237154,flixole
 237154,movistar
 237305,netflix
 237305,prime
 237443,netflix
 237446,netflix
-237449,netflix
 237559,prime
 237579,flixole
 237579,movistar
@@ -16895,7 +16759,6 @@ tmdb_id,platform
 240733,prime
 240746,netflix
 240809,filmin
-240916,netflix
 241001,prime
 241004,prime
 241034,hbomax
@@ -17018,7 +16881,6 @@ tmdb_id,platform
 246127,flixole
 246127,prime
 246308,prime
-246399,netflix
 246400,filmin
 246410,netflix
 246449,prime
@@ -17100,7 +16962,6 @@ tmdb_id,platform
 250349,filmin
 250475,rtve
 250480,disney
-250551,netflix
 250574,netflix
 250651,filmin
 250653,netflix
@@ -17126,7 +16987,6 @@ tmdb_id,platform
 251626,netflix
 251626,prime
 251736,mubi
-251898,netflix
 251967,netflix
 251968,netflix
 251979,prime
@@ -17211,7 +17071,6 @@ tmdb_id,platform
 254161,movistar
 254168,flixole
 254168,movistar
-254171,netflix
 254201,filmin
 254298,filmin
 254302,filmin
@@ -17243,7 +17102,6 @@ tmdb_id,platform
 255531,movistar
 255756,filmin
 255798,movistar
-255896,netflix
 256003,filmin
 256015,filmin
 256022,filmin
@@ -17331,6 +17189,7 @@ tmdb_id,platform
 257495,movistar
 257495,netflix
 257495,prime
+257580,netflix
 257618,flixole
 257708,flixole
 257708,movistar
@@ -17693,7 +17552,6 @@ tmdb_id,platform
 266387,prime
 266537,filmin
 266581,filmin
-266647,netflix
 266718,prime
 266856,movistar
 266856,skyshowtime
@@ -17854,7 +17712,6 @@ tmdb_id,platform
 272129,prime
 272129,rtve
 272240,prime
-272292,netflix
 272367,filmin
 272367,flixole
 272367,movistar
@@ -17914,7 +17771,6 @@ tmdb_id,platform
 274399,movistar
 274409,prime
 274479,disney
-274511,netflix
 274591,prime
 274761,filmin
 274855,hbomax
@@ -17982,7 +17838,6 @@ tmdb_id,platform
 278086,mubi
 278154,disney
 278154,netflix
-278184,netflix
 278193,netflix
 278283,filmin
 278364,netflix
@@ -18245,7 +18100,6 @@ tmdb_id,platform
 287741,flixole
 287761,flixole
 287761,movistar
-287767,netflix
 287847,prime
 287877,mubi
 287902,flixole
@@ -18284,6 +18138,7 @@ tmdb_id,platform
 289269,prime
 289303,filmin
 289303,prime
+289368,netflix
 289417,prime
 289607,flixole
 289607,movistar
@@ -18327,7 +18182,6 @@ tmdb_id,platform
 290930,disney
 290930,netflix
 291146,filmin
-291154,netflix
 291156,filmin
 291163,filmin
 291199,flixole
@@ -18460,7 +18314,6 @@ tmdb_id,platform
 296472,prime
 296491,flixole
 296503,prime
-296690,netflix
 296820,filmin
 296865,filmin
 297043,flixole
@@ -18498,7 +18351,6 @@ tmdb_id,platform
 297857,filmin
 298036,filmin
 298036,prime
-298098,netflix
 298156,filmin
 298158,movistar
 298158,skyshowtime
@@ -18874,6 +18726,7 @@ tmdb_id,platform
 317198,disney
 317213,filmin
 317380,prime
+317422,netflix
 317442,netflix
 317557,disney
 317678,flixole
@@ -18896,7 +18749,6 @@ tmdb_id,platform
 319073,prime
 319075,movistar
 319075,skyshowtime
-319295,netflix
 319337,filmin
 319341,prime
 319350,filmin
@@ -18927,7 +18779,6 @@ tmdb_id,platform
 320201,movistar
 320201,rtve
 320288,disney
-320295,netflix
 320307,filmin
 320436,filmin
 320609,netflix
@@ -18989,11 +18840,11 @@ tmdb_id,platform
 323436,prime
 323666,mubi
 323674,netflix
-323676,netflix
 323677,flixole
 323677,movistar
 323677,prime
 323679,netflix
+323686,netflix
 323741,netflix
 323816,netflix
 323929,mubi
@@ -19032,7 +18883,6 @@ tmdb_id,platform
 325073,filmin
 325078,prime
 325132,movistar
-325138,netflix
 325173,filmin
 325173,prime
 325189,disney
@@ -19175,7 +19025,6 @@ tmdb_id,platform
 331265,movistar
 331313,disney
 331347,filmin
-331349,netflix
 331351,rtve
 331354,movistar
 331354,prime
@@ -19243,7 +19092,6 @@ tmdb_id,platform
 333243,netflix
 333252,filmin
 333339,appletv
-333339,netflix
 333339,prime
 333356,filmin
 333382,hbomax
@@ -19297,7 +19145,6 @@ tmdb_id,platform
 335507,prime
 335578,filmin
 335625,disney
-335625,netflix
 335639,netflix
 335753,netflix
 335778,netflix
@@ -19323,11 +19170,9 @@ tmdb_id,platform
 336004,atresplayer
 336050,filmin
 336066,prime
-336082,netflix
 336199,filmin
 336203,filmin
 336206,filmin
-336211,netflix
 336220,filmin
 336222,filmin
 336226,prime
@@ -19399,8 +19244,6 @@ tmdb_id,platform
 338032,netflix
 338037,netflix
 338043,netflix
-338065,netflix
-338154,netflix
 338189,filmin
 338189,prime
 338464,filmin
@@ -19438,7 +19281,6 @@ tmdb_id,platform
 339403,movistar
 339419,prime
 339510,disney
-339510,netflix
 339547,filmin
 339547,prime
 339580,prime
@@ -19491,12 +19333,9 @@ tmdb_id,platform
 340832,flixole
 340832,movistar
 340838,disney
-340838,netflix
 340855,prime
-340922,netflix
 340945,atresplayer
 341013,movistar
-341013,netflix
 341013,prime
 341014,prime
 341176,netflix
@@ -19575,7 +19414,6 @@ tmdb_id,platform
 345489,netflix
 345632,filmin
 345637,disney
-345692,netflix
 345714,flixole
 345714,movistar
 345719,disney
@@ -19660,12 +19498,12 @@ tmdb_id,platform
 347843,filmin
 347872,filmin
 347872,prime
-347910,netflix
 347969,netflix
 347984,filmin
 347995,flixole
 347995,movistar
 348035,netflix
+348071,netflix
 348096,prime
 348100,netflix
 348118,prime
@@ -19681,7 +19519,6 @@ tmdb_id,platform
 348393,prime
 348428,flixole
 348428,movistar
-348513,netflix
 348537,netflix
 348537,prime
 348545,prime
@@ -19762,7 +19599,6 @@ tmdb_id,platform
 351964,filmin
 351964,prime
 351978,filmin
-352099,netflix
 352124,flixole
 352124,movistar
 352157,filmin
@@ -19862,7 +19698,6 @@ tmdb_id,platform
 355066,filmin
 355066,prime
 355096,netflix
-355131,netflix
 355178,hbomax
 355178,movistar
 355193,prime
@@ -20019,7 +19854,6 @@ tmdb_id,platform
 361380,prime
 361450,filmin
 361602,filmin
-361609,netflix
 361705,rtve
 361743,movistar
 361743,skyshowtime
@@ -20173,7 +20007,7 @@ tmdb_id,platform
 366991,filmin
 367181,prime
 367194,prime
-367357,netflix
+367241,netflix
 367499,rtve
 367528,filmin
 367613,rtve
@@ -20209,7 +20043,6 @@ tmdb_id,platform
 369523,movistar
 369557,movistar
 369557,prime
-369665,netflix
 369697,filmin
 369700,filmin
 369701,flixole
@@ -20283,7 +20116,6 @@ tmdb_id,platform
 371613,filmin
 371623,filmin
 371638,movistar
-371638,netflix
 371722,flixole
 371722,prime
 371741,filmin
@@ -20412,7 +20244,6 @@ tmdb_id,platform
 376658,prime
 376664,flixole
 376664,movistar
-376812,netflix
 376865,filmin
 376865,prime
 376866,filmin
@@ -20450,7 +20281,6 @@ tmdb_id,platform
 377878,filmin
 377878,prime
 377883,prime
-377985,netflix
 378017,prime
 378018,filmin
 378076,filmin
@@ -20700,7 +20530,6 @@ tmdb_id,platform
 390253,filmin
 390253,prime
 390337,filmin
-390352,netflix
 390357,filmin
 390364,flixole
 390364,prime
@@ -20735,7 +20564,6 @@ tmdb_id,platform
 391714,filmin
 391714,prime
 391738,prime
-391779,netflix
 391872,flixole
 391881,rtve
 391915,movistar
@@ -20753,7 +20581,6 @@ tmdb_id,platform
 392276,flixole
 392276,movistar
 392342,filmin
-392344,netflix
 392476,prime
 392628,prime
 392644,filmin
@@ -20816,6 +20643,7 @@ tmdb_id,platform
 394822,prime
 394836,netflix
 394933,rtve
+395068,netflix
 395140,filmin
 395599,filmin
 395700,filmin
@@ -20903,7 +20731,6 @@ tmdb_id,platform
 399121,filmin
 399131,netflix
 399170,movistar
-399170,netflix
 399170,prime
 399174,disney
 399178,filmin
@@ -20927,7 +20754,6 @@ tmdb_id,platform
 399579,disney
 399579,movistar
 399612,rtve
-399624,netflix
 399725,filmin
 399725,prime
 399736,prime
@@ -21067,7 +20893,6 @@ tmdb_id,platform
 405774,netflix
 405775,prime
 405882,flixole
-405886,netflix
 405894,disney
 405910,filmin
 406127,filmin
@@ -21142,7 +20967,6 @@ tmdb_id,platform
 409421,netflix
 409487,netflix
 409541,disney
-409541,netflix
 409546,prime
 409582,prime
 409617,filmin
@@ -21233,7 +21057,6 @@ tmdb_id,platform
 413543,netflix
 413580,filmin
 413580,mubi
-413588,netflix
 413600,filmin
 413646,netflix
 413646,prime
@@ -21242,6 +21065,7 @@ tmdb_id,platform
 413727,filmin
 413760,filmin
 413764,filmin
+413764,netflix
 413780,netflix
 413797,mubi
 413837,flixole
@@ -21335,6 +21159,7 @@ tmdb_id,platform
 416584,flixole
 416584,movistar
 416586,rtve
+416704,netflix
 416777,prime
 416867,netflix
 416905,prime
@@ -21367,7 +21192,6 @@ tmdb_id,platform
 417941,movistar
 418010,disney
 418015,filmin
-418029,netflix
 418047,prime
 418146,filmin
 418223,netflix
@@ -21535,7 +21359,6 @@ tmdb_id,platform
 423182,flixole
 423182,movistar
 423204,movistar
-423204,netflix
 423204,prime
 423224,prime
 423331,disney
@@ -21810,6 +21633,7 @@ tmdb_id,platform
 430536,flixole
 430536,movistar
 430553,filmin
+430613,netflix
 430682,flixole
 430682,prime
 430727,prime
@@ -21862,7 +21686,6 @@ tmdb_id,platform
 432364,prime
 432371,filmin
 432383,rtve
-432527,netflix
 432613,prime
 432615,netflix
 432616,filmin
@@ -22048,12 +21871,10 @@ tmdb_id,platform
 437614,netflix
 437623,filmin
 437627,filmin
-437630,netflix
 437669,filmin
 437752,netflix
 437848,filmin
 437848,prime
-437872,netflix
 438075,filmin
 438137,hbomax
 438137,movistar
@@ -22130,6 +21951,7 @@ tmdb_id,platform
 439979,prime
 439988,filmin
 439988,prime
+440014,netflix
 440021,movistar
 440021,skyshowtime
 440086,mubi
@@ -22183,7 +22005,6 @@ tmdb_id,platform
 441718,movistar
 441881,netflix
 441906,netflix
-441909,netflix
 441957,filmin
 441957,prime
 441966,flixole
@@ -22307,7 +22128,6 @@ tmdb_id,platform
 445526,netflix
 445544,filmin
 445571,movistar
-445571,netflix
 445605,netflix
 445648,prime
 445651,disney
@@ -22342,7 +22162,6 @@ tmdb_id,platform
 446574,mubi
 446628,filmin
 446696,movistar
-446696,netflix
 446763,prime
 446807,prime
 446814,filmin
@@ -22351,7 +22170,6 @@ tmdb_id,platform
 446893,skyshowtime
 446894,hbomax
 446894,movistar
-446894,netflix
 447044,prime
 447072,filmin
 447072,flixole
@@ -22544,7 +22362,6 @@ tmdb_id,platform
 452385,flixole
 452385,movistar
 452406,filmin
-452439,netflix
 452507,netflix
 452553,flixole
 452553,movistar
@@ -22574,7 +22391,6 @@ tmdb_id,platform
 453117,filmin
 453191,filmin
 453191,prime
-453201,netflix
 453273,filmin
 453278,filmin
 453278,prime
@@ -22627,7 +22443,6 @@ tmdb_id,platform
 454703,movistar
 454722,filmin
 454751,filmin
-454776,netflix
 454787,hbomax
 454787,movistar
 454823,filmin
@@ -22644,9 +22459,9 @@ tmdb_id,platform
 455207,netflix
 455376,flixole
 455376,movistar
-455470,netflix
 455509,atresplayer
 455509,prime
+455510,netflix
 455520,prime
 455551,prime
 455601,netflix
@@ -22680,7 +22495,6 @@ tmdb_id,platform
 456573,pluto
 456672,filmin
 456750,netflix
-456756,netflix
 456780,netflix
 456809,filmin
 456809,flixole
@@ -22810,7 +22624,6 @@ tmdb_id,platform
 460612,disney
 460708,prime
 460784,disney
-460784,netflix
 460793,disney
 460822,netflix
 460885,filmin
@@ -22828,7 +22641,6 @@ tmdb_id,platform
 461615,prime
 461631,prime
 461634,netflix
-461777,netflix
 461777,rtve
 461813,prime
 461821,prime
@@ -22878,7 +22690,6 @@ tmdb_id,platform
 463556,flixole
 463602,filmin
 463602,prime
-463680,netflix
 463684,netflix
 463725,netflix
 463858,filmin
@@ -22894,7 +22705,6 @@ tmdb_id,platform
 464458,netflix
 464465,filmin
 464566,prime
-464619,netflix
 464655,hbomax
 464655,movistar
 464689,flixole
@@ -22974,7 +22784,6 @@ tmdb_id,platform
 467634,filmin
 467634,prime
 467642,prime
-467649,netflix
 467667,netflix
 467675,filmin
 467675,prime
@@ -23089,7 +22898,6 @@ tmdb_id,platform
 472024,filmin
 472035,filmin
 472036,disney
-472138,netflix
 472140,prime
 472181,netflix
 472221,netflix
@@ -23098,12 +22906,10 @@ tmdb_id,platform
 472380,filmin
 472424,netflix
 472454,prime
-472470,netflix
 472547,flixole
 472547,movistar
 472547,rtve
 472553,prime
-472571,netflix
 472640,prime
 472644,filmin
 472649,filmin
@@ -23189,7 +22995,6 @@ tmdb_id,platform
 474687,filmin
 474696,disney
 474696,prime
-474955,netflix
 474974,prime
 474979,prime
 474985,prime
@@ -23278,14 +23083,12 @@ tmdb_id,platform
 478413,filmin
 478426,filmin
 478434,netflix
-478501,netflix
 478502,filmin
 478502,prime
 478548,netflix
 478588,disney
 478588,netflix
 478673,filmin
-478682,netflix
 478795,filmin
 478795,prime
 478812,disney
@@ -23295,7 +23098,6 @@ tmdb_id,platform
 478855,movistar
 478860,filmin
 479040,prime
-479058,netflix
 479119,hbomax
 479119,movistar
 479168,filmin
@@ -23335,7 +23137,6 @@ tmdb_id,platform
 480645,netflix
 480646,flixole
 480646,prime
-480845,netflix
 480857,filmin
 480857,prime
 480950,prime
@@ -23515,7 +23316,6 @@ tmdb_id,platform
 489146,filmin
 489172,prime
 489176,filmin
-489245,netflix
 489327,filmin
 489327,prime
 489354,netflix
@@ -23552,9 +23352,9 @@ tmdb_id,platform
 490132,filmin
 490132,hbomax
 490132,movistar
-490154,netflix
 490376,netflix
 490445,atresplayer
+490447,netflix
 490448,prime
 490450,filmin
 490450,prime
@@ -23585,8 +23385,6 @@ tmdb_id,platform
 491584,filmin
 491584,mubi
 491584,netflix
-491625,netflix
-491629,netflix
 491633,disney
 491846,hbomax
 491846,movistar
@@ -23636,7 +23434,6 @@ tmdb_id,platform
 493483,filmin
 493551,netflix
 493570,netflix
-493623,netflix
 493641,filmin
 493675,movistar
 493675,skyshowtime
@@ -23691,7 +23488,6 @@ tmdb_id,platform
 496243,prime
 496283,netflix
 496320,netflix
-496327,netflix
 496328,netflix
 496339,netflix
 496414,prime
@@ -23733,7 +23529,6 @@ tmdb_id,platform
 498248,prime
 498249,netflix
 498280,prime
-498448,netflix
 498448,prime
 498484,netflix
 498743,prime
@@ -23814,7 +23609,6 @@ tmdb_id,platform
 500921,flixole
 500922,prime
 501008,disney
-501008,netflix
 501008,prime
 501013,netflix
 501014,netflix
@@ -23827,7 +23621,6 @@ tmdb_id,platform
 501170,movistar
 501170,netflix
 501395,movistar
-501474,netflix
 501630,flixole
 501630,prime
 501633,filmin
@@ -23914,7 +23707,6 @@ tmdb_id,platform
 504605,prime
 504761,netflix
 504800,rtve
-504824,netflix
 504827,disney
 504859,netflix
 504949,netflix
@@ -23977,6 +23769,7 @@ tmdb_id,platform
 506752,filmin
 506752,prime
 506755,netflix
+506767,netflix
 506860,hbomax
 506860,movistar
 506863,filmin
@@ -23984,6 +23777,7 @@ tmdb_id,platform
 507076,filmin
 507076,movistar
 507086,movistar
+507089,netflix
 507143,netflix
 507199,prime
 507241,prime
@@ -24060,7 +23854,6 @@ tmdb_id,platform
 510088,prime
 510088,rtve
 510139,disney
-510139,netflix
 510220,prime
 510240,prime
 510246,prime
@@ -24101,6 +23894,7 @@ tmdb_id,platform
 511758,filmin
 511785,netflix
 511791,netflix
+511796,netflix
 511809,disney
 511809,movistar
 511809,prime
@@ -24387,7 +24181,6 @@ tmdb_id,platform
 519597,netflix
 519597,prime
 519615,filmin
-519649,netflix
 519804,netflix
 519834,filmin
 520101,flixole
@@ -24486,10 +24279,7 @@ tmdb_id,platform
 523014,flixole
 523014,movistar
 523139,netflix
-523277,netflix
 523327,disney
-523327,netflix
-523330,netflix
 523359,prime
 523366,rtve
 523378,prime
@@ -24662,7 +24452,6 @@ tmdb_id,platform
 529784,filmin
 529784,movistar
 529784,prime
-529790,netflix
 529862,prime
 529962,netflix
 529981,prime
@@ -24762,7 +24551,6 @@ tmdb_id,platform
 533809,movistar
 533826,netflix
 533868,netflix
-533898,netflix
 533909,netflix
 533932,filmin
 533932,prime
@@ -24805,6 +24593,7 @@ tmdb_id,platform
 534939,rtve
 535077,netflix
 535176,prime
+535223,netflix
 535265,filmin
 535265,flixole
 535265,movistar
@@ -24919,7 +24708,6 @@ tmdb_id,platform
 539056,filmin
 539056,rtve
 539116,disney
-539116,netflix
 539167,rtve
 539181,filmin
 539181,movistar
@@ -24992,7 +24780,6 @@ tmdb_id,platform
 542437,flixole
 542437,prime
 542444,netflix
-542691,netflix
 542694,netflix
 542706,filmin
 542713,filmin
@@ -25020,7 +24807,6 @@ tmdb_id,platform
 543481,netflix
 543490,prime
 543540,netflix
-543580,netflix
 543583,prime
 543638,hbomax
 543638,movistar
@@ -25083,7 +24869,6 @@ tmdb_id,platform
 545634,netflix
 545670,filmin
 545698,prime
-545765,netflix
 545889,disney
 545919,disney
 545919,prime
@@ -25201,6 +24986,7 @@ tmdb_id,platform
 550327,netflix
 550416,hbomax
 550416,movistar
+550546,netflix
 550610,disney
 550655,atresplayer
 550662,filmin
@@ -25214,7 +25000,6 @@ tmdb_id,platform
 550837,filmin
 550860,netflix
 550988,disney
-551024,netflix
 551170,prime
 551289,prime
 551298,disney
@@ -25266,7 +25051,6 @@ tmdb_id,platform
 553094,filmin
 553141,prime
 553372,filmin
-553401,netflix
 553469,filmin
 553469,netflix
 553539,netflix
@@ -25296,7 +25080,6 @@ tmdb_id,platform
 554617,atresplayer
 554620,flixole
 554620,movistar
-554748,netflix
 554761,rtve
 554781,flixole
 554781,movistar
@@ -25324,7 +25107,6 @@ tmdb_id,platform
 555877,prime
 556268,filmin
 556268,netflix
-556271,netflix
 556509,netflix
 556574,disney
 556621,prime
@@ -25531,7 +25313,6 @@ tmdb_id,platform
 566525,disney
 566574,disney
 566574,flixole
-566574,netflix
 566574,prime
 566674,netflix
 566675,rtve
@@ -25554,7 +25335,6 @@ tmdb_id,platform
 567244,movistar
 567338,disney
 567338,netflix
-567353,netflix
 567404,filmin
 567404,prime
 567409,prime
@@ -25573,6 +25353,7 @@ tmdb_id,platform
 567801,prime
 567860,netflix
 567910,filmin
+567910,netflix
 567963,filmin
 567965,movistar
 567965,prime
@@ -25642,7 +25423,6 @@ tmdb_id,platform
 570507,prime
 570539,filmin
 570553,netflix
-570555,netflix
 570648,netflix
 570661,movistar
 570661,rtve
@@ -25673,6 +25453,7 @@ tmdb_id,platform
 571468,movistar
 571468,prime
 571549,disney
+571549,netflix
 571616,prime
 571625,filmin
 571625,prime
@@ -25721,7 +25502,6 @@ tmdb_id,platform
 573911,netflix
 573915,netflix
 573917,netflix
-573921,netflix
 573952,filmin
 574060,prime
 574074,disney
@@ -26047,6 +25827,7 @@ tmdb_id,platform
 583911,filmin
 583911,prime
 584017,filmin
+584058,netflix
 584249,filmin
 584288,prime
 584356,prime
@@ -26070,7 +25851,6 @@ tmdb_id,platform
 585209,filmin
 585245,disney
 585261,prime
-585268,netflix
 585378,prime
 585381,prime
 585390,filmin
@@ -26158,7 +25938,6 @@ tmdb_id,platform
 587385,netflix
 587391,movistar
 587412,prime
-587454,netflix
 587502,disney
 587511,filmin
 587565,filmin
@@ -26170,7 +25949,6 @@ tmdb_id,platform
 587726,filmin
 587792,filmin
 587792,flixole
-587792,netflix
 587792,prime
 587807,hbomax
 587807,movistar
@@ -26215,7 +25993,6 @@ tmdb_id,platform
 588787,movistar
 588796,filmin
 588816,disney
-588816,netflix
 588816,prime
 588892,filmin
 588921,rtve
@@ -26290,8 +26067,6 @@ tmdb_id,platform
 590872,netflix
 590927,netflix
 590986,filmin
-591077,netflix
-591101,netflix
 591120,netflix
 591121,netflix
 591273,netflix
@@ -26377,6 +26152,7 @@ tmdb_id,platform
 594436,prime
 594498,disney
 594530,disney
+594676,netflix
 594691,prime
 594692,filmin
 594692,movistar
@@ -26445,6 +26221,7 @@ tmdb_id,platform
 597256,filmin
 597316,netflix
 597318,filmin
+597394,netflix
 597398,filmin
 597433,netflix
 597594,netflix
@@ -26461,8 +26238,8 @@ tmdb_id,platform
 598068,prime
 598071,prime
 598075,prime
-598133,netflix
 598147,filmin
+598214,netflix
 598354,rtve
 598553,filmin
 598577,prime
@@ -26594,7 +26371,6 @@ tmdb_id,platform
 604922,atresplayer
 604927,hbomax
 604927,movistar
-604985,netflix
 605116,netflix
 605153,netflix
 605304,disney
@@ -26672,7 +26448,6 @@ tmdb_id,platform
 607707,prime
 607757,disney
 607844,prime
-607848,netflix
 607926,prime
 608001,filmin
 608001,prime
@@ -26684,6 +26459,7 @@ tmdb_id,platform
 608329,movistar
 608389,filmin
 608499,filmin
+608649,netflix
 608658,netflix
 608726,netflix
 608742,atresplayer
@@ -26696,6 +26472,7 @@ tmdb_id,platform
 609004,prime
 609024,prime
 609096,netflix
+609159,netflix
 609189,flixole
 609197,netflix
 609242,filmin
@@ -26707,7 +26484,6 @@ tmdb_id,platform
 609698,filmin
 609768,prime
 609872,prime
-609911,netflix
 609972,movistar
 609972,skyshowtime
 610032,flixole
@@ -26846,18 +26622,17 @@ tmdb_id,platform
 615348,flixole
 615348,prime
 615457,movistar
+615457,netflix
 615457,prime
 615457,skyshowtime
 615466,netflix
 615469,netflix
-615502,netflix
 615643,prime
 615656,atresplayer
 615658,netflix
 615665,netflix
 615666,netflix
 615667,netflix
-615676,netflix
 615677,netflix
 615678,netflix
 615761,filmin
@@ -26910,6 +26685,7 @@ tmdb_id,platform
 617144,filmin
 617204,prime
 617209,netflix
+617212,netflix
 617225,flixole
 617225,movistar
 617299,prime
@@ -26933,6 +26709,7 @@ tmdb_id,platform
 617693,prime
 617720,filmin
 617729,disney
+617729,netflix
 617735,prime
 617736,filmin
 617750,netflix
@@ -27032,14 +26809,8 @@ tmdb_id,platform
 621013,prime
 621103,netflix
 621115,netflix
-621146,netflix
-621148,netflix
-621150,netflix
 621151,movistar
 621151,skyshowtime
-621152,netflix
-621153,netflix
-621157,netflix
 621214,prime
 621344,netflix
 621351,filmin
@@ -27106,7 +26877,6 @@ tmdb_id,platform
 624060,netflix
 624078,netflix
 624091,prime
-624213,netflix
 624348,prime
 624409,filmin
 624413,filmin
@@ -27161,7 +26931,6 @@ tmdb_id,platform
 626872,prime
 626901,prime
 626968,disney
-626968,netflix
 626980,disney
 626980,netflix
 627070,netflix
@@ -27194,7 +26963,6 @@ tmdb_id,platform
 628315,netflix
 628333,prime
 628349,filmin
-628467,netflix
 628468,netflix
 628534,netflix
 628704,movistar
@@ -27257,7 +27025,6 @@ tmdb_id,platform
 631344,netflix
 631402,prime
 631583,prime
-631716,netflix
 631739,prime
 631762,netflix
 631808,disney
@@ -27310,7 +27077,6 @@ tmdb_id,platform
 633954,netflix
 634141,flixole
 634141,movistar
-634141,netflix
 634174,filmin
 634179,filmin
 634205,disney
@@ -27319,7 +27085,6 @@ tmdb_id,platform
 634228,skyshowtime
 634305,filmin
 634429,prime
-634484,netflix
 634492,prime
 634524,filmin
 634541,netflix
@@ -27328,7 +27093,6 @@ tmdb_id,platform
 634649,hbomax
 634649,movistar
 634719,disney
-634737,netflix
 634754,netflix
 634878,prime
 635002,filmin
@@ -27369,10 +27133,8 @@ tmdb_id,platform
 636279,netflix
 636319,filmin
 636374,filmin
-636401,netflix
 636514,filmin
 636526,flixole
-636528,netflix
 636553,filmin
 636561,netflix
 636565,netflix
@@ -27432,6 +27194,7 @@ tmdb_id,platform
 638957,disney
 638965,prime
 638974,netflix
+638979,netflix
 639180,filmin
 639217,filmin
 639243,disney
@@ -27443,6 +27206,7 @@ tmdb_id,platform
 639477,prime
 639514,filmin
 639514,prime
+639547,netflix
 639555,prime
 639590,filmin
 639590,movistar
@@ -27457,7 +27221,6 @@ tmdb_id,platform
 639976,disney
 639976,netflix
 639988,mubi
-639999,netflix
 640028,filmin
 640028,prime
 640146,disney
@@ -27467,7 +27230,6 @@ tmdb_id,platform
 640235,filmin
 640258,prime
 640265,appletv
-640282,netflix
 640339,atresplayer
 640344,netflix
 640388,filmin
@@ -27487,7 +27249,6 @@ tmdb_id,platform
 641363,hbomax
 641363,movistar
 641370,prime
-641451,netflix
 641466,disney
 641501,netflix
 641510,disney
@@ -27560,7 +27321,6 @@ tmdb_id,platform
 644158,filmin
 644350,netflix
 644376,disney
-644466,netflix
 644560,filmin
 644712,prime
 644828,disney
@@ -27608,7 +27368,6 @@ tmdb_id,platform
 646265,rtve
 646286,prime
 646294,movistar
-646294,netflix
 646294,prime
 646294,skyshowtime
 646295,filmin
@@ -27767,7 +27526,6 @@ tmdb_id,platform
 652666,filmin
 652679,filmin
 652686,filmin
-652707,netflix
 652783,prime
 652809,netflix
 653024,movistar
@@ -27823,6 +27581,7 @@ tmdb_id,platform
 654754,appletv
 654800,netflix
 654895,prime
+654896,netflix
 654910,prime
 654974,disney
 654997,hbomax
@@ -27851,7 +27610,6 @@ tmdb_id,platform
 655571,disney
 655673,filmin
 655691,netflix
-655704,netflix
 655720,filmin
 655722,movistar
 655730,filmin
@@ -27915,7 +27673,6 @@ tmdb_id,platform
 658287,prime
 658412,netflix
 658428,filmin
-658554,netflix
 658619,atresplayer
 658751,netflix
 658760,netflix
@@ -27925,6 +27682,7 @@ tmdb_id,platform
 658905,filmin
 658938,disney
 659041,filmin
+659063,netflix
 659067,netflix
 659086,netflix
 659175,disney
@@ -27937,7 +27695,6 @@ tmdb_id,platform
 659699,filmin
 659699,prime
 659825,filmin
-659827,netflix
 659927,filmin
 659954,filmin
 659956,prime
@@ -28000,7 +27757,6 @@ tmdb_id,platform
 661539,disney
 661539,hbomax
 661539,movistar
-661588,netflix
 661677,netflix
 661728,netflix
 661744,filmin
@@ -28021,10 +27777,8 @@ tmdb_id,platform
 661938,filmin
 661956,filmin
 661965,movistar
-661983,netflix
 662024,movistar
 662032,prime
-662143,netflix
 662155,filmin
 662197,prime
 662204,filmin
@@ -28033,7 +27787,6 @@ tmdb_id,platform
 662244,movistar
 662246,movistar
 662246,skyshowtime
-662269,netflix
 662286,filmin
 662286,flixole
 662286,movistar
@@ -28088,6 +27841,7 @@ tmdb_id,platform
 664332,netflix
 664413,netflix
 664416,appletv
+664459,netflix
 664506,filmin
 664524,netflix
 664572,filmin
@@ -28127,6 +27881,7 @@ tmdb_id,platform
 666013,movistar
 666035,prime
 666062,disney
+666071,netflix
 666088,filmin
 666091,disney
 666110,filmin
@@ -28167,7 +27922,6 @@ tmdb_id,platform
 667642,netflix
 667682,atresplayer
 667689,filmin
-667713,netflix
 667717,filmin
 667717,prime
 667739,netflix
@@ -28202,8 +27956,6 @@ tmdb_id,platform
 668640,skyshowtime
 668742,prime
 668913,filmin
-669163,netflix
-669215,netflix
 669329,prime
 669337,filmin
 669337,prime
@@ -28236,7 +27988,6 @@ tmdb_id,platform
 670525,atresplayer
 670900,prime
 670981,netflix
-671005,netflix
 671036,hbomax
 671036,movistar
 671039,netflix
@@ -28285,7 +28036,6 @@ tmdb_id,platform
 673748,filmin
 673748,prime
 673768,netflix
-673834,netflix
 674255,netflix
 674324,disney
 674334,prime
@@ -28300,7 +28050,6 @@ tmdb_id,platform
 674865,netflix
 674944,netflix
 674955,prime
-674979,netflix
 674986,prime
 675025,prime
 675032,flixole
@@ -28393,6 +28142,7 @@ tmdb_id,platform
 678999,prime
 679018,netflix
 679024,prime
+679066,netflix
 679129,flixole
 679129,movistar
 679129,prime
@@ -28429,7 +28179,6 @@ tmdb_id,platform
 680028,filmin
 680058,disney
 680147,filmin
-680147,netflix
 680177,filmin
 680252,prime
 680267,movistar
@@ -28507,6 +28256,7 @@ tmdb_id,platform
 683131,filmin
 683199,netflix
 683328,netflix
+683342,netflix
 683342,prime
 683363,filmin
 683474,disney
@@ -28634,7 +28384,6 @@ tmdb_id,platform
 693224,netflix
 693349,filmin
 693358,disney
-693358,netflix
 693359,netflix
 693495,filmin
 693508,filmin
@@ -28681,6 +28430,7 @@ tmdb_id,platform
 696333,filmin
 696393,movistar
 696396,prime
+696575,netflix
 696605,filmin
 696605,prime
 696806,netflix
@@ -28732,6 +28482,7 @@ tmdb_id,platform
 699998,flixole
 699998,prime
 700065,movistar
+700065,netflix
 700127,netflix
 700147,netflix
 700325,filmin
@@ -28817,12 +28568,10 @@ tmdb_id,platform
 707716,prime
 707886,netflix
 707933,prime
-708015,netflix
 708024,netflix
 708352,prime
 708362,filmin
 708362,prime
-708366,netflix
 708513,filmin
 708513,netflix
 708513,prime
@@ -28883,7 +28632,6 @@ tmdb_id,platform
 712717,prime
 712872,filmin
 713153,movistar
-713153,netflix
 713153,prime
 713356,flixole
 713356,movistar
@@ -28953,7 +28701,6 @@ tmdb_id,platform
 716936,filmin
 716978,netflix
 717015,filmin
-717022,netflix
 717082,disney
 717112,filmin
 717151,prime
@@ -28969,7 +28716,6 @@ tmdb_id,platform
 717693,prime
 717694,prime
 717694,rtve
-717705,netflix
 717728,filmin
 717728,prime
 717922,filmin
@@ -29074,9 +28820,7 @@ tmdb_id,platform
 724243,filmin
 724243,flixole
 724243,movistar
-724267,netflix
 724469,disney
-724469,netflix
 724475,hbomax
 724475,movistar
 724610,filmin
@@ -29133,7 +28877,6 @@ tmdb_id,platform
 726759,appletv
 726828,filmin
 726828,flixole
-726828,netflix
 726887,netflix
 726888,prime
 726916,netflix
@@ -29180,7 +28923,6 @@ tmdb_id,platform
 728206,prime
 728209,hbomax
 728209,movistar
-728235,netflix
 728281,disney
 728446,disney
 728526,prime
@@ -29236,6 +28978,7 @@ tmdb_id,platform
 731442,prime
 731454,flixole
 731454,movistar
+731486,netflix
 732109,filmin
 732299,prime
 732305,netflix
@@ -29353,7 +29096,6 @@ tmdb_id,platform
 738642,prime
 738646,netflix
 738652,prime
-738720,netflix
 738755,filmin
 738759,filmin
 738894,filmin
@@ -29386,7 +29128,6 @@ tmdb_id,platform
 740249,filmin
 740441,netflix
 740642,filmin
-740700,netflix
 740729,filmin
 740773,prime
 740925,netflix
@@ -29471,7 +29212,6 @@ tmdb_id,platform
 745881,filmin
 745881,prime
 745931,filmin
-745966,netflix
 746016,filmin
 746032,movistar
 746032,prime
@@ -29556,7 +29296,6 @@ tmdb_id,platform
 749146,filmin
 749170,prime
 749219,filmin
-749291,netflix
 749318,filmin
 749378,filmin
 749395,filmin
@@ -29654,7 +29393,6 @@ tmdb_id,platform
 753450,movistar
 753553,disney
 753583,netflix
-753596,netflix
 753601,rtve
 753838,prime
 753886,filmin
@@ -29687,11 +29425,9 @@ tmdb_id,platform
 755420,hbomax
 755420,movistar
 755431,netflix
-755433,netflix
 755437,netflix
 755566,netflix
 755682,filmin
-755682,netflix
 755736,flixole
 755736,movistar
 755762,flixole
@@ -29760,7 +29496,6 @@ tmdb_id,platform
 759789,disney
 759789,netflix
 759988,disney
-759988,netflix
 759988,prime
 760099,filmin
 760126,disney
@@ -29796,6 +29531,7 @@ tmdb_id,platform
 760774,prime
 760868,netflix
 760873,filmin
+760880,netflix
 760883,netflix
 760903,flixole
 760932,filmin
@@ -29805,6 +29541,7 @@ tmdb_id,platform
 761163,netflix
 761190,atresplayer
 761224,netflix
+761265,netflix
 761270,netflix
 761297,filmin
 761514,filmin
@@ -29815,7 +29552,6 @@ tmdb_id,platform
 761885,movistar
 761959,disney
 761983,disney
-761983,netflix
 762064,filmin
 762079,prime
 762430,movistar
@@ -29838,7 +29574,6 @@ tmdb_id,platform
 762929,prime
 762968,netflix
 762975,netflix
-763034,netflix
 763073,netflix
 763144,filmin
 763144,prime
@@ -29935,7 +29670,6 @@ tmdb_id,platform
 766922,prime
 766931,filmin
 766931,prime
-766934,netflix
 767026,filmin
 767332,mubi
 767350,prime
@@ -29994,6 +29728,7 @@ tmdb_id,platform
 769647,disney
 769732,filmin
 769749,skyshowtime
+769802,netflix
 769824,filmin
 769969,disney
 770025,flixole
@@ -30026,10 +29761,8 @@ tmdb_id,platform
 771848,movistar
 771848,skyshowtime
 772255,filmin
-772260,netflix
 772272,netflix
 772282,flixole
-772308,netflix
 772388,prime
 772422,filmin
 772436,prime
@@ -30047,7 +29780,6 @@ tmdb_id,platform
 773070,prime
 773133,filmin
 773569,netflix
-773594,netflix
 773650,filmin
 773650,flixole
 773650,movistar
@@ -30055,6 +29787,7 @@ tmdb_id,platform
 773660,prime
 773778,prime
 773867,netflix
+773898,netflix
 773936,netflix
 773949,filmin
 773975,netflix
@@ -30084,7 +29817,6 @@ tmdb_id,platform
 774823,disney
 774825,disney
 774885,netflix
-774975,netflix
 775334,prime
 775738,prime
 775821,netflix
@@ -30135,7 +29867,6 @@ tmdb_id,platform
 777116,prime
 777245,filmin
 777292,netflix
-777306,netflix
 777322,prime
 777428,filmin
 777443,netflix
@@ -30188,6 +29919,7 @@ tmdb_id,platform
 779221,netflix
 779611,filmin
 779782,netflix
+779796,netflix
 779812,filmin
 779816,prime
 779890,netflix
@@ -30198,7 +29930,6 @@ tmdb_id,platform
 780826,disney
 781099,prime
 781239,filmin
-781245,netflix
 781425,netflix
 781453,filmin
 781453,prime
@@ -30395,7 +30126,6 @@ tmdb_id,platform
 791158,filmin
 791274,filmin
 791333,netflix
-791338,netflix
 791383,filmin
 791468,filmin
 791568,prime
@@ -30706,7 +30436,6 @@ tmdb_id,platform
 804879,movistar
 804881,movistar
 805014,netflix
-805047,netflix
 805052,prime
 805052,rtve
 805166,filmin
@@ -30740,6 +30469,7 @@ tmdb_id,platform
 806920,netflix
 806946,filmin
 806950,prime
+806962,netflix
 807070,filmin
 807072,prime
 807132,prime
@@ -30774,7 +30504,6 @@ tmdb_id,platform
 809140,netflix
 809208,netflix
 809236,netflix
-809246,netflix
 809267,prime
 809301,filmin
 809309,netflix
@@ -30825,7 +30554,6 @@ tmdb_id,platform
 811652,filmin
 811656,prime
 811703,appletv
-811704,netflix
 811769,disney
 811828,prime
 811933,flixole
@@ -30837,7 +30565,6 @@ tmdb_id,platform
 812037,prime
 812159,atresplayer
 812225,netflix
-812456,netflix
 812488,prime
 812493,filmin
 812583,netflix
@@ -30940,7 +30667,6 @@ tmdb_id,platform
 818648,netflix
 818659,netflix
 818721,prime
-818728,netflix
 818750,netflix
 819024,appletv
 819124,flixole
@@ -31044,6 +30770,7 @@ tmdb_id,platform
 821955,atresplayer
 821969,hbomax
 821969,movistar
+821991,netflix
 822023,filmin
 822027,filmin
 822100,hbomax
@@ -31086,7 +30813,6 @@ tmdb_id,platform
 824016,filmin
 824023,filmin
 824037,disney
-824037,netflix
 824104,netflix
 824194,filmin
 824249,prime
@@ -31131,7 +30857,6 @@ tmdb_id,platform
 827168,filmin
 827315,movistar
 827315,skyshowtime
-827420,netflix
 827484,filmin
 827622,movistar
 827890,flixole
@@ -31149,6 +30874,7 @@ tmdb_id,platform
 828558,filmin
 828588,netflix
 828613,prime
+828665,netflix
 828853,netflix
 828871,netflix
 828898,hbomax
@@ -31166,7 +30892,6 @@ tmdb_id,platform
 829165,prime
 829280,netflix
 829294,disney
-829333,netflix
 829358,prime
 829361,prime
 829394,filmin
@@ -31179,11 +30904,13 @@ tmdb_id,platform
 829560,netflix
 829611,filmin
 829611,flixole
+829887,netflix
 830050,prime
 830346,netflix
 830405,prime
 830580,filmin
 830607,netflix
+830611,netflix
 830624,filmin
 830630,filmin
 830631,filmin
@@ -31256,7 +30983,6 @@ tmdb_id,platform
 833654,hbomax
 833654,movistar
 833684,rtve
-833905,netflix
 833950,prime
 833971,netflix
 834027,filmin
@@ -31281,7 +31007,6 @@ tmdb_id,platform
 834905,filmin
 834906,filmin
 834912,filmin
-834928,netflix
 834966,rtve
 835016,filmin
 835017,prime
@@ -31325,7 +31050,6 @@ tmdb_id,platform
 837030,flixole
 837071,prime
 837264,disney
-837264,netflix
 837316,filmin
 837316,prime
 837335,filmin
@@ -31371,7 +31095,6 @@ tmdb_id,platform
 839369,movistar
 839369,prime
 839415,disney
-839432,netflix
 839727,atresplayer
 839772,prime
 839828,netflix
@@ -31405,7 +31128,6 @@ tmdb_id,platform
 841198,movistar
 841219,prime
 841298,prime
-841387,netflix
 841521,flixole
 841521,movistar
 841524,prime
@@ -31479,7 +31201,6 @@ tmdb_id,platform
 845302,movistar
 845318,atresplayer
 845376,filmin
-845376,netflix
 845387,netflix
 845404,netflix
 845417,netflix
@@ -31607,6 +31328,7 @@ tmdb_id,platform
 851281,netflix
 851592,filmin
 851644,netflix
+851731,netflix
 851734,disney
 851734,prime
 851737,netflix
@@ -31657,7 +31379,6 @@ tmdb_id,platform
 853155,prime
 853178,filmin
 853332,prime
-853337,netflix
 853337,rtve
 853354,netflix
 853361,filmin
@@ -31772,14 +31493,12 @@ tmdb_id,platform
 858414,netflix
 858485,netflix
 858485,prime
-858548,netflix
 858644,filmin
 858815,netflix
 858910,prime
 859235,filmin
 859235,rtve
 859289,disney
-859289,netflix
 859323,netflix
 859375,prime
 859453,netflix
@@ -31849,7 +31568,6 @@ tmdb_id,platform
 862739,movistar
 862754,filmin
 862805,disney
-862816,netflix
 862946,netflix
 862968,netflix
 863103,netflix
@@ -31925,7 +31643,6 @@ tmdb_id,platform
 868985,netflix
 869025,appletv
 869112,prime
-869140,netflix
 869200,netflix
 869264,flixole
 869264,movistar
@@ -31963,6 +31680,7 @@ tmdb_id,platform
 870769,prime
 870774,filmin
 870832,netflix
+870887,netflix
 870895,filmin
 871002,disney
 871176,disney
@@ -32005,7 +31723,6 @@ tmdb_id,platform
 874036,filmin
 874038,movistar
 874038,prime
-874068,netflix
 874104,netflix
 874132,prime
 874157,movistar
@@ -32068,7 +31785,6 @@ tmdb_id,platform
 877181,disney
 877188,disney
 877244,prime
-877258,netflix
 877260,prime
 877269,disney
 877372,netflix
@@ -32083,7 +31799,6 @@ tmdb_id,platform
 877692,movistar
 877692,skyshowtime
 877695,disney
-877695,netflix
 877817,appletv
 877957,netflix
 878127,filmin
@@ -32159,6 +31874,7 @@ tmdb_id,platform
 880751,prime
 880756,filmin
 880933,prime
+881071,netflix
 881164,disney
 881164,rtve
 881180,netflix
@@ -32261,7 +31977,6 @@ tmdb_id,platform
 885654,movistar
 885826,disney
 885840,filmin
-885840,netflix
 885863,filmin
 886313,atresplayer
 886440,prime
@@ -32279,6 +31994,7 @@ tmdb_id,platform
 886912,filmin
 887019,filmin
 887019,rtve
+887109,netflix
 887151,atresplayer
 887171,hbomax
 887180,mubi
@@ -32296,12 +32012,12 @@ tmdb_id,platform
 887726,hbomax
 887726,movistar
 888001,prime
-888095,netflix
 888097,prime
 888195,prime
 888234,netflix
 888245,filmin
 888268,netflix
+888284,netflix
 888311,prime
 888321,filmin
 888321,movistar
@@ -32369,6 +32085,7 @@ tmdb_id,platform
 891129,filmin
 891129,prime
 891448,filmin
+891473,netflix
 891584,skyshowtime
 891636,filmin
 891650,filmin
@@ -32473,7 +32190,6 @@ tmdb_id,platform
 897044,filmin
 897087,prime
 897097,netflix
-897164,netflix
 897183,filmin
 897183,flixole
 897183,prime
@@ -32579,6 +32295,7 @@ tmdb_id,platform
 904178,prime
 904263,netflix
 904412,disney
+904412,netflix
 904557,netflix
 904596,filmin
 904629,filmin
@@ -32589,7 +32306,6 @@ tmdb_id,platform
 906089,filmin
 906126,netflix
 906141,prime
-906223,netflix
 906412,prime
 906460,filmin
 906460,prime
@@ -32685,7 +32401,6 @@ tmdb_id,platform
 913988,rtve
 913991,movistar
 914006,disney
-914006,netflix
 914203,filmin
 914206,prime
 914216,filmin
@@ -32749,12 +32464,12 @@ tmdb_id,platform
 916821,atresplayer
 916821,prime
 917007,prime
+917085,netflix
 917108,filmin
 917108,flixole
 917108,prime
 917213,disney
 917263,netflix
-917269,netflix
 917281,prime
 917496,hbomax
 917901,disney
@@ -32766,7 +32481,6 @@ tmdb_id,platform
 918632,hbomax
 918632,movistar
 918677,prime
-918855,netflix
 918864,netflix
 919031,prime
 919570,filmin
@@ -32783,7 +32497,6 @@ tmdb_id,platform
 920394,netflix
 920736,netflix
 920782,disney
-920782,netflix
 920977,prime
 921016,disney
 921077,movistar
@@ -32798,7 +32511,6 @@ tmdb_id,platform
 921748,prime
 921751,filmin
 921785,netflix
-921978,netflix
 922017,netflix
 922087,prime
 922094,filmin
@@ -32846,7 +32558,6 @@ tmdb_id,platform
 925341,prime
 925459,rtve
 925518,prime
-925534,netflix
 925668,prime
 925714,filmin
 925714,rtve
@@ -32911,7 +32622,6 @@ tmdb_id,platform
 928202,prime
 928204,prime
 928251,prime
-928296,netflix
 928344,filmin
 928344,movistar
 928344,prime
@@ -32945,7 +32655,6 @@ tmdb_id,platform
 929563,disney
 929590,prime
 929749,netflix
-929773,netflix
 929831,filmin
 929849,filmin
 930072,prime
@@ -32979,7 +32688,6 @@ tmdb_id,platform
 931628,rtve
 931721,movistar
 931775,filmin
-931836,netflix
 931871,netflix
 931935,prime
 931935,rtve
@@ -33080,7 +32788,6 @@ tmdb_id,platform
 936108,movistar
 936108,skyshowtime
 936117,prime
-936229,netflix
 936319,filmin
 936360,filmin
 936362,filmin
@@ -33131,7 +32838,6 @@ tmdb_id,platform
 938600,prime
 938890,prime
 938916,filmin
-939090,netflix
 939243,movistar
 939243,netflix
 939283,filmin
@@ -33146,7 +32852,6 @@ tmdb_id,platform
 939475,netflix
 939509,flixole
 939509,movistar
-939513,netflix
 939535,flixole
 939535,movistar
 939749,filmin
@@ -33163,7 +32868,6 @@ tmdb_id,platform
 940175,flixole
 940175,prime
 940247,filmin
-940332,netflix
 940336,netflix
 940721,netflix
 940770,filmin
@@ -33179,11 +32883,11 @@ tmdb_id,platform
 941596,netflix
 941605,filmin
 941605,prime
+941717,netflix
 941855,prime
 941859,filmin
 941905,prime
 942012,prime
-942058,netflix
 942173,prime
 942251,prime
 942623,disney
@@ -33242,7 +32946,6 @@ tmdb_id,platform
 945729,movistar
 945729,prime
 945825,netflix
-945836,netflix
 945840,prime
 945897,netflix
 945937,prime
@@ -33307,7 +33010,6 @@ tmdb_id,platform
 949546,filmin
 949564,prime
 949576,filmin
-949576,netflix
 949580,appletv
 949581,appletv
 949614,filmin
@@ -33365,7 +33067,6 @@ tmdb_id,platform
 951836,flixole
 951836,movistar
 951852,filmin
-951852,netflix
 951933,filmin
 951951,netflix
 951975,prime
@@ -33383,7 +33084,6 @@ tmdb_id,platform
 953300,netflix
 953371,netflix
 953419,prime
-953535,netflix
 953551,filmin
 953613,filmin
 953661,filmin
@@ -33405,7 +33105,6 @@ tmdb_id,platform
 954748,skyshowtime
 954795,filmin
 955063,filmin
-955265,netflix
 955384,netflix
 955531,netflix
 955664,prime
@@ -33429,7 +33128,6 @@ tmdb_id,platform
 956947,prime
 956962,filmin
 957042,prime
-957068,netflix
 957119,prime
 957121,disney
 957136,netflix
@@ -33546,7 +33244,6 @@ tmdb_id,platform
 962543,filmin
 962562,filmin
 962571,filmin
-962626,netflix
 962682,prime
 962697,netflix
 962775,filmin
@@ -33785,21 +33482,17 @@ tmdb_id,platform
 975936,filmin
 975936,prime
 976068,disney
-976068,netflix
 976143,disney
 976143,netflix
 976143,prime
 976293,filmin
 976475,flixole
 976475,movistar
-976501,netflix
 976573,disney
 976576,hbomax
 976581,prime
-976642,netflix
 976720,prime
 976734,prime
-976823,netflix
 976827,netflix
 976830,prime
 976893,hbomax
@@ -33966,14 +33659,12 @@ tmdb_id,platform
 985322,netflix
 985335,filmin
 985335,prime
-985439,netflix
 985517,prime
 985602,movistar
 985602,skyshowtime
 985617,filmin
 985687,netflix
 985704,netflix
-985705,netflix
 985711,filmin
 985790,disney
 985813,filmin
@@ -33997,12 +33688,7 @@ tmdb_id,platform
 986842,netflix
 986845,disney
 986845,netflix
-986932,netflix
 987088,filmin
-987208,netflix
-987274,netflix
-987282,netflix
-987288,netflix
 987337,disney
 987427,filmin
 987490,netflix
@@ -34046,7 +33732,6 @@ tmdb_id,platform
 989474,movistar
 989474,prime
 989478,disney
-989478,netflix
 989496,filmin
 989496,prime
 989536,disney
@@ -34062,7 +33747,6 @@ tmdb_id,platform
 990140,filmin
 990140,prime
 990176,prime
-990269,netflix
 990593,prime
 990691,netflix
 990787,netflix
@@ -34071,7 +33755,6 @@ tmdb_id,platform
 990982,prime
 991115,netflix
 991264,disney
-991264,netflix
 991274,netflix
 991335,disney
 991335,filmin
@@ -34085,6 +33768,7 @@ tmdb_id,platform
 991610,filmin
 991708,netflix
 991814,netflix
+991857,netflix
 992040,prime
 992099,filmin
 992187,netflix
@@ -34097,7 +33781,6 @@ tmdb_id,platform
 992589,prime
 992638,prime
 992940,movistar
-993092,netflix
 993293,filmin
 993445,filmin
 993621,atresplayer
@@ -34119,11 +33802,8 @@ tmdb_id,platform
 994143,filmin
 994348,atresplayer
 994442,disney
-994442,netflix
-994445,netflix
 994468,prime
 994751,netflix
-995043,netflix
 995133,appletv
 995171,prime
 995206,netflix
@@ -34185,9 +33865,7 @@ tmdb_id,platform
 998856,filmin
 998955,filmin
 998961,disney
-998961,netflix
 999044,disney
-999044,netflix
 999075,filmin
 999087,netflix
 999115,prime
@@ -34314,7 +33992,6 @@ tmdb_id,platform
 1002645,prime
 1002711,filmin
 1003180,netflix
-1003226,netflix
 1003352,prime
 1003504,movistar
 1003571,hbomax
@@ -34323,7 +34000,6 @@ tmdb_id,platform
 1003722,filmin
 1003813,prime
 1003827,disney
-1003827,netflix
 1004074,prime
 1004304,prime
 1004348,filmin
@@ -34334,7 +34010,6 @@ tmdb_id,platform
 1004469,prime
 1004554,netflix
 1004555,filmin
-1004556,netflix
 1004598,filmin
 1004605,filmin
 1004657,filmin
@@ -34379,6 +34054,7 @@ tmdb_id,platform
 1006817,filmin
 1006851,netflix
 1006911,netflix
+1006917,netflix
 1006935,flixole
 1006947,movistar
 1007074,netflix
@@ -34432,7 +34108,6 @@ tmdb_id,platform
 1010805,netflix
 1010826,netflix
 1010928,netflix
-1011057,netflix
 1011082,disney
 1011353,filmin
 1011367,netflix
@@ -34444,7 +34119,6 @@ tmdb_id,platform
 1011516,prime
 1011570,netflix
 1011579,netflix
-1011598,netflix
 1011679,prime
 1011905,hbomax
 1011905,movistar
@@ -34453,7 +34127,6 @@ tmdb_id,platform
 1012173,prime
 1012252,filmin
 1012268,prime
-1012514,netflix
 1012601,filmin
 1012801,netflix
 1012906,netflix
@@ -34463,23 +34136,18 @@ tmdb_id,platform
 1013228,netflix
 1013240,netflix
 1013443,disney
-1013443,netflix
 1013444,netflix
 1013446,movistar
-1013459,netflix
-1013463,netflix
 1013482,movistar
 1013553,prime
 1013572,netflix
 1013577,netflix
-1013601,netflix
 1013609,netflix
 1013651,filmin
 1013804,filmin
 1013842,netflix
 1013850,disney
 1013903,disney
-1013903,netflix
 1013988,filmin
 1013988,prime
 1014209,disney
@@ -34508,7 +34176,6 @@ tmdb_id,platform
 1015079,prime
 1015080,prime
 1015081,prime
-1015124,netflix
 1015155,netflix
 1015293,prime
 1015303,prime
@@ -34518,9 +34185,7 @@ tmdb_id,platform
 1015493,movistar
 1015606,disney
 1015634,filmin
-1015950,netflix
 1015957,prime
-1015981,netflix
 1015999,netflix
 1016024,movistar
 1016075,prime
@@ -34538,12 +34203,12 @@ tmdb_id,platform
 1016500,filmin
 1016518,filmin
 1016518,prime
+1016545,netflix
 1016731,movistar
 1016767,netflix
 1017078,filmin
 1017129,prime
 1017134,disney
-1017134,netflix
 1017280,prime
 1017330,flixole
 1017330,movistar
@@ -34603,6 +34268,7 @@ tmdb_id,platform
 1019678,netflix
 1019836,prime
 1019871,movistar
+1019915,netflix
 1019939,filmin
 1019944,filmin
 1020006,filmin
@@ -34634,9 +34300,7 @@ tmdb_id,platform
 1021184,filmin
 1021184,movistar
 1021184,prime
-1021268,netflix
 1021273,disney
-1021273,netflix
 1021643,movistar
 1021679,netflix
 1021799,prime
@@ -34658,6 +34322,7 @@ tmdb_id,platform
 1022533,filmin
 1022533,netflix
 1022534,disney
+1022534,netflix
 1022638,filmin
 1022668,prime
 1022685,netflix
@@ -34701,8 +34366,8 @@ tmdb_id,platform
 1024287,filmin
 1024292,filmin
 1024292,prime
-1024300,netflix
 1024373,filmin
+1024426,netflix
 1024452,prime
 1024486,prime
 1024521,filmin
@@ -34780,7 +34445,6 @@ tmdb_id,platform
 1027511,prime
 1027535,prime
 1027548,disney
-1027548,netflix
 1027594,prime
 1027616,prime
 1027618,prime
@@ -34797,7 +34461,6 @@ tmdb_id,platform
 1028248,filmin
 1028248,prime
 1028391,prime
-1028395,netflix
 1028415,movistar
 1028506,prime
 1028543,prime
@@ -34818,6 +34481,7 @@ tmdb_id,platform
 1028938,hbomax
 1028938,movistar
 1028973,filmin
+1029119,netflix
 1029235,prime
 1029281,movistar
 1029281,prime
@@ -34851,15 +34515,12 @@ tmdb_id,platform
 1030196,filmin
 1030323,netflix
 1030336,filmin
-1030353,netflix
 1030531,filmin
 1030613,netflix
-1030817,netflix
 1030923,prime
 1030987,prime
 1031038,prime
 1031084,filmin
-1031094,netflix
 1031143,filmin
 1031260,netflix
 1031518,prime
@@ -34940,9 +34601,7 @@ tmdb_id,platform
 1034337,netflix
 1034387,rtve
 1034411,prime
-1034434,netflix
 1034439,disney
-1034439,netflix
 1034443,disney
 1034443,netflix
 1034487,netflix
@@ -34950,7 +34609,6 @@ tmdb_id,platform
 1034587,netflix
 1034590,netflix
 1034629,netflix
-1034653,netflix
 1034716,netflix
 1034786,prime
 1034809,hbomax
@@ -35001,7 +34659,6 @@ tmdb_id,platform
 1037242,skyshowtime
 1037264,filmin
 1037285,disney
-1037285,netflix
 1037345,filmin
 1037370,filmin
 1037482,filmin
@@ -35017,7 +34674,6 @@ tmdb_id,platform
 1037680,netflix
 1037713,disney
 1037713,netflix
-1037792,netflix
 1037827,movistar
 1037827,prime
 1037858,netflix
@@ -35101,7 +34757,6 @@ tmdb_id,platform
 1043581,movistar
 1043624,filmin
 1043632,movistar
-1043678,netflix
 1043758,prime
 1043808,netflix
 1043816,netflix
@@ -35127,7 +34782,6 @@ tmdb_id,platform
 1044885,atresplayer
 1044913,prime
 1045021,netflix
-1045029,netflix
 1045029,prime
 1045158,prime
 1045205,filmin
@@ -35188,14 +34842,13 @@ tmdb_id,platform
 1047890,prime
 1047925,prime
 1047942,filmin
-1048106,netflix
 1048108,filmin
 1048195,filmin
 1048241,prime
 1048246,netflix
 1048476,netflix
 1048522,filmin
-1048905,netflix
+1048907,netflix
 1049046,netflix
 1049082,prime
 1049171,prime
@@ -35206,15 +34859,16 @@ tmdb_id,platform
 1049623,netflix
 1049638,disney
 1049700,filmin
+1049702,netflix
 1049764,filmin
 1049769,filmin
 1049923,prime
 1050001,prime
 1050035,filmin
 1050040,disney
+1050140,netflix
 1050144,disney
 1050144,filmin
-1050144,netflix
 1050167,netflix
 1050266,netflix
 1050281,disney
@@ -35242,7 +34896,6 @@ tmdb_id,platform
 1051921,netflix
 1051959,netflix
 1052138,disney
-1052138,netflix
 1052152,prime
 1052158,prime
 1052280,netflix
@@ -35268,8 +34921,6 @@ tmdb_id,platform
 1053009,disney
 1053009,netflix
 1053010,disney
-1053010,netflix
-1053063,netflix
 1053080,netflix
 1053110,netflix
 1053133,filmin
@@ -35310,7 +34961,6 @@ tmdb_id,platform
 1054221,prime
 1054452,hbomax
 1054452,movistar
-1054493,netflix
 1054513,netflix
 1054563,filmin
 1054638,hbomax
@@ -35363,6 +35013,7 @@ tmdb_id,platform
 1057663,netflix
 1058032,filmin
 1058054,filmin
+1058063,netflix
 1058078,filmin
 1058078,prime
 1058221,filmin
@@ -35460,7 +35111,6 @@ tmdb_id,platform
 1062994,movistar
 1063115,prime
 1063171,disney
-1063171,netflix
 1063190,filmin
 1063190,movistar
 1063190,prime
@@ -35480,7 +35130,6 @@ tmdb_id,platform
 1063677,filmin
 1063704,filmin
 1063763,filmin
-1063763,netflix
 1063873,filmin
 1063875,movistar
 1063877,netflix
@@ -35508,15 +35157,12 @@ tmdb_id,platform
 1064488,filmin
 1064665,filmin
 1064835,netflix
-1064869,netflix
 1064911,movistar
 1064911,prime
 1064912,prime
 1065022,prime
 1065049,netflix
 1065099,movistar
-1065099,netflix
-1065426,netflix
 1065557,prime
 1065571,netflix
 1065606,prime
@@ -35530,7 +35176,6 @@ tmdb_id,platform
 1066531,prime
 1066606,prime
 1066699,disney
-1066699,netflix
 1066719,netflix
 1066726,disney
 1066726,netflix
@@ -35546,6 +35191,7 @@ tmdb_id,platform
 1067833,prime
 1067837,prime
 1067950,prime
+1068111,netflix
 1068114,netflix
 1068141,netflix
 1068229,filmin
@@ -35569,11 +35215,9 @@ tmdb_id,platform
 1069884,netflix
 1069905,netflix
 1069937,prime
-1069974,netflix
 1070032,filmin
 1070032,netflix
 1070130,filmin
-1070186,netflix
 1070449,filmin
 1070514,netflix
 1070629,netflix
@@ -35598,7 +35242,6 @@ tmdb_id,platform
 1071855,filmin
 1071976,movistar
 1072039,filmin
-1072077,netflix
 1072176,netflix
 1072269,filmin
 1072288,movistar
@@ -35610,7 +35253,6 @@ tmdb_id,platform
 1072699,netflix
 1072790,movistar
 1072790,prime
-1072814,netflix
 1072839,prime
 1072873,hbomax
 1072873,movistar
@@ -35619,17 +35261,15 @@ tmdb_id,platform
 1072905,movistar
 1072954,disney
 1073040,disney
-1073040,netflix
 1073097,hbomax
 1073097,movistar
+1073098,netflix
 1073125,prime
 1073337,netflix
 1073413,netflix
 1073462,filmin
-1073659,netflix
 1073790,flixole
 1073841,netflix
-1074048,netflix
 1074049,netflix
 1074054,rtve
 1074074,movistar
@@ -35794,7 +35434,6 @@ tmdb_id,platform
 1082850,prime
 1082900,movistar
 1082917,disney
-1082917,netflix
 1082938,filmin
 1082942,filmin
 1082989,disney
@@ -35856,6 +35495,7 @@ tmdb_id,platform
 1086497,movistar
 1086537,prime
 1086567,netflix
+1086591,netflix
 1086637,netflix
 1086726,netflix
 1086729,netflix
@@ -35869,7 +35509,6 @@ tmdb_id,platform
 1086933,filmin
 1086967,netflix
 1087040,netflix
-1087092,netflix
 1087192,movistar
 1087192,skyshowtime
 1087195,prime
@@ -35958,7 +35597,6 @@ tmdb_id,platform
 1093215,netflix
 1093231,netflix
 1093247,netflix
-1093349,netflix
 1093352,prime
 1093878,prime
 1093971,netflix
@@ -35985,7 +35623,6 @@ tmdb_id,platform
 1095903,prime
 1095940,netflix
 1096059,filmin
-1096083,netflix
 1096316,rtve
 1096342,prime
 1096346,prime
@@ -36007,7 +35644,6 @@ tmdb_id,platform
 1097234,movistar
 1097242,filmin
 1097311,appletv
-1097386,netflix
 1097549,movistar
 1097653,filmin
 1097653,flixole
@@ -36020,6 +35656,7 @@ tmdb_id,platform
 1098164,netflix
 1098273,prime
 1098303,prime
+1098312,netflix
 1098378,filmin
 1098378,prime
 1098534,filmin
@@ -36039,24 +35676,20 @@ tmdb_id,platform
 1099413,prime
 1099505,filmin
 1099505,prime
-1099532,netflix
 1099580,netflix
 1099656,hbomax
 1099656,movistar
 1099720,filmin
-1099777,netflix
 1099967,netflix
 1099991,filmin
 1100049,netflix
 1100230,filmin
 1100251,disney
-1100251,netflix
 1100280,filmin
 1100280,prime
 1100301,hbomax
 1100301,movistar
 1100588,movistar
-1100593,netflix
 1100642,netflix
 1100690,netflix
 1100763,netflix
@@ -36067,12 +35700,9 @@ tmdb_id,platform
 1100962,netflix
 1100978,filmin
 1100988,movistar
-1101019,netflix
-1101022,netflix
-1101140,netflix
 1101143,disney
-1101143,netflix
 1101256,filmin
+1101294,netflix
 1101310,filmin
 1101383,hbomax
 1101383,movistar
@@ -36095,21 +35725,13 @@ tmdb_id,platform
 1102935,netflix
 1102938,filmin
 1103035,disney
-1103035,netflix
 1103039,disney
 1103041,disney
-1103041,netflix
 1103045,disney
-1103045,netflix
 1103048,disney
-1103048,netflix
-1103058,netflix
 1103060,disney
-1103060,netflix
 1103064,disney
-1103064,netflix
 1103169,prime
-1103209,netflix
 1103253,prime
 1103437,prime
 1103439,prime
@@ -36130,16 +35752,10 @@ tmdb_id,platform
 1104006,movistar
 1104040,prime
 1104067,mubi
-1104069,netflix
 1104071,prime
-1104072,netflix
-1104076,netflix
-1104077,netflix
 1104092,disney
-1104092,netflix
 1104102,netflix
 1104171,netflix
-1104217,netflix
 1104390,prime
 1104415,filmin
 1104415,flixole
@@ -36192,11 +35808,9 @@ tmdb_id,platform
 1107407,hbomax
 1107421,filmin
 1107472,rtve
-1107478,netflix
 1107526,filmin
 1107872,netflix
 1108032,filmin
-1108223,netflix
 1108258,netflix
 1108324,prime
 1108329,rtve
@@ -36219,8 +35833,6 @@ tmdb_id,platform
 1108958,flixole
 1108958,movistar
 1108958,prime
-1108995,netflix
-1109086,netflix
 1109122,filmin
 1109146,prime
 1109181,filmin
@@ -36234,15 +35846,12 @@ tmdb_id,platform
 1109328,filmin
 1109502,netflix
 1109508,netflix
-1109522,netflix
 1109534,prime
 1109580,disney
 1109580,netflix
 1109715,disney
-1109785,netflix
 1109787,netflix
 1109984,prime
-1109986,netflix
 1110068,filmin
 1110068,movistar
 1110068,prime
@@ -36274,7 +35883,6 @@ tmdb_id,platform
 1113120,filmin
 1113263,flixole
 1113278,prime
-1113410,netflix
 1113421,prime
 1113448,netflix
 1113470,prime
@@ -36334,6 +35942,7 @@ tmdb_id,platform
 1115749,prime
 1115939,disney
 1115960,atresplayer
+1116114,netflix
 1116407,prime
 1116488,disney
 1116490,prime
@@ -36349,7 +35958,6 @@ tmdb_id,platform
 1116850,atresplayer
 1116877,prime
 1116929,disney
-1117207,netflix
 1117321,filmin
 1117386,filmin
 1117386,flixole
@@ -36377,6 +35985,7 @@ tmdb_id,platform
 1118770,filmin
 1118772,filmin
 1118772,prime
+1118824,netflix
 1118848,movistar
 1118866,filmin
 1118936,filmin
@@ -36395,7 +36004,6 @@ tmdb_id,platform
 1119355,netflix
 1119449,prime
 1119522,prime
-1119527,netflix
 1119537,filmin
 1119544,rtve
 1119550,filmin
@@ -36424,13 +36032,11 @@ tmdb_id,platform
 1121407,filmin
 1121615,prime
 1121616,filmin
-1121676,netflix
 1121750,disney
 1121777,prime
 1121830,filmin
 1121902,filmin
 1121914,prime
-1122030,netflix
 1122221,netflix
 1122226,prime
 1122356,netflix
@@ -36449,7 +36055,6 @@ tmdb_id,platform
 1123113,movistar
 1123342,netflix
 1123357,disney
-1123357,netflix
 1123373,flixole
 1123373,movistar
 1123395,filmin
@@ -36466,9 +36071,7 @@ tmdb_id,platform
 1124620,prime
 1124624,netflix
 1124838,netflix
-1124863,netflix
 1124876,netflix
-1124925,netflix
 1124981,prime
 1125019,filmin
 1125034,disney
@@ -36487,12 +36090,14 @@ tmdb_id,platform
 1126546,prime
 1126699,filmin
 1126844,netflix
+1126852,netflix
 1126857,prime
 1127108,netflix
 1127110,filmin
 1127110,prime
 1127166,netflix
 1127211,netflix
+1127361,netflix
 1127375,prime
 1127407,filmin
 1127407,prime
@@ -36552,7 +36157,6 @@ tmdb_id,platform
 1129303,prime
 1129608,netflix
 1129673,movistar
-1129692,netflix
 1129780,atresplayer
 1129956,netflix
 1129984,prime
@@ -36568,7 +36172,6 @@ tmdb_id,platform
 1130899,prime
 1130948,mubi
 1130987,prime
-1131015,netflix
 1131142,prime
 1131279,netflix
 1131294,filmin
@@ -36587,7 +36190,6 @@ tmdb_id,platform
 1132358,prime
 1132366,prime
 1132472,filmin
-1132491,netflix
 1132495,hbomax
 1132495,movistar
 1132535,netflix
@@ -36605,7 +36207,6 @@ tmdb_id,platform
 1133983,prime
 1133984,filmin
 1133993,disney
-1133993,netflix
 1134203,netflix
 1134346,filmin
 1134346,prime
@@ -36643,7 +36244,6 @@ tmdb_id,platform
 1137207,prime
 1137245,filmin
 1137253,movistar
-1137285,netflix
 1137325,filmin
 1137325,flixole
 1137325,movistar
@@ -36716,7 +36316,6 @@ tmdb_id,platform
 1140836,filmin
 1140839,flixole
 1140839,movistar
-1141109,netflix
 1141126,rtve
 1141132,netflix
 1141135,prime
@@ -36743,7 +36342,6 @@ tmdb_id,platform
 1142767,netflix
 1142780,netflix
 1142887,filmin
-1142921,netflix
 1142960,filmin
 1143019,prime
 1143183,netflix
@@ -36756,7 +36354,6 @@ tmdb_id,platform
 1143459,prime
 1143524,netflix
 1143942,filmin
-1143956,netflix
 1144051,prime
 1144233,prime
 1144311,prime
@@ -36829,7 +36426,6 @@ tmdb_id,platform
 1147765,prime
 1147785,filmin
 1147802,filmin
-1147820,netflix
 1147834,filmin
 1147909,prime
 1147964,prime
@@ -36840,7 +36436,6 @@ tmdb_id,platform
 1148279,netflix
 1148365,appletv
 1148445,netflix
-1148652,netflix
 1148663,filmin
 1148683,movistar
 1148686,movistar
@@ -36872,7 +36467,6 @@ tmdb_id,platform
 1150019,prime
 1150100,disney
 1150102,disney
-1150136,netflix
 1150211,movistar
 1150215,netflix
 1150370,prime
@@ -36935,7 +36529,6 @@ tmdb_id,platform
 1153714,skyshowtime
 1153907,disney
 1153942,prime
-1154090,netflix
 1154165,flixole
 1154165,movistar
 1154215,prime
@@ -36943,7 +36536,6 @@ tmdb_id,platform
 1154223,prime
 1154265,filmin
 1154265,prime
-1154316,netflix
 1154359,filmin
 1154553,prime
 1154585,prime
@@ -36952,7 +36544,6 @@ tmdb_id,platform
 1154725,movistar
 1154762,netflix
 1154768,disney
-1154768,netflix
 1155123,atresplayer
 1155324,movistar
 1155324,skyshowtime
@@ -36968,8 +36559,6 @@ tmdb_id,platform
 1155770,appletv
 1155770,movistar
 1155823,atresplayer
-1156017,netflix
-1156071,netflix
 1156110,mubi
 1156125,filmin
 1156130,filmin
@@ -37081,7 +36670,6 @@ tmdb_id,platform
 1160471,prime
 1160562,netflix
 1160751,filmin
-1160793,netflix
 1160878,rtve
 1160956,filmin
 1160956,movistar
@@ -37090,11 +36678,10 @@ tmdb_id,platform
 1161396,movistar
 1161617,prime
 1161680,filmin
+1162172,netflix
 1162322,prime
 1162472,filmin
-1162781,netflix
 1162791,filmin
-1162963,netflix
 1163045,netflix
 1163055,netflix
 1163064,prime
@@ -37131,7 +36718,6 @@ tmdb_id,platform
 1166133,prime
 1166162,prime
 1166278,disney
-1166278,netflix
 1166293,filmin
 1166594,filmin
 1166640,filmin
@@ -37147,7 +36733,6 @@ tmdb_id,platform
 1167599,skyshowtime
 1167681,prime
 1167683,filmin
-1167725,netflix
 1167815,netflix
 1167828,prime
 1168104,prime
@@ -37164,7 +36749,6 @@ tmdb_id,platform
 1169189,filmin
 1169189,prime
 1169207,prime
-1169245,netflix
 1169361,netflix
 1169455,netflix
 1169475,disney
@@ -37178,7 +36762,6 @@ tmdb_id,platform
 1170141,movistar
 1170141,prime
 1170175,filmin
-1170253,netflix
 1170260,filmin
 1170260,prime
 1170350,prime
@@ -37186,7 +36769,6 @@ tmdb_id,platform
 1170574,prime
 1170618,netflix
 1170657,netflix
-1170659,netflix
 1170678,prime
 1170719,prime
 1170824,filmin
@@ -37227,8 +36809,6 @@ tmdb_id,platform
 1173011,filmin
 1173038,filmin
 1173040,prime
-1173370,netflix
-1173449,netflix
 1173468,movistar
 1173476,movistar
 1173558,netflix
@@ -37285,7 +36865,6 @@ tmdb_id,platform
 1177279,prime
 1177293,filmin
 1177293,prime
-1177322,netflix
 1177420,prime
 1177465,filmin
 1177623,netflix
@@ -37295,6 +36874,7 @@ tmdb_id,platform
 1177865,filmin
 1177921,filmin
 1177921,netflix
+1178064,netflix
 1178076,prime
 1178329,prime
 1178602,filmin
@@ -37307,7 +36887,6 @@ tmdb_id,platform
 1179121,prime
 1179231,filmin
 1179283,netflix
-1179454,netflix
 1179604,prime
 1179664,netflix
 1179857,prime
@@ -37343,7 +36922,6 @@ tmdb_id,platform
 1181204,prime
 1181244,filmin
 1181268,filmin
-1181268,netflix
 1181273,filmin
 1181274,netflix
 1181326,filmin
@@ -37370,7 +36948,6 @@ tmdb_id,platform
 1181704,movistar
 1181734,prime
 1181756,flixole
-1181756,netflix
 1181756,prime
 1181826,filmin
 1181863,prime
@@ -37415,13 +36992,11 @@ tmdb_id,platform
 1185389,filmin
 1185719,netflix
 1185773,disney
-1185773,netflix
 1185832,hbomax
 1185832,movistar
 1186275,disney
 1186350,filmin
 1186350,prime
-1186402,netflix
 1186563,movistar
 1186563,skyshowtime
 1186607,movistar
@@ -37437,7 +37012,6 @@ tmdb_id,platform
 1186957,appletv
 1187054,netflix
 1187075,netflix
-1187294,netflix
 1187298,prime
 1187308,filmin
 1187311,prime
@@ -37482,7 +37056,6 @@ tmdb_id,platform
 1189855,disney
 1189973,filmin
 1190188,filmin
-1190341,netflix
 1190358,prime
 1190423,filmin
 1190423,flixole
@@ -37503,7 +37076,6 @@ tmdb_id,platform
 1191279,prime
 1191610,netflix
 1191611,netflix
-1191628,netflix
 1191628,prime
 1191644,filmin
 1191658,netflix
@@ -37520,7 +37092,6 @@ tmdb_id,platform
 1192548,appletv
 1192578,hbomax
 1192578,movistar
-1192581,netflix
 1192615,atresplayer
 1192679,filmin
 1192776,filmin
@@ -37529,7 +37100,6 @@ tmdb_id,platform
 1193033,netflix
 1193096,filmin
 1193115,movistar
-1193123,netflix
 1193125,netflix
 1193144,disney
 1193151,filmin
@@ -37575,8 +37145,6 @@ tmdb_id,platform
 1196207,netflix
 1196263,prime
 1196347,disney
-1196347,netflix
-1196348,netflix
 1196353,filmin
 1196366,movistar
 1196366,rtve
@@ -37613,7 +37181,6 @@ tmdb_id,platform
 1198426,filmin
 1198426,prime
 1198725,prime
-1198879,netflix
 1198933,hbomax
 1198984,disney
 1198984,movistar
@@ -37626,6 +37193,7 @@ tmdb_id,platform
 1199495,movistar
 1199593,filmin
 1199655,filmin
+1199655,netflix
 1199748,prime
 1199797,prime
 1199809,disney
@@ -37648,7 +37216,6 @@ tmdb_id,platform
 1201384,filmin
 1201397,prime
 1201432,prime
-1201507,netflix
 1201548,filmin
 1201676,flixole
 1201676,movistar
@@ -37675,7 +37242,6 @@ tmdb_id,platform
 1202841,netflix
 1202949,disney
 1203109,filmin
-1203133,netflix
 1203236,disney
 1203329,netflix
 1203348,filmin
@@ -37734,7 +37300,6 @@ tmdb_id,platform
 1208506,prime
 1208515,filmin
 1208515,prime
-1208562,netflix
 1208704,prime
 1208735,netflix
 1208850,netflix
@@ -37751,7 +37316,6 @@ tmdb_id,platform
 1209423,prime
 1209468,filmin
 1209574,netflix
-1209629,netflix
 1209878,disney
 1210065,filmin
 1210184,prime
@@ -37806,7 +37370,6 @@ tmdb_id,platform
 1213739,prime
 1213742,prime
 1213764,filmin
-1213777,netflix
 1213898,netflix
 1213997,netflix
 1214028,prime
@@ -37841,22 +37404,21 @@ tmdb_id,platform
 1214554,netflix
 1214558,netflix
 1214562,disney
-1214562,netflix
+1214667,netflix
 1214684,movistar
 1214685,netflix
 1214687,disney
 1214782,netflix
 1214806,prime
-1214835,netflix
 1214872,netflix
 1214891,netflix
 1214905,netflix
 1214931,movistar
 1214980,netflix
 1215153,netflix
-1215165,netflix
 1215185,hbomax
 1215185,movistar
+1215278,netflix
 1215325,prime
 1215439,netflix
 1215507,prime
@@ -37864,8 +37426,6 @@ tmdb_id,platform
 1215590,filmin
 1215638,movistar
 1215741,disney
-1215886,netflix
-1215889,netflix
 1216191,filmin
 1216191,flixole
 1216268,netflix
@@ -37954,20 +37514,16 @@ tmdb_id,platform
 1221388,netflix
 1221396,disney
 1221663,prime
-1221719,netflix
 1222064,prime
 1222128,filmin
 1222128,prime
 1222227,disney
-1222227,netflix
 1222248,netflix
 1222259,flixole
 1222259,movistar
 1222478,prime
-1222631,netflix
 1222704,prime
 1222749,disney
-1222749,netflix
 1222922,filmin
 1223066,movistar
 1223089,flixole
@@ -37989,8 +37545,6 @@ tmdb_id,platform
 1224447,filmin
 1224484,filmin
 1224541,disney
-1224616,netflix
-1224625,netflix
 1224666,filmin
 1224668,filmin
 1224676,prime
@@ -38009,7 +37563,6 @@ tmdb_id,platform
 1225803,prime
 1225915,netflix
 1226078,netflix
-1226151,netflix
 1226201,netflix
 1226406,movistar
 1226572,prime
@@ -38020,7 +37573,6 @@ tmdb_id,platform
 1226863,skyshowtime
 1227044,disney
 1227044,flixole
-1227044,netflix
 1227120,prime
 1227128,netflix
 1227136,netflix
@@ -38028,7 +37580,6 @@ tmdb_id,platform
 1227380,flixole
 1227380,movistar
 1227624,prime
-1227739,netflix
 1227770,netflix
 1227780,disney
 1227879,filmin
@@ -38048,7 +37599,6 @@ tmdb_id,platform
 1228809,disney
 1228809,netflix
 1228816,prime
-1228858,netflix
 1228978,filmin
 1228994,flixole
 1228994,movistar
@@ -38066,7 +37616,6 @@ tmdb_id,platform
 1229910,filmin
 1229910,prime
 1229917,filmin
-1229947,netflix
 1229955,rtve
 1229958,netflix
 1230041,prime
@@ -38181,7 +37730,6 @@ tmdb_id,platform
 1236470,appletv
 1236671,netflix
 1236753,disney
-1236753,netflix
 1237082,prime
 1237274,filmin
 1237479,prime
@@ -38219,7 +37767,6 @@ tmdb_id,platform
 1239198,netflix
 1239288,movistar
 1239316,filmin
-1239469,netflix
 1239478,movistar
 1239481,prime
 1239511,netflix
@@ -38234,7 +37781,6 @@ tmdb_id,platform
 1241436,prime
 1241470,prime
 1241592,netflix
-1241634,netflix
 1241674,prime
 1241693,netflix
 1241708,movistar
@@ -38284,7 +37830,6 @@ tmdb_id,platform
 1244178,filmin
 1244236,filmin
 1244236,movistar
-1244236,netflix
 1244244,prime
 1244361,prime
 1244486,prime
@@ -38292,7 +37837,6 @@ tmdb_id,platform
 1244564,filmin
 1244705,netflix
 1244801,netflix
-1244836,netflix
 1244869,rtve
 1244872,hbomax
 1244872,movistar
@@ -38338,13 +37882,11 @@ tmdb_id,platform
 1246673,prime
 1246689,flixole
 1246819,prime
-1246989,netflix
 1246992,netflix
 1247019,netflix
 1247031,prime
 1247130,filmin
 1247154,netflix
-1247165,netflix
 1247262,disney
 1247262,netflix
 1247458,netflix
@@ -38352,7 +37894,6 @@ tmdb_id,platform
 1248185,filmin
 1248222,filmin
 1248226,prime
-1248454,netflix
 1248506,netflix
 1248519,movistar
 1248519,skyshowtime
@@ -38382,8 +37923,6 @@ tmdb_id,platform
 1250179,prime
 1250201,filmin
 1250267,filmin
-1250471,netflix
-1250508,netflix
 1250620,prime
 1250629,movistar
 1250629,prime
@@ -38478,6 +38017,7 @@ tmdb_id,platform
 1256237,filmin
 1256408,filmin
 1256506,filmin
+1256599,netflix
 1256674,prime
 1256674,rtve
 1256692,filmin
@@ -38493,7 +38033,6 @@ tmdb_id,platform
 1257355,prime
 1257388,netflix
 1257393,netflix
-1257394,netflix
 1257400,prime
 1257406,filmin
 1257687,filmin
@@ -38501,7 +38040,6 @@ tmdb_id,platform
 1257750,netflix
 1257758,disney
 1257801,prime
-1257957,netflix
 1257960,netflix
 1257999,prime
 1258016,prime
@@ -38557,7 +38095,6 @@ tmdb_id,platform
 1261400,prime
 1261501,netflix
 1261555,netflix
-1261763,netflix
 1261774,prime
 1261825,prime
 1261873,filmin
@@ -38631,7 +38168,6 @@ tmdb_id,platform
 1267202,prime
 1267319,netflix
 1267597,prime
-1267729,netflix
 1267822,filmin
 1267833,movistar
 1267905,disney
@@ -38643,13 +38179,11 @@ tmdb_id,platform
 1268609,netflix
 1268743,filmin
 1268749,netflix
-1268798,netflix
 1268818,hbomax
 1268818,movistar
 1269079,filmin
 1269108,netflix
 1269208,netflix
-1269325,netflix
 1269392,prime
 1269420,prime
 1269428,prime
@@ -38695,7 +38229,6 @@ tmdb_id,platform
 1273763,filmin
 1273780,prime
 1274044,prime
-1274214,netflix
 1274237,filmin
 1274238,filmin
 1274238,netflix
@@ -38728,7 +38261,6 @@ tmdb_id,platform
 1276038,filmin
 1276073,netflix
 1276161,movistar
-1276210,netflix
 1276345,filmin
 1276353,filmin
 1276418,prime
@@ -38742,7 +38274,6 @@ tmdb_id,platform
 1276945,netflix
 1277058,netflix
 1277151,prime
-1277440,netflix
 1277551,prime
 1277553,flixole
 1277553,prime
@@ -38763,7 +38294,6 @@ tmdb_id,platform
 1278725,movistar
 1278797,disney
 1278950,movistar
-1278965,netflix
 1279112,hbomax
 1279112,movistar
 1279122,filmin
@@ -38799,7 +38329,6 @@ tmdb_id,platform
 1281640,movistar
 1281775,filmin
 1281826,prime
-1281903,netflix
 1281933,netflix
 1281972,prime
 1281992,disney
@@ -38847,7 +38376,6 @@ tmdb_id,platform
 1285427,prime
 1285479,prime
 1285593,filmin
-1285707,netflix
 1285728,netflix
 1285839,prime
 1285840,prime
@@ -38884,21 +38412,16 @@ tmdb_id,platform
 1289522,prime
 1289557,prime
 1289601,prime
-1289741,netflix
 1289771,movistar
 1289785,prime
 1289797,flixole
 1289797,movistar
-1289847,netflix
 1289888,netflix
 1289936,movistar
 1289936,skyshowtime
-1290035,netflix
 1290125,prime
 1290159,netflix
-1290205,netflix
 1290206,netflix
-1290213,netflix
 1290287,netflix
 1290369,filmin
 1290417,netflix
@@ -38911,7 +38434,6 @@ tmdb_id,platform
 1290584,disney
 1290627,netflix
 1290697,filmin
-1290703,netflix
 1290810,movistar
 1290810,skyshowtime
 1290821,prime
@@ -38931,7 +38453,6 @@ tmdb_id,platform
 1291571,atresplayer
 1291594,prime
 1291601,movistar
-1291608,netflix
 1291659,movistar
 1291693,prime
 1291712,movistar
@@ -38944,7 +38465,6 @@ tmdb_id,platform
 1292681,filmin
 1292695,hbomax
 1292695,movistar
-1292856,netflix
 1292856,pluto
 1292856,rtve
 1292936,prime
@@ -38954,7 +38474,6 @@ tmdb_id,platform
 1293167,prime
 1293244,movistar
 1293252,filmin
-1293801,netflix
 1294017,netflix
 1294075,netflix
 1294122,netflix
@@ -38967,7 +38486,6 @@ tmdb_id,platform
 1294474,movistar
 1294554,filmin
 1294698,filmin
-1294966,netflix
 1295003,filmin
 1295003,prime
 1295026,netflix
@@ -38986,6 +38504,7 @@ tmdb_id,platform
 1296804,disney
 1296856,filmin
 1296968,prime
+1297049,netflix
 1297120,prime
 1297166,movistar
 1297188,prime
@@ -39020,7 +38539,6 @@ tmdb_id,platform
 1300116,netflix
 1300132,disney
 1300607,netflix
-1300654,netflix
 1300769,prime
 1300891,prime
 1300945,movistar
@@ -39055,7 +38573,6 @@ tmdb_id,platform
 1303162,netflix
 1303181,hbomax
 1303181,movistar
-1303233,netflix
 1303236,netflix
 1303315,atresplayer
 1303331,netflix
@@ -39083,8 +38600,6 @@ tmdb_id,platform
 1304800,disney
 1304816,prime
 1305092,filmin
-1305218,netflix
-1305228,netflix
 1305273,prime
 1305292,filmin
 1305501,disney
@@ -39101,7 +38616,6 @@ tmdb_id,platform
 1306284,netflix
 1306293,movistar
 1306368,netflix
-1306434,netflix
 1306434,prime
 1306525,netflix
 1306534,filmin
@@ -39187,7 +38701,6 @@ tmdb_id,platform
 1311570,prime
 1311601,movistar
 1311616,filmin
-1311649,netflix
 1311844,prime
 1311880,filmin
 1312150,netflix
@@ -39245,9 +38758,7 @@ tmdb_id,platform
 1315234,movistar
 1315303,movistar
 1315303,skyshowtime
-1315309,netflix
 1315422,filmin
-1315504,netflix
 1315522,filmin
 1315522,prime
 1315596,movistar
@@ -39262,7 +38773,6 @@ tmdb_id,platform
 1315946,movistar
 1315946,prime
 1315988,netflix
-1316054,netflix
 1316070,prime
 1316092,hbomax
 1316092,movistar
@@ -39289,17 +38799,14 @@ tmdb_id,platform
 1317672,prime
 1317874,disney
 1317887,netflix
-1317920,netflix
 1317931,prime
 1317936,prime
-1318308,netflix
 1318318,prime
 1318339,movistar
 1318411,netflix
 1318447,netflix
 1318621,disney
 1318621,movistar
-1318642,netflix
 1318668,netflix
 1318691,movistar
 1318803,filmin
@@ -39338,7 +38845,6 @@ tmdb_id,platform
 1320958,filmin
 1321008,prime
 1321017,rtve
-1321108,netflix
 1321139,netflix
 1321239,movistar
 1321326,netflix
@@ -39351,7 +38857,6 @@ tmdb_id,platform
 1321656,filmin
 1321656,movistar
 1321764,prime
-1321820,netflix
 1321856,mubi
 1321922,prime
 1322147,prime
@@ -39384,7 +38889,6 @@ tmdb_id,platform
 1323810,filmin
 1323844,prime
 1323853,disney
-1323880,netflix
 1324019,filmin
 1324151,prime
 1324505,filmin
@@ -39393,7 +38897,6 @@ tmdb_id,platform
 1324989,netflix
 1324990,netflix
 1325024,filmin
-1325044,netflix
 1325154,filmin
 1325198,prime
 1325246,prime
@@ -39442,11 +38945,9 @@ tmdb_id,platform
 1328913,netflix
 1329016,prime
 1329094,movistar
-1329094,netflix
 1329111,prime
 1329189,netflix
 1329193,disney
-1329193,netflix
 1329258,movistar
 1329270,filmin
 1329271,netflix
@@ -39471,7 +38972,6 @@ tmdb_id,platform
 1332986,netflix
 1333141,movistar
 1333192,netflix
-1335092,netflix
 1335624,hbomax
 1335624,movistar
 1335666,movistar
@@ -39518,7 +39018,6 @@ tmdb_id,platform
 1337723,prime
 1337771,prime
 1337997,netflix
-1338082,netflix
 1338472,prime
 1338778,flixole
 1338778,movistar
@@ -39546,6 +39045,7 @@ tmdb_id,platform
 1340168,disney
 1340206,hbomax
 1340206,movistar
+1340332,netflix
 1340352,hbomax
 1340352,movistar
 1340449,prime
@@ -39556,10 +39056,8 @@ tmdb_id,platform
 1341008,rtve
 1341012,movistar
 1341103,filmin
-1341123,netflix
 1341140,flixole
 1341140,movistar
-1341192,netflix
 1341552,disney
 1341564,filmin
 1341685,netflix
@@ -39581,7 +39079,6 @@ tmdb_id,platform
 1346543,filmin
 1346543,flixole
 1346543,prime
-1346630,netflix
 1346630,prime
 1351046,movistar
 1351144,filmin
@@ -39593,7 +39090,6 @@ tmdb_id,platform
 1352173,movistar
 1352340,netflix
 1352376,netflix
-1352528,netflix
 1352624,mubi
 1352755,prime
 1352821,netflix
@@ -39656,7 +39152,6 @@ tmdb_id,platform
 1357252,filmin
 1357349,movistar
 1357351,filmin
-1357359,netflix
 1357449,hbomax
 1357449,movistar
 1357480,prime
@@ -39748,7 +39243,6 @@ tmdb_id,platform
 1363629,filmin
 1363674,prime
 1363895,movistar
-1363988,netflix
 1364082,netflix
 1364092,prime
 1364106,prime
@@ -39856,7 +39350,6 @@ tmdb_id,platform
 1372061,prime
 1372404,prime
 1372472,disney
-1372588,netflix
 1372665,netflix
 1372795,netflix
 1372972,movistar
@@ -39905,14 +39398,11 @@ tmdb_id,platform
 1376789,filmin
 1376831,filmin
 1376838,movistar
-1376843,netflix
 1376854,prime
-1376856,netflix
 1376925,prime
 1376935,filmin
 1376977,prime
 1377080,netflix
-1377082,netflix
 1377194,filmin
 1377252,prime
 1377365,prime
@@ -39924,15 +39414,12 @@ tmdb_id,platform
 1378083,disney
 1378104,filmin
 1378207,filmin
-1378272,netflix
 1378305,prime
 1378588,hbomax
 1378588,movistar
 1378609,filmin
 1378628,prime
-1378756,netflix
 1378915,prime
-1379045,netflix
 1379074,prime
 1379266,filmin
 1379382,netflix
@@ -39947,10 +39434,8 @@ tmdb_id,platform
 1379881,netflix
 1379910,filmin
 1379912,netflix
-1379922,netflix
 1379963,prime
 1379968,filmin
-1380048,netflix
 1380118,hbomax
 1380118,movistar
 1380291,prime
@@ -39965,18 +39450,14 @@ tmdb_id,platform
 1380950,filmin
 1380950,flixole
 1380950,movistar
-1380956,netflix
 1380981,prime
-1380983,netflix
 1380998,flixole
 1380998,movistar
 1381027,movistar
 1381078,prime
 1381113,prime
 1381155,movistar
-1381405,netflix
 1381501,prime
-1381534,netflix
 1381548,netflix
 1381620,filmin
 1382163,prime
@@ -39992,13 +39473,11 @@ tmdb_id,platform
 1382832,prime
 1383017,filmin
 1383017,flixole
-1383072,netflix
 1383089,movistar
 1383237,flixole
 1383237,movistar
 1383311,prime
 1383388,movistar
-1383426,netflix
 1383439,disney
 1383482,filmin
 1383506,filmin
@@ -40018,13 +39497,13 @@ tmdb_id,platform
 1385765,filmin
 1385854,netflix
 1386048,movistar
-1386052,netflix
 1386128,movistar
 1386128,skyshowtime
 1386265,prime
 1386315,prime
 1386413,movistar
 1386514,hbomax
+1386514,netflix
 1386628,disney
 1386687,prime
 1386758,filmin
@@ -40063,7 +39542,6 @@ tmdb_id,platform
 1389158,netflix
 1389172,netflix
 1389180,filmin
-1389379,netflix
 1389675,prime
 1389727,movistar
 1389769,mubi
@@ -40075,7 +39553,6 @@ tmdb_id,platform
 1390010,hbomax
 1390010,movistar
 1390076,netflix
-1390200,netflix
 1390228,filmin
 1390300,prime
 1390382,movistar
@@ -40087,7 +39564,6 @@ tmdb_id,platform
 1390751,prime
 1390772,prime
 1390839,filmin
-1390963,netflix
 1391013,netflix
 1391115,movistar
 1391237,filmin
@@ -40098,17 +39574,12 @@ tmdb_id,platform
 1391483,prime
 1391524,prime
 1391585,netflix
-1391598,netflix
-1391703,netflix
 1391801,filmin
 1391862,filmin
 1392090,filmin
 1392117,disney
 1392287,filmin
-1392402,netflix
-1392469,netflix
 1392527,filmin
-1392720,netflix
 1392796,disney
 1393017,disney
 1393069,netflix
@@ -40118,7 +39589,6 @@ tmdb_id,platform
 1393168,flixole
 1393168,movistar
 1393308,filmin
-1393327,netflix
 1393527,prime
 1393614,prime
 1393728,prime
@@ -40132,9 +39602,7 @@ tmdb_id,platform
 1394818,hbomax
 1394818,movistar
 1394914,prime
-1394933,netflix
 1395177,movistar
-1395215,netflix
 1395425,prime
 1395432,movistar
 1395642,netflix
@@ -40165,8 +39633,6 @@ tmdb_id,platform
 1398050,prime
 1398171,hbomax
 1398171,movistar
-1398279,netflix
-1398282,netflix
 1398283,netflix
 1398286,movistar
 1398341,filmin
@@ -40175,14 +39641,12 @@ tmdb_id,platform
 1398655,filmin
 1398688,movistar
 1399040,filmin
-1399287,netflix
 1399385,prime
 1399429,movistar
 1399431,movistar
 1399462,movistar
 1399521,prime
 1399525,filmin
-1399633,netflix
 1399750,prime
 1400032,netflix
 1400093,movistar
@@ -40229,7 +39693,6 @@ tmdb_id,platform
 1402698,netflix
 1402963,filmin
 1402982,disney
-1402982,netflix
 1403003,appletv
 1403013,movistar
 1403061,disney
@@ -40242,10 +39705,8 @@ tmdb_id,platform
 1403426,hbomax
 1403426,movistar
 1403477,disney
-1403737,netflix
 1403766,prime
 1403775,netflix
-1403835,netflix
 1404169,filmin
 1404174,prime
 1404382,netflix
@@ -40273,19 +39734,14 @@ tmdb_id,platform
 1407050,netflix
 1407084,hbomax
 1407150,movistar
-1407150,netflix
 1407305,prime
 1407345,prime
-1407432,netflix
-1407437,netflix
 1407454,prime
 1407459,prime
 1407618,movistar
 1407829,filmin
 1407858,prime
 1407862,netflix
-1408158,netflix
-1408162,netflix
 1408208,filmin
 1408208,movistar
 1408262,filmin
@@ -40302,7 +39758,6 @@ tmdb_id,platform
 1410206,filmin
 1410221,netflix
 1410344,movistar
-1410399,netflix
 1410620,prime
 1410773,mubi
 1411031,filmin
@@ -40313,6 +39768,7 @@ tmdb_id,platform
 1411287,movistar
 1411586,filmin
 1411926,prime
+1412113,netflix
 1412373,prime
 1412474,filmin
 1412631,movistar
@@ -40385,15 +39841,11 @@ tmdb_id,platform
 1417684,filmin
 1417742,prime
 1417819,filmin
-1417941,netflix
 1418019,flixole
 1418019,movistar
 1418026,flixole
 1418026,movistar
 1418220,movistar
-1418297,netflix
-1418302,netflix
-1418305,netflix
 1418401,filmin
 1418403,filmin
 1418407,filmin
@@ -40412,19 +39864,14 @@ tmdb_id,platform
 1418709,netflix
 1418770,prime
 1418849,filmin
-1419027,netflix
-1419036,netflix
 1419053,movistar
-1419100,netflix
 1419227,filmin
 1419390,netflix
 1419406,movistar
 1419469,movistar
-1419469,netflix
 1419814,prime
 1419826,movistar
 1420331,prime
-1420353,netflix
 1421056,flixole
 1421056,movistar
 1421259,movistar
@@ -40452,7 +39899,6 @@ tmdb_id,platform
 1423024,netflix
 1423196,filmin
 1423251,netflix
-1423253,netflix
 1423286,filmin
 1423354,prime
 1423540,flixole
@@ -40477,7 +39923,6 @@ tmdb_id,platform
 1425725,prime
 1425816,netflix
 1425862,movistar
-1425895,netflix
 1426038,netflix
 1426126,prime
 1426128,flixole
@@ -40488,7 +39933,6 @@ tmdb_id,platform
 1426408,netflix
 1426486,netflix
 1426518,netflix
-1426670,netflix
 1426672,netflix
 1426674,netflix
 1426680,netflix
@@ -40511,7 +39955,6 @@ tmdb_id,platform
 1428213,netflix
 1428264,netflix
 1428293,prime
-1428294,netflix
 1428312,flixole
 1428312,movistar
 1428426,prime
@@ -40536,14 +39979,12 @@ tmdb_id,platform
 1429917,filmin
 1429961,netflix
 1430054,disney
-1430054,netflix
 1430077,movistar
 1430140,prime
 1430149,movistar
 1430282,prime
 1430287,prime
 1430335,filmin
-1430467,netflix
 1430820,filmin
 1430971,prime
 1431068,netflix
@@ -40552,14 +39993,12 @@ tmdb_id,platform
 1431237,disney
 1431297,filmin
 1431562,filmin
-1431735,netflix
 1431792,hbomax
 1431792,movistar
 1432125,prime
 1432132,prime
 1432605,mubi
 1432619,filmin
-1432631,netflix
 1432635,movistar
 1432775,filmin
 1432775,flixole
@@ -40572,7 +40011,6 @@ tmdb_id,platform
 1433339,hbomax
 1433339,movistar
 1433365,prime
-1433376,netflix
 1433438,movistar
 1433499,filmin
 1433499,movistar
@@ -40589,7 +40027,6 @@ tmdb_id,platform
 1434135,filmin
 1434212,filmin
 1434287,filmin
-1434403,netflix
 1434973,netflix
 1434994,filmin
 1435004,filmin
@@ -40607,7 +40044,6 @@ tmdb_id,platform
 1436219,movistar
 1436221,filmin
 1436382,movistar
-1436706,netflix
 1436706,prime
 1436763,filmin
 1436914,prime
@@ -40627,7 +40063,6 @@ tmdb_id,platform
 1439109,prime
 1439112,prime
 1439439,filmin
-1439594,netflix
 1439660,movistar
 1439890,netflix
 1439903,filmin
@@ -40643,11 +40078,9 @@ tmdb_id,platform
 1440171,movistar
 1440376,filmin
 1440376,pluto
-1440700,netflix
 1440718,appletv
 1441055,prime
 1441055,rtve
-1441228,netflix
 1441563,netflix
 1441594,filmin
 1441660,movistar
@@ -40655,7 +40088,6 @@ tmdb_id,platform
 1441734,flixole
 1441734,movistar
 1441734,prime
-1442132,netflix
 1442195,flixole
 1442195,movistar
 1442200,movistar
@@ -40687,14 +40119,11 @@ tmdb_id,platform
 1443576,movistar
 1443598,prime
 1443632,movistar
-1443674,netflix
 1443750,filmin
 1443762,netflix
 1443779,prime
 1443894,prime
 1443926,netflix
-1443961,netflix
-1444032,netflix
 1444045,movistar
 1444060,disney
 1444241,movistar
@@ -40729,6 +40158,7 @@ tmdb_id,platform
 1446301,filmin
 1446301,movistar
 1446358,netflix
+1446371,netflix
 1446474,prime
 1446590,prime
 1446603,movistar
@@ -40742,8 +40172,6 @@ tmdb_id,platform
 1446912,netflix
 1446943,netflix
 1446946,disney
-1447043,netflix
-1447046,netflix
 1447088,filmin
 1447091,disney
 1447140,filmin
@@ -40759,9 +40187,6 @@ tmdb_id,platform
 1447881,movistar
 1447891,prime
 1447903,prime
-1448012,netflix
-1448170,netflix
-1448256,netflix
 1448322,disney
 1448497,disney
 1448557,filmin
@@ -40793,7 +40218,6 @@ tmdb_id,platform
 1451296,hbomax
 1451296,movistar
 1451344,netflix
-1451398,netflix
 1451448,prime
 1451491,atresplayer
 1451674,filmin
@@ -40809,7 +40233,6 @@ tmdb_id,platform
 1452829,disney
 1452908,movistar
 1452908,skyshowtime
-1453097,netflix
 1453407,netflix
 1453409,prime
 1453538,filmin
@@ -40838,7 +40261,6 @@ tmdb_id,platform
 1455575,netflix
 1455686,prime
 1455777,skyshowtime
-1455859,netflix
 1456127,prime
 1456349,filmin
 1456349,movistar
@@ -40847,14 +40269,12 @@ tmdb_id,platform
 1457188,mubi
 1457374,prime
 1457515,netflix
-1457516,netflix
 1457705,movistar
 1457738,prime
 1457789,flixole
 1457789,movistar
 1457842,filmin
 1457842,movistar
-1457917,netflix
 1458008,prime
 1458030,filmin
 1458295,prime
@@ -40880,7 +40300,6 @@ tmdb_id,platform
 1460286,filmin
 1460328,filmin
 1460448,movistar
-1460778,netflix
 1461058,movistar
 1461100,netflix
 1461119,flixole
@@ -40905,9 +40324,7 @@ tmdb_id,platform
 1462845,prime
 1462871,hbomax
 1462871,movistar
-1463077,netflix
 1463205,netflix
-1463298,netflix
 1463499,prime
 1463542,prime
 1463643,filmin
@@ -40952,15 +40369,14 @@ tmdb_id,platform
 1465772,hbomax
 1465772,movistar
 1465915,filmin
-1465943,netflix
 1466013,movistar
 1466115,netflix
 1466302,netflix
 1466713,filmin
 1466938,netflix
-1466978,netflix
 1467793,filmin
 1468026,hbomax
+1468057,netflix
 1468108,disney
 1468114,prime
 1468379,filmin
@@ -41030,13 +40446,10 @@ tmdb_id,platform
 1473189,flixole
 1473189,movistar
 1473273,filmin
-1473592,netflix
 1473773,filmin
 1474225,movistar
 1474270,filmin
-1474303,netflix
 1474557,prime
-1475372,netflix
 1475637,filmin
 1475637,flixole
 1475637,movistar
@@ -41046,7 +40459,6 @@ tmdb_id,platform
 1476066,prime
 1476093,prime
 1476133,prime
-1476477,netflix
 1476520,filmin
 1476606,prime
 1476682,movistar
@@ -41068,7 +40480,6 @@ tmdb_id,platform
 1478178,prime
 1478288,skyshowtime
 1478292,movistar
-1478484,netflix
 1478671,flixole
 1478671,movistar
 1479133,disney
@@ -41095,10 +40506,7 @@ tmdb_id,platform
 1481297,netflix
 1481331,prime
 1481343,prime
-1481456,netflix
 1481603,movistar
-1481851,netflix
-1481955,netflix
 1481988,movistar
 1482011,flixole
 1482011,movistar
@@ -41148,7 +40556,6 @@ tmdb_id,platform
 1484797,movistar
 1484810,prime
 1484913,netflix
-1484919,netflix
 1485083,filmin
 1485083,flixole
 1485083,movistar
@@ -41178,11 +40585,9 @@ tmdb_id,platform
 1489486,prime
 1489496,filmin
 1489498,prime
-1489543,netflix
 1489607,prime
 1489665,filmin
 1489757,prime
-1489931,netflix
 1489999,prime
 1490260,hbomax
 1490260,movistar
@@ -41195,7 +40600,6 @@ tmdb_id,platform
 1491570,netflix
 1491704,prime
 1491714,filmin
-1492109,netflix
 1492328,filmin
 1492332,prime
 1492341,netflix
@@ -41222,7 +40626,6 @@ tmdb_id,platform
 1496444,prime
 1496490,flixole
 1496553,prime
-1496785,netflix
 1496805,movistar
 1496891,prime
 1497017,hbomax
@@ -41234,7 +40637,6 @@ tmdb_id,platform
 1497463,movistar
 1497581,flixole
 1497581,movistar
-1497581,netflix
 1497581,rtve
 1497970,filmin
 1497970,prime
@@ -41250,7 +40652,6 @@ tmdb_id,platform
 1499614,movistar
 1499837,flixole
 1499837,prime
-1499924,netflix
 1500041,filmin
 1500093,filmin
 1500093,prime
@@ -41268,7 +40669,6 @@ tmdb_id,platform
 1500941,mubi
 1500982,filmin
 1501018,prime
-1501124,netflix
 1501465,prime
 1501635,prime
 1501779,filmin
@@ -41296,7 +40696,6 @@ tmdb_id,platform
 1503864,prime
 1503979,rtve
 1504091,netflix
-1504156,netflix
 1504358,netflix
 1504387,movistar
 1504635,movistar
@@ -41325,7 +40724,6 @@ tmdb_id,platform
 1507832,filmin
 1508266,prime
 1508562,netflix
-1508564,netflix
 1508602,disney
 1508871,pluto
 1509311,filmin
@@ -41333,15 +40731,12 @@ tmdb_id,platform
 1509398,disney
 1509460,filmin
 1509460,prime
-1509573,netflix
 1509599,netflix
-1509659,netflix
 1509661,prime
 1509717,netflix
 1509871,netflix
 1509952,filmin
 1509953,filmin
-1510055,netflix
 1510323,filmin
 1510391,filmin
 1510391,flixole
@@ -41350,14 +40745,11 @@ tmdb_id,platform
 1510480,hbomax
 1510586,prime
 1510604,prime
-1510688,netflix
 1510725,disney
-1510769,netflix
 1510795,netflix
 1510963,filmin
 1510963,prime
 1511057,netflix
-1511417,netflix
 1511549,prime
 1511625,movistar
 1511791,filmin
@@ -41365,10 +40757,8 @@ tmdb_id,platform
 1511791,rtve
 1511934,filmin
 1511934,prime
-1512084,netflix
 1512111,prime
 1512493,netflix
-1512637,netflix
 1513017,movistar
 1513031,movistar
 1513538,hbomax
@@ -41378,14 +40768,12 @@ tmdb_id,platform
 1513852,disney
 1514535,filmin
 1514648,filmin
-1514781,netflix
 1514847,filmin
 1514847,movistar
 1514852,movistar
 1514863,netflix
 1515395,disney
 1515527,disney
-1515692,netflix
 1515729,netflix
 1515771,prime
 1516025,disney
@@ -41410,8 +40798,6 @@ tmdb_id,platform
 1517206,mubi
 1517212,netflix
 1517316,filmin
-1517316,netflix
-1517426,netflix
 1517468,atresplayer
 1517514,filmin
 1517700,hbomax
@@ -41429,7 +40815,6 @@ tmdb_id,platform
 1518254,prime
 1518514,filmin
 1518673,filmin
-1518812,netflix
 1519002,hbomax
 1519002,movistar
 1519084,prime
@@ -41453,7 +40838,6 @@ tmdb_id,platform
 1522316,movistar
 1522377,prime
 1522407,filmin
-1522496,netflix
 1522545,prime
 1522689,netflix
 1522726,filmin
@@ -41461,7 +40845,6 @@ tmdb_id,platform
 1523071,prime
 1523114,filmin
 1523205,filmin
-1523377,netflix
 1523910,hbomax
 1523911,hbomax
 1523911,movistar
@@ -41470,8 +40853,6 @@ tmdb_id,platform
 1524451,prime
 1525009,filmin
 1525091,netflix
-1525446,netflix
-1525484,netflix
 1525499,netflix
 1525507,prime
 1525682,filmin
@@ -41490,9 +40871,7 @@ tmdb_id,platform
 1528440,prime
 1528501,prime
 1528509,movistar
-1528577,netflix
 1528592,prime
-1528803,netflix
 1528888,movistar
 1529142,filmin
 1529169,disney
@@ -41513,18 +40892,12 @@ tmdb_id,platform
 1531626,disney
 1531747,hbomax
 1531922,filmin
-1531924,netflix
 1531953,filmin
-1532091,netflix
 1532217,prime
 1532444,prime
-1532602,netflix
-1532787,netflix
 1532795,netflix
 1533028,disney
-1533028,netflix
 1533029,netflix
-1533456,netflix
 1533898,netflix
 1534291,netflix
 1534331,prime
@@ -41535,9 +40908,7 @@ tmdb_id,platform
 1535077,movistar
 1535130,netflix
 1535290,prime
-1535377,netflix
 1535385,netflix
-1535392,netflix
 1535470,movistar
 1535583,movistar
 1535616,prime
@@ -41545,7 +40916,6 @@ tmdb_id,platform
 1535838,prime
 1535999,movistar
 1536191,disney
-1536232,netflix
 1536471,movistar
 1536559,netflix
 1536673,filmin
@@ -41577,7 +40947,6 @@ tmdb_id,platform
 1541477,netflix
 1541827,disney
 1541936,filmin
-1542352,netflix
 1542396,prime
 1542685,movistar
 1543036,movistar
@@ -41587,20 +40956,16 @@ tmdb_id,platform
 1543542,skyshowtime
 1543902,filmin
 1544567,disney
-1544567,netflix
 1544623,netflix
-1544847,netflix
 1544991,prime
 1545379,movistar
 1545504,prime
-1545690,netflix
 1545890,filmin
 1545923,movistar
 1546933,netflix
 1547024,hbomax
 1547024,movistar
 1547050,netflix
-1547056,netflix
 1547078,prime
 1547456,movistar
 1547527,disney
@@ -41640,7 +41005,6 @@ tmdb_id,platform
 1551025,netflix
 1551194,netflix
 1551205,movistar
-1551336,netflix
 1551500,movistar
 1552027,hbomax
 1552027,movistar
@@ -41663,14 +41027,12 @@ tmdb_id,platform
 1554491,movistar
 1554957,filmin
 1554957,prime
-1555112,netflix
 1555116,prime
 1555160,netflix
 1555245,movistar
 1555301,movistar
 1555577,flixole
 1555577,movistar
-1556160,netflix
 1556338,filmin
 1556398,netflix
 1556534,filmin
@@ -41694,7 +41056,6 @@ tmdb_id,platform
 1558796,disney
 1559301,prime
 1559456,prime
-1559491,netflix
 1559493,prime
 1559572,netflix
 1559613,netflix
@@ -41703,9 +41064,6 @@ tmdb_id,platform
 1559776,hbomax
 1559776,movistar
 1559980,netflix
-1560148,netflix
-1560166,netflix
-1560168,netflix
 1560229,hbomax
 1560229,movistar
 1560230,prime
@@ -41782,15 +41140,12 @@ tmdb_id,platform
 1572870,movistar
 1573688,hbomax
 1573688,movistar
-1573773,netflix
 1573869,prime
 1573981,movistar
 1574164,filmin
 1574600,filmin
-1574961,netflix
 1575190,disney
 1575192,filmin
-1575207,netflix
 1575284,movistar
 1575337,netflix
 1575666,movistar
@@ -41798,13 +41153,11 @@ tmdb_id,platform
 1575732,prime
 1576166,netflix
 1576287,netflix
-1576369,netflix
 1576382,movistar
 1576588,movistar
 1576748,filmin
 1577457,movistar
 1577498,movistar
-1578079,netflix
 1578324,disney
 1578631,netflix
 1579471,filmin
@@ -41819,10 +41172,8 @@ tmdb_id,platform
 1581099,netflix
 1581729,netflix
 1581746,movistar
-1581787,netflix
 1581793,filmin
 1582626,netflix
-1582770,netflix
 1583382,hbomax
 1583382,movistar
 1583500,netflix
@@ -41852,9 +41203,7 @@ tmdb_id,platform
 1589248,netflix
 1589463,filmin
 1589891,netflix
-1589905,netflix
 1590268,prime
-1590718,netflix
 1590775,prime
 1590782,prime
 1591193,prime
@@ -41870,7 +41219,6 @@ tmdb_id,platform
 1592773,prime
 1592838,disney
 1592956,filmin
-1593350,netflix
 1593419,netflix
 1593732,filmin
 1593980,disney
@@ -41886,8 +41234,6 @@ tmdb_id,platform
 1595481,netflix
 1595507,netflix
 1595852,prime
-1595885,netflix
-1596008,netflix
 1596046,movistar
 1596169,filmin
 1596266,hbomax
@@ -41915,9 +41261,9 @@ tmdb_id,platform
 1599721,prime
 1599981,movistar
 1599981,skyshowtime
-1600338,netflix
 1600502,movistar
 1600517,prime
+1600769,netflix
 1600939,filmin
 1600939,movistar
 1601000,hbomax
@@ -41933,14 +41279,12 @@ tmdb_id,platform
 1602149,filmin
 1602420,disney
 1602705,netflix
-1603423,netflix
 1603750,prime
 1603935,movistar
 1604290,prime
 1604628,movistar
 1604647,disney
 1606362,movistar
-1606527,netflix
 1607046,filmin
 1607592,filmin
 1607748,prime
@@ -41956,13 +41300,13 @@ tmdb_id,platform
 1610538,movistar
 1610820,disney
 1610820,movistar
+1610866,netflix
 1611213,movistar
 1611398,atresplayer
 1611487,netflix
 1611767,prime
 1611789,movistar
 1612423,movistar
-1613035,netflix
 1613335,netflix
 1613344,hbomax
 1613544,movistar
@@ -42006,19 +41350,13 @@ tmdb_id,platform
 1623256,netflix
 1624044,filmin
 1624363,movistar
-1624564,netflix
 1624613,netflix
 1625086,movistar
-1626170,netflix
 1626188,prime
-1626603,netflix
 1627217,prime
 1627382,prime
-1627604,netflix
 1627922,hbomax
 1627937,movistar
-1627991,netflix
-1627995,netflix
 1628116,netflix
 1628123,netflix
 1628295,movistar
@@ -42030,7 +41368,7 @@ tmdb_id,platform
 1629952,flixole
 1629952,movistar
 1630155,filmin
-1630264,netflix
+1630201,netflix
 1630298,movistar
 1630409,netflix
 1630420,netflix
@@ -42060,7 +41398,6 @@ tmdb_id,platform
 1633170,prime
 1633263,netflix
 1633264,netflix
-1633410,netflix
 1634140,filmin
 1634140,movistar
 1634617,prime
@@ -42071,7 +41408,6 @@ tmdb_id,platform
 1635276,netflix
 1635521,prime
 1635607,movistar
-1636593,netflix
 1636918,netflix
 1637137,prime
 1637319,disney
@@ -42083,7 +41419,6 @@ tmdb_id,platform
 1640697,hbomax
 1640697,movistar
 1641629,prime
-1641817,netflix
 1641961,netflix
 1641962,netflix
 1641965,netflix
@@ -42109,7 +41444,6 @@ tmdb_id,platform
 1648678,disney
 1648690,prime
 1648969,prime
-1649249,netflix
 1649758,prime
 1649883,prime
 1649887,netflix
@@ -42117,7 +41451,6 @@ tmdb_id,platform
 1649958,prime
 1650379,filmin
 1650814,movistar
-1651176,netflix
 1651177,movistar
 1651214,movistar
 1651233,netflix
@@ -42128,7 +41461,6 @@ tmdb_id,platform
 1653408,movistar
 1653671,prime
 1653996,prime
-1654069,netflix
 1654223,hbomax
 1654223,movistar
 1654363,prime
@@ -42169,7 +41501,6 @@ tmdb_id,platform
 1660533,netflix
 1660612,netflix
 1660825,movistar
-1660940,netflix
 1661439,netflix
 1661911,filmin
 1662317,netflix
@@ -42197,11 +41528,8 @@ tmdb_id,platform
 1668364,netflix
 1668538,prime
 1668929,atresplayer
-1669281,netflix
 1669992,filmin
-1671507,netflix
 1671548,movistar
-1672708,netflix
 1674087,hbomax
 1674087,movistar
 1674241,disney
@@ -42212,7 +41540,6 @@ tmdb_id,platform
 1675032,movistar
 1675177,netflix
 1676963,movistar
-1677118,netflix
 1677550,netflix
 1677574,netflix
 1678391,filmin
@@ -42231,11 +41558,9 @@ tmdb_id,platform
 1684244,netflix
 1684246,netflix
 1685570,filmin
-1685882,netflix
 1686178,movistar
 1686178,skyshowtime
 1686326,netflix
-1686999,netflix
 1687455,prime
 1688180,movistar
 1688575,prime
@@ -42243,18 +41568,15 @@ tmdb_id,platform
 1688804,netflix
 1690880,filmin
 1692417,prime
-1692419,netflix
 1692422,disney
 1692530,hbomax
 1692530,movistar
-1692757,netflix
 1693002,netflix
 1693201,netflix
 1694700,filmin
 1695225,disney
 1696242,filmin
 1697735,prime
-1698418,netflix
 1698437,prime
 1698575,appletv
 1698649,filmin
@@ -42275,7 +41597,6 @@ tmdb_id,platform
 1702450,prime
 1702575,mubi
 1702900,disney
-1702960,netflix
 1703103,prime
 1703421,prime
 1703603,disney
@@ -42285,9 +41606,7 @@ tmdb_id,platform
 1703928,rtve
 1704421,prime
 1704846,netflix
-1705390,netflix
 1706110,hbomax
-1706128,netflix
 1706132,prime
 1706135,prime
 1706952,movistar
@@ -42297,7 +41616,6 @@ tmdb_id,platform
 1707544,disney
 1708016,movistar
 1708016,prime
-1709391,netflix
 1709398,prime
 1710008,netflix
 1710103,rtve
@@ -42318,22 +41636,18 @@ tmdb_id,platform
 1715686,disney
 1715818,disney
 1716060,prime
-1716365,netflix
 1716370,mubi
 1716513,disney
 1716604,disney
 1717197,disney
 1717774,hbomax
-1717809,netflix
 1718300,prime
 1718405,prime
 1719580,prime
 1719802,movistar
 1719894,prime
-1720215,netflix
 1720280,prime
 1720289,prime
-1720716,netflix
 1720882,movistar
 1721287,prime
 1721329,prime
@@ -42346,7 +41660,6 @@ tmdb_id,platform
 1723068,disney
 1723460,netflix
 1723513,movistar
-1723570,netflix
 1724264,movistar
 1724356,filmin
 1724711,prime
@@ -42356,17 +41669,14 @@ tmdb_id,platform
 1726929,filmin
 1726943,movistar
 1727147,prime
-1727563,netflix
 1727734,prime
 1728056,netflix
 1728113,disney
 1728949,prime
 1728954,disney
 1729399,prime
-1730262,netflix
 1730288,prime
 1730324,netflix
-1730388,netflix
 1730999,prime
 1731053,prime
 1731494,skyshowtime
@@ -42379,11 +41689,8 @@ tmdb_id,platform
 1733049,filmin
 1734379,prime
 1736062,disney
-1736415,netflix
 1736916,netflix
 1737035,hbomax
-1737129,netflix
-1738070,netflix
 1738843,hbomax
 1738843,movistar
 1739186,netflix
@@ -42392,8 +41699,6 @@ tmdb_id,platform
 1739632,hbomax
 1739632,movistar
 1739960,movistar
-1740313,netflix
-1740614,netflix
 1740877,netflix
 1741201,netflix
 1741575,prime
@@ -42401,12 +41706,12 @@ tmdb_id,platform
 1742417,skyshowtime
 1743237,prime
 1744393,atresplayer
+1744462,netflix
 1744720,movistar
 1744876,netflix
 1745742,prime
 1747707,filmin
 1748134,prime
-1749166,netflix
 1749704,movistar
 1750432,disney
 1750432,movistar
@@ -42425,7 +41730,6 @@ tmdb_id,platform
 1756286,disney
 1756307,netflix
 1756360,disney
-1756450,netflix
 1756543,prime
 1757068,hbomax
 1757068,movistar
@@ -42435,7 +41739,6 @@ tmdb_id,platform
 1759395,filmin
 1759395,prime
 1760262,netflix
-1760311,netflix
 1760311,prime
 1760576,netflix
 1760604,movistar
@@ -42445,7 +41748,6 @@ tmdb_id,platform
 1763619,netflix
 1764131,hbomax
 1764131,movistar
-1764166,netflix
 1764193,prime
 1764916,prime
 1766609,prime
@@ -42463,11 +41765,9 @@ tmdb_id,platform
 1775802,prime
 1775866,prime
 1776531,disney
-1777082,netflix
 1778345,filmin
 1778793,filmin
 1780005,netflix
-1780359,netflix
 1780407,appletv
 1781653,disney
 1783629,netflix
@@ -42480,9 +41780,7 @@ tmdb_id,platform
 1788735,disney
 1789106,filmin
 1789549,netflix
-1789554,netflix
 1790935,netflix
-1791327,netflix
 1791638,hbomax
 1791730,netflix
 1794569,netflix
@@ -42502,7 +41800,6 @@ tmdb_id,platform
 1801852,appletv
 1801944,movistar
 1802058,disney
-1802464,netflix
 1802674,netflix
 1802703,netflix
 1804183,prime
@@ -42512,22 +41809,17 @@ tmdb_id,platform
 1805035,movistar
 1805035,rtve
 1805719,disney
-1805719,netflix
 1807080,prime
 1807090,prime
-1809199,netflix
 1809212,flixole
 1809212,movistar
-1809461,netflix
 1809919,disney
 1810533,prime
 1810558,prime
-1810711,netflix
 1810889,disney
 1811114,movistar
 1811599,netflix
 1811741,netflix
-1811964,netflix
 1812039,prime
 1812524,filmin
 1813355,movistar
@@ -42542,7 +41834,6 @@ tmdb_id,platform
 1816883,prime
 1817736,disney
 1817773,netflix
-1818957,netflix
 1819120,filmin
 1819518,disney
 1819926,flixole
@@ -42565,7 +41856,6 @@ tmdb_id,platform
 1825838,prime
 1826442,disney
 1827123,prime
-1827471,netflix
 1827764,disney
 1827801,movistar
 1829070,prime
@@ -42838,12 +42128,14 @@ tmdb_id,platform
 100002316,skyshowtime
 100002317,disney
 100002327,movistar
+100002328,netflix
 100002340,atresplayer
 100002345,disney
 100002352,prime
 100002355,disney
 100002384,movistar
 100002384,skyshowtime
+100002388,netflix
 100002409,movistar
 100002409,skyshowtime
 100002426,disney
@@ -42882,6 +42174,7 @@ tmdb_id,platform
 100002734,skyshowtime
 100002742,hbomax
 100002742,movistar
+100002777,netflix
 100002804,filmin
 100002808,hbomax
 100002808,movistar
@@ -43003,7 +42296,6 @@ tmdb_id,platform
 100004755,netflix
 100004784,disney
 100004802,filmin
-100004802,netflix
 100004802,prime
 100004860,movistar
 100004879,atresplayer
@@ -43091,7 +42383,6 @@ tmdb_id,platform
 100007869,movistar
 100007869,skyshowtime
 100007889,prime
-100007897,netflix
 100007897,prime
 100007897,rtve
 100007992,disney
@@ -43232,12 +42523,10 @@ tmdb_id,platform
 100016047,atresplayer
 100016047,filmin
 100016169,atresplayer
-100016281,netflix
 100016286,prime
 100016291,atresplayer
 100016305,atresplayer
 100016420,netflix
-100016542,netflix
 100016660,netflix
 100016673,prime
 100016684,atresplayer
@@ -43309,7 +42598,6 @@ tmdb_id,platform
 100020914,pluto
 100020941,atresplayer
 100021296,prime
-100021421,netflix
 100021510,disney
 100021631,atresplayer
 100021631,disney
@@ -43328,15 +42616,12 @@ tmdb_id,platform
 100023020,hbomax
 100023365,filmin
 100023365,prime
-100023974,netflix
 100024106,filmin
-100024154,netflix
 100024852,prime
 100025065,prime
 100025065,rtve
 100025181,hbomax
 100025181,movistar
-100025402,netflix
 100025547,pluto
 100025707,atresplayer
 100025707,disney
@@ -43345,7 +42630,6 @@ tmdb_id,platform
 100026101,netflix
 100026247,atresplayer
 100026247,prime
-100026329,netflix
 100026728,movistar
 100026738,atresplayer
 100027023,movistar
@@ -43357,7 +42641,6 @@ tmdb_id,platform
 100028861,atresplayer
 100029143,netflix
 100029173,hbomax
-100029451,netflix
 100029452,filmin
 100030072,netflix
 100030276,disney
@@ -43396,7 +42679,6 @@ tmdb_id,platform
 100031673,pluto
 100031724,netflix
 100031757,flixole
-100031816,netflix
 100031910,disney
 100031910,netflix
 100031911,netflix
@@ -43474,7 +42756,6 @@ tmdb_id,platform
 100034156,filmin
 100034166,netflix
 100034170,rtve
-100034186,netflix
 100034307,hbomax
 100034307,movistar
 100034307,netflix
@@ -43492,7 +42773,6 @@ tmdb_id,platform
 100034415,disney
 100034449,prime
 100034485,atresplayer
-100034485,netflix
 100034573,disney
 100034575,pluto
 100034594,hbomax
@@ -43533,7 +42813,6 @@ tmdb_id,platform
 100037183,filmin
 100037253,hbomax
 100037253,movistar
-100037336,netflix
 100037363,prime
 100037472,netflix
 100037606,hbomax
@@ -43645,7 +42924,6 @@ tmdb_id,platform
 100042035,netflix
 100042035,prime
 100042066,atresplayer
-100042145,netflix
 100042194,atresplayer
 100042194,filmin
 100042194,netflix
@@ -43732,9 +43010,7 @@ tmdb_id,platform
 100045783,prime
 100045790,netflix
 100045871,disney
-100045871,netflix
 100045871,prime
-100045923,netflix
 100046028,disney
 100046080,hbomax
 100046080,movistar
@@ -43750,7 +43026,6 @@ tmdb_id,platform
 100046262,disney
 100046262,rtve
 100046268,movistar
-100046296,netflix
 100046298,netflix
 100046298,prime
 100046316,movistar
@@ -43927,7 +43202,6 @@ tmdb_id,platform
 100058539,atresplayer
 100058559,hbomax
 100058559,movistar
-100058559,netflix
 100058606,atresplayer
 100058606,filmin
 100058704,hbomax
@@ -43970,7 +43244,6 @@ tmdb_id,platform
 100059215,netflix
 100059271,hbomax
 100059271,movistar
-100059321,netflix
 100059375,disney
 100059387,atresplayer
 100059387,disney
@@ -44050,10 +43323,8 @@ tmdb_id,platform
 100061068,skyshowtime
 100061120,disney
 100061123,movistar
-100061174,netflix
 100061175,hbomax
 100061175,movistar
-100061194,netflix
 100061222,netflix
 100061244,rtve
 100061258,atresplayer
@@ -44152,7 +43423,6 @@ tmdb_id,platform
 100062018,atresplayer
 100062018,prime
 100062046,disney
-100062057,netflix
 100062066,atresplayer
 100062075,prime
 100062084,rtve
@@ -44306,6 +43576,7 @@ tmdb_id,platform
 100063350,netflix
 100063351,netflix
 100063367,atresplayer
+100063367,netflix
 100063378,atresplayer
 100063378,prime
 100063398,disney
@@ -44413,6 +43684,7 @@ tmdb_id,platform
 100064903,atresplayer
 100064905,disney
 100064909,disney
+100064910,netflix
 100064921,movistar
 100064922,hbomax
 100064922,movistar
@@ -44491,7 +43763,6 @@ tmdb_id,platform
 100065579,disney
 100065663,atresplayer
 100065693,netflix
-100065701,netflix
 100065708,netflix
 100065708,prime
 100065733,hbomax
@@ -44506,6 +43777,7 @@ tmdb_id,platform
 100065817,hbomax
 100065817,movistar
 100065820,netflix
+100065824,netflix
 100065844,netflix
 100065852,disney
 100065856,netflix
@@ -44719,7 +43991,6 @@ tmdb_id,platform
 100068507,hbomax
 100068507,movistar
 100068539,prime
-100068545,netflix
 100068549,hbomax
 100068549,movistar
 100068577,prime
@@ -44733,6 +44004,7 @@ tmdb_id,platform
 100068716,disney
 100068737,prime
 100068738,prime
+100068799,netflix
 100068800,movistar
 100068814,netflix
 100068845,atresplayer
@@ -44788,7 +44060,6 @@ tmdb_id,platform
 100069493,rtve
 100069501,disney
 100069501,prime
-100069538,netflix
 100069544,hbomax
 100069544,movistar
 100069555,netflix
@@ -44830,7 +44101,6 @@ tmdb_id,platform
 100070249,movistar
 100070258,hbomax
 100070258,movistar
-100070274,netflix
 100070293,hbomax
 100070299,hbomax
 100070299,movistar
@@ -45053,6 +44323,7 @@ tmdb_id,platform
 100072965,movistar
 100073017,netflix
 100073021,netflix
+100073036,netflix
 100073061,netflix
 100073073,netflix
 100073107,hbomax
@@ -45119,6 +44390,7 @@ tmdb_id,platform
 100073925,skyshowtime
 100073929,hbomax
 100073929,movistar
+100073932,netflix
 100073987,prime
 100074013,atresplayer
 100074013,prime
@@ -45174,6 +44446,7 @@ tmdb_id,platform
 100074848,hbomax
 100074848,movistar
 100074851,netflix
+100074906,netflix
 100074908,hbomax
 100074939,netflix
 100075006,netflix
@@ -45190,7 +44463,6 @@ tmdb_id,platform
 100075219,disney
 100075219,movistar
 100075275,movistar
-100075293,netflix
 100075297,netflix
 100075334,hbomax
 100075358,prime
@@ -45295,21 +44567,18 @@ tmdb_id,platform
 100076903,netflix
 100076903,prime
 100076922,netflix
-100076925,netflix
 100076925,prime
 100076949,movistar
 100076954,netflix
 100076955,prime
 100076955,rtve
 100076981,rtve
-100077020,netflix
 100077061,netflix
 100077066,flixole
 100077066,movistar
 100077076,netflix
 100077111,flixole
 100077111,movistar
-100077124,netflix
 100077125,flixole
 100077125,movistar
 100077134,netflix
@@ -45367,7 +44636,6 @@ tmdb_id,platform
 100077740,atresplayer
 100077778,netflix
 100077791,netflix
-100077860,netflix
 100077860,prime
 100077939,prime
 100077974,hbomax
@@ -45406,7 +44674,6 @@ tmdb_id,platform
 100078385,netflix
 100078400,netflix
 100078412,netflix
-100078418,netflix
 100078434,netflix
 100078435,netflix
 100078471,netflix
@@ -45416,6 +44683,7 @@ tmdb_id,platform
 100078522,rtve
 100078568,rtve
 100078594,prime
+100078602,netflix
 100078627,movistar
 100078678,prime
 100078704,netflix
@@ -45441,6 +44709,7 @@ tmdb_id,platform
 100079053,rtve
 100079061,hbomax
 100079061,movistar
+100079063,netflix
 100079078,netflix
 100079082,prime
 100079082,rtve
@@ -45484,7 +44753,6 @@ tmdb_id,platform
 100079593,prime
 100079618,movistar
 100079618,skyshowtime
-100079622,netflix
 100079622,prime
 100079680,movistar
 100079680,netflix
@@ -45508,7 +44776,6 @@ tmdb_id,platform
 100079841,rtve
 100079864,hbomax
 100079864,movistar
-100079888,netflix
 100079888,rtve
 100079892,netflix
 100079902,flixole
@@ -45542,8 +44809,6 @@ tmdb_id,platform
 100080230,skyshowtime
 100080240,netflix
 100080241,netflix
-100080246,netflix
-100080247,netflix
 100080280,netflix
 100080307,netflix
 100080308,netflix
@@ -45558,10 +44823,10 @@ tmdb_id,platform
 100080384,atresplayer
 100080398,prime
 100080402,disney
-100080411,netflix
 100080418,rtve
 100080469,disney
 100080496,filmin
+100080496,netflix
 100080496,prime
 100080513,netflix
 100080568,movistar
@@ -45582,7 +44847,6 @@ tmdb_id,platform
 100080748,movistar
 100080748,skyshowtime
 100080752,appletv
-100080793,netflix
 100080795,netflix
 100080805,movistar
 100080805,skyshowtime
@@ -45602,6 +44866,7 @@ tmdb_id,platform
 100081090,atresplayer
 100081127,disney
 100081131,disney
+100081133,netflix
 100081145,netflix
 100081150,atresplayer
 100081165,rtve
@@ -45609,7 +44874,6 @@ tmdb_id,platform
 100081180,netflix
 100081187,hbomax
 100081187,movistar
-100081208,netflix
 100081260,prime
 100081266,netflix
 100081271,prime
@@ -45662,11 +44926,9 @@ tmdb_id,platform
 100081807,movistar
 100081807,skyshowtime
 100081823,atresplayer
-100081852,netflix
 100081853,atresplayer
 100081896,prime
 100081902,netflix
-100081913,netflix
 100081913,rtve
 100081921,hbomax
 100081921,movistar
@@ -45724,6 +44986,7 @@ tmdb_id,platform
 100082656,netflix
 100082679,disney
 100082679,filmin
+100082684,netflix
 100082689,rtve
 100082700,netflix
 100082707,disney
@@ -45807,7 +45070,6 @@ tmdb_id,platform
 100083659,netflix
 100083673,netflix
 100083685,movistar
-100083689,netflix
 100083723,netflix
 100083799,filmin
 100083851,hbomax
@@ -45845,7 +45107,6 @@ tmdb_id,platform
 100084314,prime
 100084387,disney
 100084443,prime
-100084451,netflix
 100084452,netflix
 100084469,netflix
 100084550,disney
@@ -46058,6 +45319,7 @@ tmdb_id,platform
 100087604,movistar
 100087611,netflix
 100087689,netflix
+100087712,netflix
 100087731,netflix
 100087739,netflix
 100087756,pluto
@@ -46074,7 +45336,6 @@ tmdb_id,platform
 100087826,netflix
 100087832,netflix
 100087846,netflix
-100087848,netflix
 100087859,hbomax
 100087859,movistar
 100087917,appletv
@@ -46175,7 +45436,6 @@ tmdb_id,platform
 100089456,hbomax
 100089456,movistar
 100089504,netflix
-100089505,netflix
 100089516,hbomax
 100089545,netflix
 100089557,netflix
@@ -46263,7 +45523,6 @@ tmdb_id,platform
 100090721,netflix
 100090725,netflix
 100090755,netflix
-100090761,netflix
 100090766,netflix
 100090789,atresplayer
 100090790,rtve
@@ -46299,7 +45558,6 @@ tmdb_id,platform
 100091063,movistar
 100091065,netflix
 100091084,prime
-100091089,netflix
 100091134,flixole
 100091134,movistar
 100091134,rtve
@@ -46314,7 +45572,6 @@ tmdb_id,platform
 100091241,atresplayer
 100091249,appletv
 100091252,netflix
-100091264,netflix
 100091267,movistar
 100091275,netflix
 100091278,disney
@@ -46342,7 +45599,6 @@ tmdb_id,platform
 100091621,prime
 100091656,netflix
 100091699,netflix
-100091701,netflix
 100091702,hbomax
 100091702,movistar
 100091724,netflix
@@ -46461,7 +45717,6 @@ tmdb_id,platform
 100093520,appletv
 100093522,atresplayer
 100093522,netflix
-100093544,netflix
 100093588,hbomax
 100093588,movistar
 100093593,prime
@@ -46500,14 +45755,12 @@ tmdb_id,platform
 100093989,rtve
 100094000,movistar
 100094028,netflix
-100094107,netflix
 100094150,netflix
 100094154,netflix
 100094156,netflix
 100094159,disney
 100094167,prime
 100094211,movistar
-100094225,netflix
 100094244,netflix
 100094245,appletv
 100094252,netflix
@@ -46623,7 +45876,6 @@ tmdb_id,platform
 100095479,netflix
 100095479,prime
 100095480,appletv
-100095484,netflix
 100095555,prime
 100095556,prime
 100095557,prime
@@ -46690,7 +45942,6 @@ tmdb_id,platform
 100096208,netflix
 100096213,hbomax
 100096213,movistar
-100096218,netflix
 100096230,rtve
 100096237,hbomax
 100096237,movistar
@@ -46736,7 +45987,6 @@ tmdb_id,platform
 100096870,netflix
 100096954,prime
 100096989,netflix
-100096997,netflix
 100097009,netflix
 100097053,rtve
 100097056,rtve
@@ -46790,6 +46040,7 @@ tmdb_id,platform
 100097951,skyshowtime
 100097959,hbomax
 100097959,movistar
+100097959,netflix
 100097970,netflix
 100098028,prime
 100098033,netflix
@@ -46821,7 +46072,6 @@ tmdb_id,platform
 100098730,appletv
 100098734,prime
 100098735,netflix
-100098755,netflix
 100098756,atresplayer
 100098762,netflix
 100098772,netflix
@@ -46908,6 +46158,7 @@ tmdb_id,platform
 100099826,prime
 100099858,hbomax
 100099858,movistar
+100099864,netflix
 100099935,netflix
 100099954,netflix
 100099966,netflix
@@ -46955,7 +46206,6 @@ tmdb_id,platform
 100100729,netflix
 100100731,prime
 100100738,atresplayer
-100100746,netflix
 100100757,netflix
 100100762,prime
 100100802,disney
@@ -47009,6 +46259,7 @@ tmdb_id,platform
 100101786,rtve
 100101799,atresplayer
 100101829,atresplayer
+100101829,netflix
 100101836,netflix
 100101881,prime
 100101918,netflix
@@ -47055,7 +46306,6 @@ tmdb_id,platform
 100102534,movistar
 100102540,appletv
 100102562,disney
-100102562,netflix
 100102562,prime
 100102619,hbomax
 100102619,movistar
@@ -47118,6 +46368,7 @@ tmdb_id,platform
 100103571,rtve
 100103649,disney
 100103659,netflix
+100103676,netflix
 100103727,netflix
 100103742,hbomax
 100103759,netflix
@@ -47160,8 +46411,10 @@ tmdb_id,platform
 100104555,netflix
 100104563,hbomax
 100104563,movistar
+100104584,netflix
 100104669,netflix
 100104699,netflix
+100104705,netflix
 100104711,netflix
 100104819,prime
 100104828,rtve
@@ -47185,7 +46438,6 @@ tmdb_id,platform
 100105009,disney
 100105012,rtve
 100105013,rtve
-100105029,netflix
 100105041,prime
 100105088,rtve
 100105125,netflix
@@ -47256,7 +46508,6 @@ tmdb_id,platform
 100106359,netflix
 100106372,atresplayer
 100106372,prime
-100106373,netflix
 100106379,prime
 100106388,appletv
 100106393,movistar
@@ -47352,7 +46603,6 @@ tmdb_id,platform
 100108443,prime
 100108443,rtve
 100108545,netflix
-100108579,netflix
 100108664,appletv
 100108824,netflix
 100108867,filmin
@@ -47369,7 +46619,6 @@ tmdb_id,platform
 100109470,atresplayer
 100109476,hbomax
 100109476,movistar
-100109480,netflix
 100109588,filmin
 100109607,netflix
 100109611,hbomax
@@ -47470,7 +46719,6 @@ tmdb_id,platform
 100111625,netflix
 100111665,hbomax
 100111665,movistar
-100111726,netflix
 100111743,netflix
 100111761,netflix
 100111785,atresplayer
@@ -47547,7 +46795,6 @@ tmdb_id,platform
 100112869,netflix
 100112917,netflix
 100112922,prime
-100112933,netflix
 100112945,disney
 100112966,hbomax
 100112966,movistar
@@ -47568,12 +46815,10 @@ tmdb_id,platform
 100113304,filmin
 100113304,hbomax
 100113304,movistar
-100113304,netflix
 100113304,prime
 100113305,disney
 100113305,hbomax
 100113305,movistar
-100113305,netflix
 100113305,prime
 100113305,rtve
 100113310,prime
@@ -47677,7 +46922,6 @@ tmdb_id,platform
 100115036,disney
 100115064,hbomax
 100115064,movistar
-100115085,netflix
 100115200,movistar
 100115200,skyshowtime
 100115304,disney
@@ -47694,6 +46938,7 @@ tmdb_id,platform
 100115515,movistar
 100115521,atresplayer
 100115521,netflix
+100115549,netflix
 100115555,netflix
 100115567,atresplayer
 100115567,netflix
@@ -47704,6 +46949,7 @@ tmdb_id,platform
 100115641,disney
 100115756,netflix
 100115771,prime
+100115785,netflix
 100115857,netflix
 100115915,hbomax
 100115915,movistar
@@ -47776,11 +47022,9 @@ tmdb_id,platform
 100117648,prime
 100117656,netflix
 100117678,netflix
-100117682,netflix
 100117709,disney
 100117821,appletv
 100117830,netflix
-100117840,netflix
 100117864,prime
 100117909,hbomax
 100117909,movistar
@@ -47815,7 +47059,6 @@ tmdb_id,platform
 100118443,netflix
 100118457,atresplayer
 100118477,disney
-100118479,netflix
 100118526,atresplayer
 100118534,appletv
 100118536,appletv
@@ -47899,7 +47142,6 @@ tmdb_id,platform
 100120175,movistar
 100120191,rtve
 100120241,netflix
-100120263,netflix
 100120349,movistar
 100120349,skyshowtime
 100120367,movistar
@@ -47911,7 +47153,6 @@ tmdb_id,platform
 100120582,netflix
 100120587,netflix
 100120626,prime
-100120717,netflix
 100120822,atresplayer
 100120849,netflix
 100120904,prime
@@ -47929,7 +47170,6 @@ tmdb_id,platform
 100121183,disney
 100121241,netflix
 100121323,pluto
-100121340,netflix
 100121424,netflix
 100121435,atresplayer
 100121459,prime
@@ -48027,7 +47267,6 @@ tmdb_id,platform
 100124045,atresplayer
 100124067,hbomax
 100124067,movistar
-100124084,netflix
 100124101,hbomax
 100124101,movistar
 100124101,skyshowtime
@@ -48098,7 +47337,6 @@ tmdb_id,platform
 100125481,prime
 100125532,filmin
 100125543,rtve
-100125574,netflix
 100125618,hbomax
 100125618,movistar
 100125629,netflix
@@ -48132,7 +47370,6 @@ tmdb_id,platform
 100126039,prime
 100126155,atresplayer
 100126155,filmin
-100126155,netflix
 100126155,prime
 100126164,disney
 100126167,movistar
@@ -48160,7 +47397,6 @@ tmdb_id,platform
 100126526,netflix
 100126528,netflix
 100126531,netflix
-100126647,netflix
 100126660,movistar
 100126679,prime
 100126698,netflix
@@ -48186,7 +47422,6 @@ tmdb_id,platform
 100127235,appletv
 100127289,netflix
 100127305,netflix
-100127325,netflix
 100127366,netflix
 100127372,netflix
 100127387,filmin
@@ -48300,8 +47535,8 @@ tmdb_id,platform
 100128500,netflix
 100128613,movistar
 100128641,netflix
-100128663,netflix
 100128676,prime
+100128701,netflix
 100128718,rtve
 100128794,atresplayer
 100128839,hbomax
@@ -48321,12 +47556,12 @@ tmdb_id,platform
 100129141,netflix
 100129153,prime
 100129206,netflix
+100129236,netflix
 100129398,hbomax
 100129398,movistar
 100129418,netflix
 100129429,hbomax
 100129429,movistar
-100129458,netflix
 100129475,netflix
 100129478,netflix
 100129490,hbomax
@@ -48571,7 +47806,6 @@ tmdb_id,platform
 100135251,hbomax
 100135251,movistar
 100135325,prime
-100135340,netflix
 100135373,hbomax
 100135373,movistar
 100135375,hbomax
@@ -48650,7 +47884,6 @@ tmdb_id,platform
 100136830,movistar
 100136855,hbomax
 100136855,movistar
-100136915,netflix
 100136919,movistar
 100136983,prime
 100136998,netflix
@@ -48761,7 +47994,6 @@ tmdb_id,platform
 100139509,movistar
 100139547,netflix
 100139566,netflix
-100139580,netflix
 100139686,netflix
 100139792,netflix
 100139798,netflix
@@ -48781,6 +48013,7 @@ tmdb_id,platform
 100152372,rtve
 100152401,hbomax
 100152401,movistar
+100152445,netflix
 100152483,prime
 100152511,netflix
 100152547,hbomax
@@ -48839,7 +48072,6 @@ tmdb_id,platform
 100153966,netflix
 100154010,disney
 100154084,prime
-100154170,netflix
 100154302,netflix
 100154353,movistar
 100154354,hbomax
@@ -48868,6 +48100,7 @@ tmdb_id,platform
 100155063,prime
 100155094,netflix
 100155098,prime
+100155099,netflix
 100155231,disney
 100155292,netflix
 100155421,netflix
@@ -48915,7 +48148,6 @@ tmdb_id,platform
 100156014,movistar
 100156029,movistar
 100156029,skyshowtime
-100156066,netflix
 100156066,rtve
 100156073,atresplayer
 100156077,netflix
@@ -49073,7 +48305,6 @@ tmdb_id,platform
 100158381,movistar
 100158396,netflix
 100158439,movistar
-100158511,netflix
 100158534,hbomax
 100158534,movistar
 100158596,hbomax
@@ -49254,7 +48485,6 @@ tmdb_id,platform
 100197459,appletv
 100197460,prime
 100197463,prime
-100197526,netflix
 100197543,prime
 100197565,disney
 100197588,netflix
@@ -49282,7 +48512,6 @@ tmdb_id,platform
 100198224,prime
 100198966,movistar
 100199001,netflix
-100199175,netflix
 100199318,appletv
 100199918,prime
 100199935,netflix
@@ -49314,7 +48543,6 @@ tmdb_id,platform
 100201088,prime
 100201089,prime
 100201105,netflix
-100201110,netflix
 100201123,hbomax
 100201123,movistar
 100201124,netflix
@@ -49435,7 +48663,6 @@ tmdb_id,platform
 100203251,movistar
 100203254,atresplayer
 100203280,netflix
-100203281,netflix
 100203282,hbomax
 100203282,movistar
 100203366,movistar
@@ -49475,10 +48702,8 @@ tmdb_id,platform
 100204024,movistar
 100204024,skyshowtime
 100204027,netflix
-100204062,netflix
 100204082,netflix
 100204087,appletv
-100204091,netflix
 100204098,disney
 100204129,netflix
 100204135,disney
@@ -49515,7 +48740,6 @@ tmdb_id,platform
 100204580,disney
 100204591,disney
 100204592,disney
-100204617,netflix
 100204635,netflix
 100204667,disney
 100204684,netflix
@@ -49567,6 +48791,7 @@ tmdb_id,platform
 100205657,netflix
 100205715,prime
 100205722,netflix
+100205783,netflix
 100205788,netflix
 100205793,netflix
 100205798,netflix
@@ -49597,7 +48822,6 @@ tmdb_id,platform
 100206637,prime
 100206686,netflix
 100206709,netflix
-100206791,netflix
 100206828,hbomax
 100206828,movistar
 100206829,hbomax
@@ -49633,6 +48857,7 @@ tmdb_id,platform
 100207484,movistar
 100207512,netflix
 100207540,prime
+100207567,netflix
 100207639,appletv
 100207642,netflix
 100207704,netflix
@@ -49648,6 +48873,7 @@ tmdb_id,platform
 100207836,movistar
 100207841,netflix
 100207878,netflix
+100207924,netflix
 100207941,netflix
 100207992,hbomax
 100207992,movistar
@@ -49711,6 +48937,7 @@ tmdb_id,platform
 100209278,movistar
 100209332,netflix
 100209367,hbomax
+100209390,netflix
 100209407,netflix
 100209459,netflix
 100209479,filmin
@@ -49765,7 +48992,6 @@ tmdb_id,platform
 100210475,hbomax
 100210475,movistar
 100210481,movistar
-100210529,netflix
 100210532,netflix
 100210586,prime
 100210591,movistar
@@ -49799,8 +49025,6 @@ tmdb_id,platform
 100210942,netflix
 100210945,netflix
 100210946,netflix
-100210955,netflix
-100210971,netflix
 100211039,netflix
 100211043,movistar
 100211051,netflix
@@ -49810,7 +49034,6 @@ tmdb_id,platform
 100211104,netflix
 100211116,netflix
 100211159,filmin
-100211177,netflix
 100211180,movistar
 100211180,skyshowtime
 100211192,prime
@@ -49828,7 +49051,6 @@ tmdb_id,platform
 100211494,filmin
 100211564,netflix
 100211624,movistar
-100211638,netflix
 100211642,netflix
 100211655,filmin
 100211664,netflix
@@ -49857,7 +49079,6 @@ tmdb_id,platform
 100212333,skyshowtime
 100212350,prime
 100212353,prime
-100212446,netflix
 100212446,rtve
 100212462,movistar
 100212462,skyshowtime
@@ -49879,6 +49100,7 @@ tmdb_id,platform
 100212818,netflix
 100212869,netflix
 100212870,netflix
+100212907,netflix
 100212907,rtve
 100212915,disney
 100212921,netflix
@@ -49893,6 +49115,7 @@ tmdb_id,platform
 100213104,prime
 100213113,movistar
 100213134,netflix
+100213180,netflix
 100213193,netflix
 100213241,netflix
 100213249,prime
@@ -49980,7 +49203,6 @@ tmdb_id,platform
 100214719,movistar
 100214787,disney
 100214836,prime
-100214837,netflix
 100214875,movistar
 100214875,rtve
 100214875,skyshowtime
@@ -49994,11 +49216,11 @@ tmdb_id,platform
 100214999,netflix
 100215001,netflix
 100215048,prime
-100215052,netflix
 100215069,prime
 100215072,disney
 100215091,netflix
 100215092,netflix
+100215096,netflix
 100215098,hbomax
 100215098,movistar
 100215117,netflix
@@ -50034,7 +49256,6 @@ tmdb_id,platform
 100215871,netflix
 100215874,netflix
 100215875,netflix
-100215912,netflix
 100215942,rtve
 100215949,hbomax
 100215949,movistar
@@ -50095,7 +49316,6 @@ tmdb_id,platform
 100216947,rtve
 100216985,netflix
 100217011,movistar
-100217011,netflix
 100217011,skyshowtime
 100217015,hbomax
 100217015,movistar
@@ -50126,10 +49346,8 @@ tmdb_id,platform
 100217710,netflix
 100217745,prime
 100217825,prime
-100217837,netflix
 100217838,netflix
 100217858,netflix
-100217886,netflix
 100217897,movistar
 100217925,filmin
 100217945,netflix
@@ -50279,6 +49497,7 @@ tmdb_id,platform
 100220116,prime
 100220139,atresplayer
 100220139,prime
+100220150,netflix
 100220167,filmin
 100220199,netflix
 100220229,netflix
@@ -50367,6 +49586,7 @@ tmdb_id,platform
 100221919,movistar
 100221924,hbomax
 100221958,atresplayer
+100222017,netflix
 100222023,prime
 100222024,netflix
 100222028,filmin
@@ -50415,7 +49635,6 @@ tmdb_id,platform
 100223121,netflix
 100223169,disney
 100223181,disney
-100223217,netflix
 100223217,prime
 100223237,hbomax
 100223237,movistar
@@ -50445,7 +49664,6 @@ tmdb_id,platform
 100223599,disney
 100223601,netflix
 100223608,prime
-100223619,netflix
 100223663,netflix
 100223666,netflix
 100223668,netflix
@@ -50565,7 +49783,6 @@ tmdb_id,platform
 100225823,prime
 100225823,rtve
 100225823,skyshowtime
-100225830,netflix
 100225864,prime
 100225866,hbomax
 100225866,movistar
@@ -50628,7 +49845,6 @@ tmdb_id,platform
 100226878,prime
 100226907,netflix
 100226917,movistar
-100226938,netflix
 100226965,prime
 100226994,movistar
 100226994,skyshowtime
@@ -50659,7 +49875,6 @@ tmdb_id,platform
 100227847,hbomax
 100227847,movistar
 100227854,movistar
-100227859,netflix
 100227890,netflix
 100227950,prime
 100227971,hbomax
@@ -50698,7 +49913,6 @@ tmdb_id,platform
 100228674,disney
 100228676,prime
 100228676,rtve
-100228686,netflix
 100228689,netflix
 100228701,netflix
 100228721,disney
@@ -50726,6 +49940,7 @@ tmdb_id,platform
 100229180,prime
 100229182,prime
 100229183,prime
+100229193,netflix
 100229221,netflix
 100229236,disney
 100229277,netflix
@@ -50759,7 +49974,6 @@ tmdb_id,platform
 100229926,movistar
 100229928,rtve
 100229940,atresplayer
-100229942,netflix
 100229958,netflix
 100229962,netflix
 100229967,movistar
@@ -50790,7 +50004,6 @@ tmdb_id,platform
 100230505,prime
 100230507,prime
 100230585,movistar
-100230587,netflix
 100230660,disney
 100230716,netflix
 100230718,atresplayer
@@ -50825,14 +50038,12 @@ tmdb_id,platform
 100231148,atresplayer
 100231191,movistar
 100231280,prime
-100231297,netflix
 100231301,disney
 100231311,disney
 100231319,appletv
 100231331,netflix
 100231377,atresplayer
 100231380,netflix
-100231382,netflix
 100231394,movistar
 100231394,skyshowtime
 100231396,hbomax
@@ -50851,7 +50062,6 @@ tmdb_id,platform
 100231610,movistar
 100231610,skyshowtime
 100231612,prime
-100231670,netflix
 100231677,netflix
 100231681,netflix
 100231715,atresplayer
@@ -50895,13 +50105,13 @@ tmdb_id,platform
 100232869,disney
 100232869,movistar
 100232877,filmin
-100232944,netflix
 100232988,netflix
 100233051,netflix
 100233059,prime
 100233060,netflix
 100233064,netflix
 100233079,netflix
+100233194,netflix
 100233205,netflix
 100233228,prime
 100233232,netflix
@@ -50917,7 +50127,6 @@ tmdb_id,platform
 100233363,disney
 100233421,prime
 100233446,disney
-100233452,netflix
 100233472,prime
 100233531,prime
 100233533,hbomax
@@ -50962,7 +50171,6 @@ tmdb_id,platform
 100234366,atresplayer
 100234377,movistar
 100234377,skyshowtime
-100234423,netflix
 100234455,prime
 100234472,atresplayer
 100234520,prime
@@ -50970,11 +50178,9 @@ tmdb_id,platform
 100234586,netflix
 100234619,movistar
 100234619,rtve
-100234630,netflix
 100234674,netflix
 100234721,netflix
 100234729,netflix
-100234765,netflix
 100234790,prime
 100234800,appletv
 100234894,movistar
@@ -51029,7 +50235,6 @@ tmdb_id,platform
 100236299,filmin
 100236327,prime
 100236330,disney
-100236340,netflix
 100236364,hbomax
 100236364,movistar
 100236385,netflix
@@ -51122,6 +50327,7 @@ tmdb_id,platform
 100238339,movistar
 100238346,rtve
 100238347,prime
+100238419,netflix
 100238458,netflix
 100238480,movistar
 100238557,netflix
@@ -51129,7 +50335,6 @@ tmdb_id,platform
 100238581,netflix
 100238693,prime
 100238755,netflix
-100238781,netflix
 100238841,hbomax
 100238841,movistar
 100238843,disney
@@ -51175,8 +50380,8 @@ tmdb_id,platform
 100239857,filmin
 100239946,movistar
 100239966,netflix
-100239967,netflix
 100239989,prime
+100240038,netflix
 100240062,hbomax
 100240062,movistar
 100240064,hbomax
@@ -51352,13 +50557,12 @@ tmdb_id,platform
 100242945,hbomax
 100242945,movistar
 100242977,netflix
-100242989,netflix
+100242983,netflix
 100243088,movistar
 100243140,filmin
 100243140,prime
 100243149,netflix
 100243165,prime
-100243182,netflix
 100243200,netflix
 100243202,netflix
 100243217,movistar
@@ -51430,7 +50634,6 @@ tmdb_id,platform
 100244983,prime
 100245015,netflix
 100245026,disney
-100245047,netflix
 100245076,prime
 100245079,disney
 100245219,netflix
@@ -51475,7 +50678,6 @@ tmdb_id,platform
 100246072,disney
 100246148,movistar
 100246156,disney
-100246170,netflix
 100246178,netflix
 100246212,movistar
 100246246,netflix
@@ -51587,7 +50789,6 @@ tmdb_id,platform
 100248664,netflix
 100248664,prime
 100248664,rtve
-100248677,netflix
 100248716,netflix
 100248795,netflix
 100248830,appletv
@@ -51608,11 +50809,9 @@ tmdb_id,platform
 100249043,movistar
 100249046,netflix
 100249054,netflix
-100249088,netflix
 100249127,filmin
 100249252,filmin
 100249300,pluto
-100249307,netflix
 100249348,prime
 100249522,prime
 100249537,prime
@@ -51657,7 +50856,6 @@ tmdb_id,platform
 100250043,hbomax
 100250109,hbomax
 100250109,movistar
-100250132,netflix
 100250162,netflix
 100250178,netflix
 100250203,appletv
@@ -51723,7 +50921,6 @@ tmdb_id,platform
 100252097,rtve
 100252100,netflix
 100252107,appletv
-100252121,netflix
 100252125,netflix
 100252130,disney
 100252133,movistar
@@ -51765,7 +50962,6 @@ tmdb_id,platform
 100253254,hbomax
 100253254,movistar
 100253265,netflix
-100253270,netflix
 100253314,hbomax
 100253314,movistar
 100253321,prime
@@ -51786,7 +50982,6 @@ tmdb_id,platform
 100253635,netflix
 100253645,prime
 100253736,netflix
-100253741,netflix
 100253750,movistar
 100253750,skyshowtime
 100253760,disney
@@ -51804,7 +50999,6 @@ tmdb_id,platform
 100253941,skyshowtime
 100253960,netflix
 100253983,appletv
-100253985,netflix
 100253990,netflix
 100254010,disney
 100254010,movistar
@@ -51818,6 +51012,7 @@ tmdb_id,platform
 100254391,netflix
 100254420,prime
 100254426,prime
+100254442,netflix
 100254442,prime
 100254514,hbomax
 100254514,movistar
@@ -51836,7 +51031,6 @@ tmdb_id,platform
 100254701,movistar
 100254701,skyshowtime
 100254721,netflix
-100254730,netflix
 100254799,disney
 100254821,netflix
 100254827,netflix
@@ -51903,7 +51097,6 @@ tmdb_id,platform
 100256212,hbomax
 100256212,movistar
 100256220,netflix
-100256227,netflix
 100256227,rtve
 100256228,movistar
 100256248,movistar
@@ -51950,14 +51143,12 @@ tmdb_id,platform
 100257092,rtve
 100257110,movistar
 100257121,filmin
-100257156,netflix
 100257159,hbomax
 100257159,movistar
 100257164,movistar
 100257168,netflix
 100257170,hbomax
 100257170,movistar
-100257183,netflix
 100257183,prime
 100257206,netflix
 100257207,netflix
@@ -51978,14 +51169,12 @@ tmdb_id,platform
 100257945,appletv
 100257960,hbomax
 100257960,movistar
-100257972,netflix
 100257972,prime
 100257992,appletv
 100257994,hbomax
 100257994,movistar
 100258002,movistar
 100258025,prime
-100258031,netflix
 100258035,netflix
 100258042,hbomax
 100258042,movistar
@@ -52047,7 +51236,6 @@ tmdb_id,platform
 100259315,movistar
 100259315,skyshowtime
 100259354,netflix
-100259383,netflix
 100259405,disney
 100259425,prime
 100259453,movistar
@@ -52205,7 +51393,6 @@ tmdb_id,platform
 100264288,movistar
 100264288,skyshowtime
 100265156,netflix
-100265169,netflix
 100265176,movistar
 100269160,netflix
 100269161,netflix
@@ -52263,12 +51450,11 @@ tmdb_id,platform
 100271336,netflix
 100271382,movistar
 100271406,netflix
-100271418,netflix
 100271607,netflix
 100271677,disney
+100271690,netflix
 100271776,atresplayer
 100271776,movistar
-100271776,netflix
 100271776,prime
 100271776,skyshowtime
 100271789,prime
@@ -52284,11 +51470,9 @@ tmdb_id,platform
 100272118,prime
 100272153,disney
 100272299,netflix
-100272302,netflix
 100272306,hbomax
 100272306,movistar
 100272313,disney
-100272315,netflix
 100272321,hbomax
 100272321,movistar
 100272337,prime
@@ -52327,7 +51511,6 @@ tmdb_id,platform
 100273240,prime
 100273247,disney
 100273266,disney
-100273302,netflix
 100273307,prime
 100273317,prime
 100273343,rtve
@@ -52404,7 +51587,6 @@ tmdb_id,platform
 100275502,rtve
 100275509,prime
 100275509,rtve
-100275549,netflix
 100275571,netflix
 100275587,hbomax
 100275592,netflix
@@ -52426,7 +51608,6 @@ tmdb_id,platform
 100276021,skyshowtime
 100276083,netflix
 100276161,netflix
-100276190,netflix
 100276193,prime
 100276230,disney
 100276254,hbomax
@@ -52444,7 +51625,6 @@ tmdb_id,platform
 100276563,movistar
 100276643,movistar
 100276881,movistar
-100276903,netflix
 100276996,hbomax
 100276996,movistar
 100277010,netflix
@@ -52461,11 +51641,9 @@ tmdb_id,platform
 100277544,netflix
 100277640,disney
 100277650,atresplayer
-100277655,netflix
 100277685,hbomax
 100277685,movistar
 100277702,disney
-100277751,netflix
 100277752,netflix
 100277789,netflix
 100277805,netflix
@@ -52534,10 +51712,8 @@ tmdb_id,platform
 100279339,netflix
 100279379,hbomax
 100279379,movistar
-100279392,netflix
 100279463,prime
 100279471,disney
-100279518,netflix
 100279601,netflix
 100279603,movistar
 100279610,prime
@@ -52582,7 +51758,6 @@ tmdb_id,platform
 100281004,netflix
 100281005,prime
 100281006,netflix
-100281010,netflix
 100281011,disney
 100281013,netflix
 100281016,netflix
@@ -52593,7 +51768,6 @@ tmdb_id,platform
 100281281,netflix
 100281371,disney
 100281374,netflix
-100281397,netflix
 100281401,netflix
 100281485,prime
 100281500,netflix
@@ -52602,13 +51776,11 @@ tmdb_id,platform
 100281555,disney
 100281572,atresplayer
 100281572,prime
-100281592,netflix
 100281666,disney
-100281678,netflix
+100281671,netflix
 100281679,netflix
 100281722,netflix
 100281760,filmin
-100281794,netflix
 100281898,prime
 100281909,atresplayer
 100281909,movistar
@@ -52651,7 +51823,6 @@ tmdb_id,platform
 100282954,atresplayer
 100283008,movistar
 100283022,netflix
-100283072,netflix
 100283083,prime
 100283085,disney
 100283133,netflix
@@ -52709,14 +51880,12 @@ tmdb_id,platform
 100284196,filmin
 100284218,rtve
 100284241,netflix
-100284401,netflix
 100284416,prime
 100284441,atresplayer
 100284443,disney
 100284478,filmin
 100284508,movistar
 100284536,movistar
-100284536,netflix
 100284558,hbomax
 100284558,movistar
 100284605,netflix
@@ -52759,7 +51928,6 @@ tmdb_id,platform
 100285283,movistar
 100285310,appletv
 100285322,netflix
-100285332,netflix
 100285338,hbomax
 100285338,movistar
 100285380,netflix
@@ -52805,7 +51973,6 @@ tmdb_id,platform
 100286269,hbomax
 100286269,movistar
 100286277,movistar
-100286277,netflix
 100286277,prime
 100286277,rtve
 100286277,skyshowtime
@@ -52836,7 +52003,6 @@ tmdb_id,platform
 100286746,prime
 100286752,prime
 100286788,netflix
-100286801,netflix
 100286822,netflix
 100286840,hbomax
 100286840,netflix
@@ -52860,7 +52026,6 @@ tmdb_id,platform
 100287238,disney
 100287355,filmin
 100287358,movistar
-100287364,netflix
 100287366,netflix
 100287390,netflix
 100287398,atresplayer
@@ -52870,7 +52035,6 @@ tmdb_id,platform
 100287473,atresplayer
 100287503,netflix
 100287527,disney
-100287540,netflix
 100287609,disney
 100287620,hbomax
 100287620,movistar
@@ -52917,10 +52081,8 @@ tmdb_id,platform
 100289176,skyshowtime
 100289188,filmin
 100289196,hbomax
-100289208,netflix
 100289219,disney
 100289271,netflix
-100289281,netflix
 100289289,prime
 100289314,movistar
 100289324,disney
@@ -52987,7 +52149,6 @@ tmdb_id,platform
 100290918,skyshowtime
 100290960,atresplayer
 100290960,movistar
-100290960,netflix
 100290960,prime
 100290960,skyshowtime
 100291027,prime
@@ -53027,7 +52188,6 @@ tmdb_id,platform
 100292171,movistar
 100292216,prime
 100292225,netflix
-100292233,netflix
 100292238,movistar
 100292238,skyshowtime
 100292255,disney
@@ -53085,7 +52245,6 @@ tmdb_id,platform
 100293808,netflix
 100293849,prime
 100293940,prime
-100294011,netflix
 100294019,disney
 100294061,prime
 100294063,prime
@@ -53097,10 +52256,8 @@ tmdb_id,platform
 100294219,hbomax
 100294219,movistar
 100294223,movistar
-100294228,netflix
 100294279,filmin
 100294282,netflix
-100294353,netflix
 100294398,prime
 100294405,movistar
 100294405,skyshowtime
@@ -53148,14 +52305,12 @@ tmdb_id,platform
 100295789,prime
 100296052,disney
 100296069,netflix
-100296204,netflix
 100296206,netflix
 100296219,hbomax
 100296219,movistar
 100296232,disney
 100296232,netflix
 100296243,prime
-100296255,netflix
 100296258,disney
 100296263,netflix
 100296266,rtve
@@ -53171,7 +52326,6 @@ tmdb_id,platform
 100296523,movistar
 100296523,skyshowtime
 100296527,disney
-100296534,netflix
 100296549,netflix
 100296577,movistar
 100296685,movistar
@@ -53192,7 +52346,6 @@ tmdb_id,platform
 100297055,movistar
 100297132,disney
 100297171,prime
-100297176,netflix
 100297203,disney
 100297218,hbomax
 100297218,movistar
@@ -53317,10 +52470,12 @@ tmdb_id,platform
 100302074,disney
 100302162,hbomax
 100302162,movistar
+100302228,netflix
 100302416,disney
 100302540,netflix
 100302579,prime
 100302657,movistar
+100302670,netflix
 100302696,netflix
 100302723,netflix
 100302801,movistar
@@ -53342,6 +52497,7 @@ tmdb_id,platform
 100303155,movistar
 100303173,netflix
 100303182,netflix
+100303214,netflix
 100303264,prime
 100303351,netflix
 100303397,prime
@@ -53372,6 +52528,7 @@ tmdb_id,platform
 100304334,prime
 100304354,disney
 100304371,movistar
+100304413,netflix
 100304490,skyshowtime
 100304550,prime
 100304597,netflix
@@ -53380,7 +52537,6 @@ tmdb_id,platform
 100304723,prime
 100304774,disney
 100304790,disney
-100304796,netflix
 100304842,disney
 100304849,netflix
 100304936,netflix
@@ -53432,6 +52588,7 @@ tmdb_id,platform
 100307635,prime
 100307682,netflix
 100307749,prime
+100307853,netflix
 100307904,hbomax
 100307904,movistar
 100307980,prime
@@ -53456,11 +52613,11 @@ tmdb_id,platform
 100308742,hbomax
 100308963,netflix
 100308971,rtve
-100309136,netflix
 100309367,hbomax
 100309367,movistar
 100309400,prime
 100309548,movistar
+100309653,netflix
 100309658,atresplayer
 100309658,prime
 100309714,prime
@@ -53482,7 +52639,6 @@ tmdb_id,platform
 100310209,prime
 100310239,netflix
 100310290,netflix
-100310302,netflix
 100310359,atresplayer
 100310800,prime
 100310834,prime
@@ -53515,7 +52671,6 @@ tmdb_id,platform
 100312243,prime
 100312258,hbomax
 100312258,movistar
-100312258,netflix
 100312258,prime
 100312330,prime
 100312359,disney
@@ -53535,14 +52690,12 @@ tmdb_id,platform
 100312530,hbomax
 100312530,movistar
 100312557,netflix
-100312585,netflix
 100312593,prime
 100312661,netflix
 100312663,netflix
 100312693,appletv
 100312697,prime
 100312720,disney
-100312758,netflix
 100312872,prime
 100312949,netflix
 100312995,atresplayer
@@ -53551,7 +52704,6 @@ tmdb_id,platform
 100313117,prime
 100313172,netflix
 100313173,prime
-100313227,netflix
 100313228,hbomax
 100313228,movistar
 100313289,disney
@@ -53573,7 +52725,6 @@ tmdb_id,platform
 100314172,disney
 100314271,netflix
 100314297,netflix
-100314324,netflix
 100314360,hbomax
 100314360,movistar
 100314478,netflix
@@ -53612,7 +52763,6 @@ tmdb_id,platform
 100315927,prime
 100315939,disney
 100315948,movistar
-100315952,netflix
 100316164,disney
 100316191,rtve
 100316205,hbomax
@@ -53663,8 +52813,6 @@ tmdb_id,platform
 100318417,disney
 100318419,disney
 100318420,netflix
-100318421,netflix
-100318422,netflix
 100318449,hbomax
 100318449,movistar
 100318508,movistar
@@ -53675,8 +52823,8 @@ tmdb_id,platform
 100318918,netflix
 100319048,hbomax
 100319048,movistar
+100319048,netflix
 100319338,disney
-100319693,netflix
 100319720,prime
 100319722,prime
 100319800,movistar
@@ -53684,14 +52832,12 @@ tmdb_id,platform
 100319804,movistar
 100319919,netflix
 100319934,netflix
-100319957,netflix
 100319988,hbomax
 100319990,hbomax
 100319990,movistar
 100320142,atresplayer
 100320266,atresplayer
 100320315,atresplayer
-100320318,netflix
 100320340,hbomax
 100320340,movistar
 100320399,disney
@@ -53702,29 +52848,17 @@ tmdb_id,platform
 100320579,disney
 100320754,netflix
 100320760,netflix
-100320934,netflix
-100320935,netflix
-100320936,netflix
-100320938,netflix
-100320939,netflix
 100321000,atresplayer
 100321000,disney
 100321041,atresplayer
 100321111,atresplayer
 100321112,movistar
-100321125,netflix
 100321158,movistar
 100321164,prime
 100321221,netflix
 100321224,prime
 100321267,prime
 100321338,netflix
-100321413,netflix
-100321414,netflix
-100321420,netflix
-100321421,netflix
-100321470,netflix
-100321488,netflix
 100321504,rtve
 100321596,netflix
 100321597,netflix
@@ -53740,9 +52874,9 @@ tmdb_id,platform
 100322003,disney
 100322003,filmin
 100322265,atresplayer
-100322302,netflix
 100322426,netflix
 100322427,netflix
+100322428,netflix
 100322430,netflix
 100322536,hbomax
 100322536,movistar
@@ -53795,7 +52929,6 @@ tmdb_id,platform
 100325313,disney
 100325622,prime
 100325755,netflix
-100325762,netflix
 100325858,hbomax
 100325858,movistar
 100325913,prime
@@ -53807,11 +52940,9 @@ tmdb_id,platform
 100326194,netflix
 100326247,netflix
 100326343,filmin
-100326345,netflix
 100326367,prime
 100326426,atresplayer
 100326440,mubi
-100326441,netflix
 100326559,movistar
 100326568,prime
 100326739,prime
@@ -53825,7 +52956,6 @@ tmdb_id,platform
 100327562,rtve
 100327645,movistar
 100327650,prime
-100327675,netflix
 100327787,netflix
 100327814,netflix
 100327815,filmin
@@ -53836,13 +52966,11 @@ tmdb_id,platform
 100328014,skyshowtime
 100328128,hbomax
 100328402,prime
-100328672,netflix
+100328629,netflix
 100328735,netflix
 100328814,prime
-100329019,netflix
 100329274,netflix
 100329394,netflix
-100329451,netflix
 100329471,prime
 100329490,netflix
 100329524,hbomax
@@ -53873,7 +53001,6 @@ tmdb_id,platform
 100331039,hbomax
 100331227,movistar
 100331239,hbomax
-100331466,netflix
 100331524,disney
 100331555,movistar
 100331586,prime
@@ -53911,26 +53038,16 @@ tmdb_id,platform
 100333333,atresplayer
 100333400,hbomax
 100333400,movistar
-100333408,netflix
-100333413,netflix
 100333533,netflix
 100333565,movistar
 100333575,disney
 100333631,movistar
 100333844,prime
-100334216,netflix
-100334217,netflix
-100334220,netflix
 100334286,disney
 100334379,netflix
 100334465,hbomax
-100334552,netflix
 100334569,disney
-100334629,netflix
 100334700,netflix
-100334702,netflix
-100334703,netflix
-100334706,netflix
 100334708,disney
 100334887,disney
 100334888,disney
@@ -53941,7 +53058,6 @@ tmdb_id,platform
 100335535,netflix
 100335536,netflix
 100335571,disney
-100335643,netflix
 100335651,hbomax
 100335652,appletv
 100335679,atresplayer
@@ -53962,9 +53078,7 @@ tmdb_id,platform
 100337124,prime
 100337188,netflix
 100337332,prime
-100337412,netflix
 100337513,prime
-100337543,netflix
 100337543,prime
 100337599,filmin
 100337599,prime
@@ -53980,7 +53094,6 @@ tmdb_id,platform
 100337950,movistar
 100337963,rtve
 100338023,atresplayer
-100338236,netflix
 100338239,movistar
 100338239,skyshowtime
 100338547,prime
@@ -53992,13 +53105,11 @@ tmdb_id,platform
 100338930,netflix
 100338997,filmin
 100338998,movistar
-100339049,netflix
 100339077,disney
 100339177,movistar
 100339208,disney
 100339208,hbomax
 100339208,movistar
-100339208,netflix
 100339208,prime
 100339208,rtve
 100339369,hbomax
@@ -54023,23 +53134,18 @@ tmdb_id,platform
 100341027,movistar
 100341041,movistar
 100341041,skyshowtime
-100341091,netflix
-100341109,netflix
 100341153,disney
-100341153,netflix
 100341160,disney
 100341161,rtve
 100341164,hbomax
 100341177,prime
-100341260,netflix
+100341183,netflix
 100341365,prime
 100341460,atresplayer
 100341462,prime
 100341492,prime
 100341555,hbomax
 100341600,netflix
-100341602,netflix
-100341603,netflix
 100341769,movistar
 100341779,movistar
 100341837,hbomax
@@ -54047,23 +53153,15 @@ tmdb_id,platform
 100341875,prime
 100341925,prime
 100341950,hbomax
-100342012,netflix
-100342265,netflix
 100342316,hbomax
 100342316,movistar
-100342322,netflix
-100342640,netflix
 100342644,hbomax
 100342696,prime
-100343055,netflix
 100343055,prime
 100343058,prime
 100343212,movistar
 100343263,disney
 100343316,atresplayer
-100343596,netflix
 100343599,prime
-100343634,netflix
 100343798,netflix
 100343835,hbomax
-100343955,netflix
