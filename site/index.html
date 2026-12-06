@@ -204,7 +204,7 @@ function decode(){
   PK=D.platforms.map(p=>p[0]);PN=D.platforms.map(p=>p[1]);
   GK=D.groups.map(g=>g[0]);GN=D.groups.map(g=>g[1]);GH=D.groups.map(g=>g[2]==null?-1:PK.indexOf(g[2]));
   films=D.films.map(r=>{const p=[];for(let i=0;i<PK.length;i++)if(r[5]&(1<<i))p.push(i);
-    const st=D.statuses[r[6]];return {id:r[0],t:r[1],y:r[2],s:D.studios[r[3]],g:r[4],p,st,b:BUCKET[st],n:r[7],c:D.confs[r[8]],lead:r[9],x:r[10],yy:r[11],v:r[12],src:r[13],m:r[5],ps:r[14]??-1,r:r[15]??-1,sz:Math.min(2,Math.max(0.75,0.75+0.28*Math.log10(1+r[12]))),tv:r[0]>=1e8?1:0,ph:((r[0]*0.6180339887)%1)*6.2831853,fq:0.75+((r[0]*0.7548776662)%1)*0.5}});
+    const st=D.statuses[r[6]];return {id:r[0],t:r[1],y:r[2],s:D.studios[r[3]],g:r[4],p,st,b:BUCKET[st],n:r[7],c:D.confs[r[8]],lead:r[9],x:r[10],yy:r[11],v:r[12],src:r[13],m:r[5],ps:r[14]??-1,r:r[15]??-1,sz0:Math.min(2,Math.max(0.75,0.75+0.28*Math.log10(1+r[12]))),sz:1,tv:r[0]>=1e8?1:0,ph:((r[0]*0.6180339887)%1)*6.2831853,fq:0.75+((r[0]*0.7548776662)%1)*0.5}});
   films.forEach(f=>byId.set(f.id,f));
   // tiers: the 1,000 and 5,000 most-voted films each have their own layout on the same ring
   const rk=[...films].sort((a,b)=>b.v-a.v||a.id-b.id);rk.forEach((f,i)=>f.rk=i);
@@ -237,16 +237,87 @@ function tierCombos(){const med=a=>{a.sort((x,y)=>x-y);return a[a.length>>1]};
   for(const c of COMBOS.values()){const l=c.list.filter(f=>f.rk<TIER_N[TIER]&&KON[f.tv]&&rateOk(f));c.cnt=[0,0,0,0];l.forEach(f=>c.cnt[f.b]++);c.nT=l.length;
     if(l.length){c.x=med(l.map(f=>f.x));c.y=med(l.map(f=>f.yy))}}
   COMBOL=[...COMBOS.values()].filter(c=>c.nT).sort((a,b)=>b.nT-a.nT)}
-function applyTier(){SP=SPS[TIER];for(const f of films){const p=posIn(f,TIER);f.x=p[0];f.yy=p[1]}
-  qt=d3.quadtree(films.filter(f=>f.rk<TIER_N[TIER]&&KON[f.tv]&&rateOk(f)),f=>f.x,f=>f.yy);tierCombos();
+function applyTier(){SP=SPS[TIER];sizeTarget();placeFilms();
   const cnt=[0,0,0,0];films.forEach(f=>{if(f.rk<TIER_N[TIER]&&KON[f.tv]&&rateOk(f))cnt[f.b]++});document.querySelectorAll('.schip small').forEach((el,i)=>el.textContent=fmt(cnt[i]));
-  document.querySelectorAll('#tier button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===TIER));syncBadge();sizeTarget()}
-// the fewer titles a filter leaves, the bigger they are drawn (up to 3x), and back as titles return
-let SZT=1,sizeTO=0;
+  document.querySelectorAll('#tier button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===TIER));syncBadge()}
+// The fewer titles a filter leaves, the bigger they are drawn (up to 3x), and back as titles return.
+// Bigger titles get room: the visible ones are re-spaced around their places (placeFilms). Above RELAX_MAX
+// visible titles that would take too long, so they keep their size.
+let SZT=1,sizeTO=0;const RELAX_MAX=6000;
 function sizeTarget(){const nA=films.filter(f=>f.rk<TIER_N[TIER]).length,nV=films.filter(vis).length;
-  SZT=Math.min(3,Math.max(1,Math.pow(nA/Math.max(1,nV),0.4)));if(!LOOP||RM())AN.szk=SZT;
+  SZT=nV>RELAX_MAX?1:Math.min(3,Math.max(1,Math.pow(nA/Math.max(1,nV),0.4)));if(!LOOP||RM())AN.szk=SZT;
   dirty=true;clearTimeout(sizeTO);sizeTO=setTimeout(()=>{drawBase();drawOver()},LOOP&&!RM()?700:0)}   // labels and posters once the size settles
 let MORPH={on:false,t0:0,a:1e9,m:1};
+// Posters never cover one another. A title's popularity size is sz0; sz is the size it is drawn at.
+// When a filter leaves few titles they grow (SZT), so first they move apart (the same pass the build runs on
+// the full layouts, layout/relax.mjs: keep the two copies the same). Then a poster still too close to a
+// neighbour shrinks just enough to clear it, so whatever the filters, no two posters overlap.
+const PHW=0.865,PHH=1.3,PGAP=1.04;   // a poster's half width and half height in radii; the gap between posters
+function placeFilms(){
+  for(const f of films){const p=posIn(f,TIER);f.x=p[0];f.yy=p[1];f.sz=f.sz0}
+  const V=films.filter(vis),u=0.42*SP*SZT,n=V.length;
+  if(n){const X=Float64Array.from(V,f=>f.x),Y=Float64Array.from(V,f=>f.yy),
+      HW=Float64Array.from(V,f=>PHW*u*f.sz0*PGAP),HH=Float64Array.from(V,f=>PHH*u*f.sz0*PGAP);
+    if(SZT>1.04){relaxRects(X,Y,HW,HH,{iters:n>2500?40:70,pull:0.05,free:15});V.forEach((f,i)=>{f.x=X[i];f.yy=Y[i]})}
+    const fit=fitRects(X,Y,HW,HH);V.forEach((f,i)=>f.sz=f.sz0*fit[i])}
+  qt=d3.quadtree(films.filter(f=>f.rk<TIER_N[TIER]&&KON[f.tv]&&rateOk(f)),f=>f.x,f=>f.yy);tierCombos()}
+// for each rectangle, the scale (at most 1, at least 0.12) at which it clears every neighbour scaled the same way
+function fitRects(x,y,hw,hh){const n=x.length,fit=new Float64Array(n).fill(1);let mw=0,mh=0;
+  for(let i=0;i<n;i++){if(hw[i]>mw)mw=hw[i];if(hh[i]>mh)mh=hh[i]}
+  const cw=2*mw||1,ch=2*mh||1,cell=new Map();
+  for(let i=0;i<n;i++){const k=Math.floor(x[i]/cw)*65536+Math.floor(y[i]/ch),c=cell.get(k);if(c)c.push(i);else cell.set(k,[i])}
+  for(let i=0;i<n;i++){const gx=Math.floor(x[i]/cw),gy=Math.floor(y[i]/ch);
+    for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const c=cell.get((gx+a)*65536+gy+b);if(!c)continue;
+      for(const j of c){if(j<=i)continue;const s=Math.max(Math.abs(x[i]-x[j])/(hw[i]+hw[j]),Math.abs(y[i]-y[j])/(hh[i]+hh[j]));
+        if(s<fit[i])fit[i]=s;if(s<fit[j])fit[j]=s}}}
+  for(let i=0;i<n;i++)fit[i]=Math.max(0.12,fit[i]);return fit}
+function relaxRects(x, y, hw, hh, { iters = 80, pull = 0.06, free = 12, tol = 0.03 } = {}) {
+  const n = x.length, bx = Float64Array.from(x), by = Float64Array.from(y);
+  let mw = 0, mh = 0;
+  for (let i = 0; i < n; i++) { if (hw[i] > mw) mw = hw[i]; if (hh[i] > mh) mh = hh[i]; }
+  const cw = 2 * mw || 1, ch = 2 * mh || 1, cell = new Map();
+  const ord = Array.from({ length: n }, (_, i) => i), seen = new Int32Array(n);
+  let moved = 0;
+  for (let it = 0; it < iters; it++) {
+    cell.clear();
+    for (let i = 0; i < n; i++) {
+      const k = Math.floor(x[i] / cw) * 65536 + Math.floor(y[i] / ch);
+      const c = cell.get(k); if (c) c.push(i); else cell.set(k, [i]);
+    }
+    moved = 0;
+    // sweep in one of four directions (left to right, top to bottom, and back), so a push travels across a
+    // whole crowd in one round instead of one neighbour per round
+    const d = it & 3, ax = d < 2 ? x : y, sg = d & 1 ? -1 : 1;
+    ord.sort((a, b) => sg * (ax[a] - ax[b]));
+    for (const i of ord) {
+      const gx = Math.floor(x[i] / cw), gy = Math.floor(y[i] / ch);
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+        const c = cell.get((gx + a) * 65536 + gy + b); if (!c) continue;
+        for (const j of c) {
+          if (j === i || seen[j] === it + 1) continue;
+          const dx = x[i] - x[j], dy = y[i] - y[j];
+          const ox = hw[i] + hw[j] - Math.abs(dx); if (ox <= 0) continue;
+          const oy = hh[i] + hh[j] - Math.abs(dy); if (oy <= 0) continue;
+          const ai = hw[i] * hh[i], aj = hw[j] * hh[j], wi = aj / (ai + aj), wj = 1 - wi;
+          if (ox / (hw[i] + hw[j]) < oy / (hh[i] + hh[j])) {
+            const s = dx > 0 || (dx === 0 && i < j) ? 1 : -1;
+            x[i] += s * ox * wi; x[j] -= s * ox * wj;
+          } else {
+            const s = dy > 0 || (dy === 0 && i < j) ? 1 : -1;
+            y[i] += s * oy * wi; y[j] -= s * oy * wj;
+          }
+          if (ox > tol * hw[i] && oy > tol * hh[i]) moved++;
+        }
+      }
+      seen[i] = it + 1;
+    }
+    if (it < iters - free) for (let i = 0; i < n; i++) { x[i] += (bx[i] - x[i]) * pull; y[i] += (by[i] - y[i]) * pull; }
+    else if (!moved) break;
+  }
+  return moved;   // pairs still overlapping by more than the margin (tol) in the last round: 0 = none visible
+}
+// a filter changed what is visible: sizes and places glide to their new values
+function refilter(){if(!films.length)return;for(const f of films){f.ox=f.x;f.oy=f.yy}applyTier();if(GL&&!(MORPH.on&&MORPH.c))glTier(TIER);buildMini()}
 function setTier(t){if(t===TIER||!films.length||(MORPH.on&&MORPH.c))return;const old=TIER;
   for(const f of films){f.ox=f.x;f.oy=f.yy}
   TIER=t;applyTier();try{localStorage.setItem('smap-tier',t)}catch(e){}
@@ -376,7 +447,7 @@ function placeLabels(r){
 function paintLabelList(list,t){
   if(!list.length)return;const r=dotR(),fs=narrow?11:12;
   xb.font=`500 ${fs}px Archivo, sans-serif`;xb.textBaseline='middle';xb.textAlign='left';xb.lineWidth=3;xb.strokeStyle=C.bg;xb.fillStyle=C.ink;
-  for(const [f,txt] of list){if(!vis(f)||f===sel||f===hov)continue;const o=wob(f,t),q=rp(SX(f.x),SY(f.yy)),x=SX(f.x)+o[0]+q[0]+(postered(f)?rawR()*f.sz*0.87+4:r*f.sz+3),y=SY(f.yy)+o[1]+q[1];
+  for(const [f,txt] of list){if(!vis(f)||f===sel||f===hov)continue;const o=wob(f,t),q=rp(SX(f.x),SY(f.yy)),x=SX(f.x)+o[0]+q[0]+(postered(f)?rawR()*f.sz*0.87+4:r*f.sz+3)*mgAt(SX(f.x),SY(f.yy)),y=SY(f.yy)+o[1]+q[1];
     if(x<-200||y<-20||x>W+20||y>H+20)continue;xb.strokeText(txt,x,y);xb.fillText(txt,x,y)}
 }
 function paintLabels(t){
@@ -392,16 +463,21 @@ const glT0=performance.now(),AN={szk:1,mine:0,kd:[1,1],on:[1,1,1,1],dim:0,line:[
 // The hover lens: titles around the pointer step aside. It follows the pointer itself (screen pixels), not the hovered title,
 // so nothing jumps when the hovered title changes: no push right under the pointer, most at mid-radius, none at the edge.
 const HOV={x:0,y:0,s:0},PTR={x:0,y:0,on:false};
-const repR=()=>Math.max(80,rawR()*5),repP=()=>Math.min(18,Math.max(7,rawR()*0.45));   // repP < repR/4, so titles never swap places
-function rp(x,y){if(HOV.s<0.001)return [0,0];const dx=x-HOV.x,dy=y-HOV.y,l=Math.hypot(dx,dy),R=repR();if(l<0.01||l>=R)return [0,0];const k=l/R,a=repP()*HOV.s*4*k*(1-k)/l;return [dx*a,dy*a]}
+const DM=0.9,repR=()=>Math.max(120,rawR()*9);   // DM: extra size under the pointer
+// the lens: a title at k = distance/R moves out by A·R·k(1−k)³ and is scaled by the local spread 1 + A(1−k)²(1−4k),
+// so neighbours get exactly the room their growth needs; titles never swap places (A < 4)
+function rp(x,y){if(HOV.s<0.001)return [0,0];const dx=x-HOV.x,dy=y-HOV.y,l=Math.hypot(dx,dy),R=repR();if(l<0.01||l>=R)return [0,0];const k=l/R,a=DM*HOV.s*R*k*(1-k)**3/l;return [dx*a,dy*a]}
+function mgAt(x,y){if(HOV.s<0.001)return 1;const l=Math.hypot(x-HOV.x,y-HOV.y),R=repR();if(l>=R)return 1;const k=l/R;return 1+DM*HOV.s*(1-k)*(1-k)*(1-4*k)}
 const ampPx=()=>(!LOOP||RM())?0:Math.min(3.4,0.45*dotR()+0.9);
 function wob(f,t){const a=ampPx();if(!a)return [0,0];const ph=f.ph,fq=f.fq;
   return [a*(Math.sin(t*2.0*fq+ph)+0.4*Math.sin(t*3.7*fq+ph*1.7))/1.4,a*(Math.cos(t*1.7*fq+ph*1.3)+0.4*Math.cos(t*3.3*fq+ph*0.6))/1.4]}
 const WOBGL=`vec2 wob(float ph,float fq){return uAmp*vec2(sin(uT*2.0*fq+ph)+0.4*sin(uT*3.7*fq+ph*1.7),cos(uT*1.7*fq+ph*1.3)+0.4*cos(uT*3.3*fq+ph*0.6))/1.4;}
-vec2 rep(vec2 b){vec2 d=b-uHov.xy;float l=length(d);if(uHov.z<0.001||l<0.01||l>=uHov.w)return vec2(0.0);float k=l/uHov.w;return d*(uHovP*uHov.z*4.0*k*(1.0-k)/l);}
-vec4 clipW(vec2 p,vec2 o,float w){vec2 b=uTf.xy+uTf.z*(0.5*uWH+uMap.z*(p-uMap.xy)),s=b+o+w*rep(b);return vec4(s.x/uWH.x*2.0-1.0,1.0-s.y/uWH.y*2.0,0.0,1.0);}
+vec2 sbase(vec2 p){return uTf.xy+uTf.z*(0.5*uWH+uMap.z*(p-uMap.xy));}
+vec2 rep(vec2 b){vec2 d=b-uHov.xy;float l=length(d);if(uHov.z<0.001||l<0.01||l>=uHov.w)return vec2(0.0);float k=l/uHov.w,m=1.0-k;return d*(uHov.z*uHov.w*k*m*m*m/l);}
+float mag(vec2 b){float l=length(b-uHov.xy);if(uHov.z<0.001||l>=uHov.w)return 1.0;float k=l/uHov.w,m=1.0-k;return 1.0+uHov.z*m*m*(1.0-4.0*k);}
+vec4 clipW(vec2 p,vec2 o,float w){vec2 b=sbase(p),s=b+o+w*rep(b);return vec4(s.x/uWH.x*2.0-1.0,1.0-s.y/uWH.y*2.0,0.0,1.0);}
 vec4 clip(vec2 p,vec2 o){return clipW(p,o,1.0);}`;
-const GHEAD=`uniform vec2 uWH;uniform vec3 uTf;uniform vec3 uMap;uniform float uT,uAmp,uDim,uMix,uTopA,uTopB;uniform vec4 uOn;uniform vec2 uKd;uniform float uMine,uRmin,uHovP;uniform vec4 uHov;
+const GHEAD=`uniform vec2 uWH;uniform vec3 uTf;uniform vec3 uMap;uniform float uT,uAmp,uDim,uMix,uTopA,uTopB;uniform vec4 uOn;uniform vec2 uKd;uniform float uMine,uRmin;uniform vec4 uHov;
 float rateVis(float r){return uRmin>0.5?step(uRmin-0.5,r):1.0;}`;
 const TIERVIS=`float tierVis(float a,float b){return mix(step(a+0.5,uTopA),step(b+0.5,uTopB),uMix);}`;
 const VS_PT=`attribute vec2 aPosA,aPosB;attribute vec2 aWob;attribute float aB;attribute vec2 aFlag;attribute float aSz,aRkA,aRkB,aSheet,aKind,aMine,aRate;
@@ -412,7 +488,7 @@ void main(){vec4 e=vec4(equal(vec4(aB),vec4(0.0,1.0,2.0,3.0)));
  float hasP=aSheet>=0.0?uLoaded[int(max(aSheet,0.0))]:0.0,poster=hasP*smoothstep(7.0,10.0,uRp*aSz);
  float on=dot(uOn,e)*tierVis(aRkA,aRkB)*(1.0-poster)*mix(uKd.x,uKd.y,aKind)*mix(1.0,0.1,uMine*(1.0-aMine))*rateVis(aRate);vSq=aKind;vec2 aPos=mix(aPosA,aPosB,uMix);
  float foc=aFlag.x*uDim,breathe=uAmp>0.0?1.0+0.12*sin(uT*1.3*aWob.y+aWob.x*2.0):1.0;
- float r=uR*aSz*breathe+foc*0.6,ring=(foc>0.5&&uR>2.2)?min(1.4,0.3*uR):0.0,size=(r+ring)*2.0+1.5;
+ float mg=mag(sbase(aPos)),r=uR*aSz*breathe*mg+foc*0.6,ring=(foc>0.5&&uR>2.2)?min(1.4,0.3*uR):0.0,size=(r+ring)*2.0+1.5;
  gl_Position=on<0.01?vec4(2.0,2.0,2.0,1.0):clip(aPos,wob(aWob.x,aWob.y));
  gl_PointSize=on<0.01?0.0:size*uDpr;
  vec3 c=uC0*e.x+uC1*e.y+uC2*e.z+uC3*e.w;vCol=mix(c,uHot,aFlag.y*0.6);vHotC=uHot;
@@ -437,7 +513,7 @@ ${WOBGL}${TIERVIS}
 void main(){vec4 e=vec4(equal(vec4(aB),vec4(0.0,1.0,2.0,3.0)));
  float breathe=uAmp>0.0?1.0+0.05*sin(uT*1.3*aWob.y+aWob.x*2.0):1.0,pr=uRp*aSz;
  float on=dot(uOn,e)*tierVis(aRkA,aRkB)*smoothstep(7.0,10.0,pr)*mix(uKd.x,uKd.y,aKind)*mix(1.0,0.1,uMine*(1.0-aMine))*rateVis(aRate),foc=aFlag.x*uDim;
- float size=min(pr*2.6*breathe,uMaxPt/uDpr);
+ float size=min(pr*2.6*breathe*mag(sbase(mix(aPosA,aPosB,uMix))),uMaxPt/uDpr);
  gl_Position=on<0.01?vec4(2.0,2.0,2.0,1.0):clip(mix(aPosA,aPosB,uMix),wob(aWob.x,aWob.y));
  gl_PointSize=on<0.01?0.0:size*uDpr;
  vCol=uC0*e.x+uC1*e.y+uC2*e.z+uC3*e.w;vA=on*mix(1.0,foc>0.5?1.0:0.035,uDim);vCell=aCell;vHl=aFlag.y;vFr=1.5/size;}`;
@@ -542,7 +618,7 @@ function glMine(){if(!GL||!GB.mine)return;const y=films.map(f=>yours(f)?1:0);
   GL.bindBuffer(GL.ARRAY_BUFFER,GB.mine);GL.bufferSubData(GL.ARRAY_BUFFER,0,pt);GL.bindBuffer(GL.ARRAY_BUFFER,GB.pmine);GL.bufferSubData(GL.ARRAY_BUFFER,0,ps);
   GLL.bindBuffer(GLL.ARRAY_BUFFER,GB.lmine);GLL.bufferSubData(GLL.ARRAY_BUFFER,0,ln);MINEV++;lineKey='';dirty=true}
 function glUse(g,P,t,amp,attrs,on){g.useProgram(P.p);const U=P.u;
-  g.uniform2f(U.uWH,W,H);g.uniform3f(U.uTf,tf.x,tf.y,tf.k);g.uniform3f(U.uMap,EX.cx,EX.cy,s0);g.uniform1f(U.uT,t);g.uniform1f(U.uAmp,amp);g.uniform1f(U.uDim,AN.dim);g.uniform4f(U.uOn,...AN.on);g.uniform2f(U.uKd,...AN.kd);g.uniform1f(U.uMine,AN.mine);g.uniform1f(U.uRmin,RMIN*10);g.uniform4f(U.uHov,HOV.x,HOV.y,HOV.s,repR());g.uniform1f(U.uHovP,repP());
+  g.uniform2f(U.uWH,W,H);g.uniform3f(U.uTf,tf.x,tf.y,tf.k);g.uniform3f(U.uMap,EX.cx,EX.cy,s0);g.uniform1f(U.uT,t);g.uniform1f(U.uAmp,amp);g.uniform1f(U.uDim,AN.dim);g.uniform4f(U.uOn,...AN.on);g.uniform2f(U.uKd,...AN.kd);g.uniform1f(U.uMine,AN.mine);g.uniform1f(U.uRmin,RMIN*10);g.uniform4f(U.uHov,HOV.x,HOV.y,DM*HOV.s,repR());
   g.uniform1f(U.uMix,MORPH.on?MORPH.m:1);g.uniform1f(U.uTopA,MORPH.on?MORPH.a:TIER_N[TIER]);g.uniform1f(U.uTopB,TIER_N[TIER]);
   for(const [name,b,size] of attrs){const l=P.a[name];if(l==null||l<0)continue;g.bindBuffer(g.ARRAY_BUFFER,b);g.enableVertexAttribArray(l);g.vertexAttribPointer(l,size,g.FLOAT,false,0,0);on.push(l)}}
 function glStart(g,c){g.viewport(0,0,c.width,c.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA)}
@@ -569,6 +645,7 @@ function renderGL(t){
     g.uniform1f(PS.u.uDpr,dpr);g.uniform1f(PS.u.uRp,rawR());g.uniform1f(PS.u.uMaxPt,MAXPT);cols();g.uniform3f(PS.u.uHot,...rgb(C.hot));
     g.activeTexture(g.TEXTURE0);g.uniform1i(PS.u.uTex,0);
     for(let k=0;k*100<PSLOT.length;k++){const tx=PTEX[k];if(!tx||tx==='loading')continue;g.bindTexture(g.TEXTURE_2D,tx);g.drawArrays(g.POINTS,k*100,Math.min(100,PSLOT.length-k*100))}
+    if(HOV.s>0.001&&hov&&!hov.type&&hov.ps>=0){const tx=PTEX[Math.floor(hov.ps/100)];if(tx&&tx!=='loading'){g.bindTexture(g.TEXTURE_2D,tx);g.drawArrays(g.POINTS,hov.ps,1)}}
     while(on.length)g.disableVertexAttribArray(on.pop())}
 }
 let lastF=0;
@@ -593,6 +670,9 @@ function frame(now){
   renderGL(t);paintLabels(t);paintOver(t);
 }
 function startLoop(){if(!GL||LOOP)return;LOOP=true;lastF=0;requestAnimationFrame(frame)}
+window.netOverlap=()=>{const t0=performance.now();const V=films.filter(vis),u=0.42*SP*SZT,q=d3.quadtree(V,f=>f.x,f=>f.yy);let bad=0;
+  for(const f of V){const w=0.865*u*f.sz,h=1.3*u*f.sz,R=2.7*u*2;let hit=false;q.visit((n,x0,y0,x1,y1)=>{if(hit)return true;if(!n.length){let d=n;do{const g=d.data;if(g!==f){const ox=Math.min(f.x+w,g.x+0.865*u*g.sz)-Math.max(f.x-w,g.x-0.865*u*g.sz),oy=Math.min(f.yy+h,g.yy+1.3*u*g.sz)-Math.max(f.yy-h,g.yy-1.3*u*g.sz);if(ox>0&&oy>0&&ox*oy>0.02*4*w*h)hit=true}}while(d=d.next)}return x0>f.x+R||x1<f.x-R||y0>f.yy+R||y1<f.yy-R});if(hit)bad++}
+  return {visible:V.length,szt:+SZT.toFixed(2),overlapping:bad,share:+(bad/V.length).toFixed(3)}};
 window.netState=()=>({hov:hov&&!hov.type?(()=>{const x=SX(hov.x),y=SY(hov.yy),q=rp(x,y);return [hov.id,x+q[0],y+q[1]]})():null,lens:[HOV.x,HOV.y,+HOV.s.toFixed(2)],szk:+AN.szk.toFixed(2),webgl:!!GL,animating:LOOP,films:GLn,drawn:GLm,country:CUR,morph:MORPH.on,k:tf.k,sel:sel&&!sel.type?[sel.id,Math.round(SX(sel.x)),Math.round(SY(sel.yy))]:null,hubs:hubs.map(h=>[h.id,SX(h.x),SY(h.y)])});
 
 const LOGOS=new Map();
@@ -647,10 +727,10 @@ function paintOver(t){
     strokeLinks(xo,l[2],C.mute,0.9,strong?1.4:1,null,p);strokeLinks(xo,l[0],C.ink,0.95,strong?2:1.4,null,p);strokeLinks(xo,l[1],C.hot,1,strong?2.4:1.8,[6,4],p);
     const rr=r*f.sz,pp=at(f),q=rp(SX(pp[0]),SY(pp[1])),x=SX(pp[0])+o[0]+q[0],y=SY(pp[1])+o[1]+q[1],pop=RM()?1:0.55+0.45*elastic(Math.min(1,(now-(strong?animT0:hovT0))/900));
     if(strong&&el<1500){const ph=(el%750)/750;xo.beginPath();xo.arc(x,y,r+4+ph*18,0,7);xo.globalAlpha=1-ph;xo.lineWidth=2;xo.strokeStyle=C.hot;xo.stroke();xo.globalAlpha=1}
-    const pst=postered(f),pr=rawR()*f.sz;
+    const pst=postered(f),mz=mgAt(SX(pp[0]),SY(pp[1])),pr=rawR()*f.sz*mz;
     if(pst){const w=pr*1.73*pop+4,h=pr*2.6*pop+4;xo.lineWidth=strong?3:2;xo.strokeStyle=strong?C.hot:C.ink;xo.strokeRect(x-w/2,y-h/2,w,h)}
-    else{xo.beginPath();xo.arc(x,y,(rr+3)*pop+(strong?1:0),0,7);xo.fillStyle=C.k[f.b];xo.fill();xo.lineWidth=2;xo.strokeStyle=C.ink;xo.stroke()}
-    const lx=pst?x+pr*0.87+6:x+rr+7,ly=pst?y-pr*1.3+8:y-12;
+    else{xo.beginPath();xo.arc(x,y,(rr*mz+3)*pop+(strong?1:0),0,7);xo.fillStyle=C.k[f.b];xo.fill();xo.lineWidth=2;xo.strokeStyle=C.ink;xo.stroke()}
+    const lx=pst?x+pr*0.87+6:x+rr*mz+7,ly=pst?y-pr*1.3+8:y-12;
     xo.font=`600 ${fs}px Archivo, sans-serif`;xo.textAlign='left';xo.textBaseline='middle';xo.lineWidth=5;xo.strokeStyle=C.bg;xo.strokeText(f.t,lx,ly);xo.fillStyle=C.ink;xo.fillText(f.t,lx,ly)};
   const hub=hov&&hov.type?hov:(sel&&sel.type?sel:null);
   const hl=hub||(hov&&!hov.type?COMBOS.get(hov.m):null);
@@ -696,7 +776,7 @@ function pick(e){
   for(const h of hubs)if(Math.hypot(SX(h.x)-X,SY(h.y)-Y)<=hubR(h)+(coarse?16:10))return h;
   // generous: at least 16 px (26 on touch), and a whole poster once posters show (a poster is up to 2.6 radii tall)
   const sx=(tf.invertX(X)-W/2)/s0+EX.cx,sy=(tf.invertY(Y)-H/2)/s0+EX.cy,rad=Math.max(coarse?26:16,dotR()+10,rawR()*2.4)/(s0*tf.k);
-  let best=null,bd=Infinity;const k=s0*tf.k,R=rad+repP()/k;   // search wider by the lens push, then measure to where each title is drawn
+  let best=null,bd=Infinity;const k=s0*tf.k,R=rad+repR()*0.1/k;   // search wider by the lens push, then measure to where each title is drawn
   qt.visit((n,x0,y0,x1,y1)=>{if(!n.length){let d=n;do{const f=d.data;if(vis(f)){const fx=SX(f.x),fy=SY(f.yy),q=rp(fx,fy),dd=Math.hypot(fx+q[0]-X,fy+q[1]-Y)/k;if(dd<rad&&dd<bd){best=f;bd=dd}}}while(d=d.next)}
     return x0>sx+R||x1<sx-R||y0>sy+R||y1<sy-R});
   return best;
@@ -761,7 +841,7 @@ box.addEventListener('keydown',e=>{if(e.target!==box||!films.length)return;const
 function syncKind(){document.querySelectorAll('#kind button').forEach(b=>b.setAttribute('aria-pressed',!!KON[+b.dataset.k]));syncBadge()}
 // k: 0 both, 1 films only, 2 series only
 function setKind(k){KON=[k!==2?1:0,k!==1?1:0];syncKind();syncRate();try{localStorage.setItem('smap-kind',k)}catch(e){}
-  if(sel&&!sel.type&&!vis(sel)){sel=null;setHash('');renderCard()}hov=null;if(!films.length)return;applyTier();buildMini();crossfade(drawBase);drawOver()}
+  if(sel&&!sel.type&&!vis(sel)){sel=null;setHash('');renderCard()}hov=null;if(!films.length)return;refilter();crossfade(drawBase);drawOver()}
 $('#kind').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.k,k=[...KON];k[i]^=1;if(!k[0]&&!k[1])k[1-i]=1;   // never both off: hiding the only kind shown swaps to the other
   setKind(k[0]&&k[1]?0:k[0]?1:2)});
 $('#tier').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTier(+b.dataset.t)});
@@ -793,7 +873,7 @@ function syncRate(){const sl=$('#rmin');if(+sl.value!==RMIN)sl.value=RMIN;$('#rv
   const n=films.filter(f=>rateOk(f)&&KON[f.tv]).length,note=$('#ratenote');note.hidden=!RMIN;
   if(RMIN)note.innerHTML=`<b>${fmt(n)}</b> ${KON[0]&&KON[1]?'titles':KON[0]?'films':'series'} rated ${RMIN} or more. Titles with fewer than ${MINV} votes on TMDB have no reliable score, so they are left out.`;syncBadge()}
 function setRate(r){if(r===RMIN)return;RMIN=r;syncRate();try{localStorage.setItem('smap-rate',r)}catch(e){}
-  if(sel&&!sel.type&&!vis(sel)){sel=null;setHash('');renderCard()}hov=null;if(!films.length)return;applyTier();buildMini();crossfade(drawBase);drawOver();lineKey='';dirty=true}
+  if(sel&&!sel.type&&!vis(sel)){sel=null;setHash('');renderCard()}hov=null;if(!films.length)return;refilter();crossfade(drawBase);drawOver();lineKey='';dirty=true}
 let rateRaf=0;$('#rmin').addEventListener('input',e=>{const r=+e.target.value;$('#rval').textContent=rlabel(r);cancelAnimationFrame(rateRaf);rateRaf=requestAnimationFrame(()=>setRate(r))});   // live while dragging, at most once a frame
 
 // ---------- card ----------
@@ -893,7 +973,7 @@ for(const [id,key] of [['#tnow','now'],['#tnext','next']])$(id).addEventListener
 function syncChips(){document.querySelectorAll('.schip').forEach(b=>b.setAttribute('aria-pressed',statusOn[+b.dataset.b]))}
 $('#stchips').addEventListener('click',e=>{const b=e.target.closest('.schip');if(!b)return;const i=+b.dataset.b;
   if(statusOn[i]&&statusOn.filter(Boolean).length===1)return; // keep at least one status visible
-  statusOn[i]=!statusOn[i];syncChips();sizeTarget();if(sel&&!sel.type&&!vis(sel)){sel=null;setHash('');renderCard()}hov=null;buildMini();crossfade(drawBase);drawOver()});
+  statusOn[i]=!statusOn[i];syncChips();refilter();if(sel&&!sel.type&&!vis(sel)){sel=null;setHash('');renderCard()}hov=null;buildMini();crossfade(drawBase);drawOver()});
 
 async function getData(c,prog){if(DATA[c])return DATA[c];
   const res=await fetch(COUNTRIES[c].base+'data.json');if(!res.ok)throw new Error(res.status);

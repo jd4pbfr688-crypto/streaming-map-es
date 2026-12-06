@@ -33,12 +33,15 @@ film or hub for its card (status, owner, why, recorded moves). Navigation: drag 
 scroll or pinch to zoom, an overview minimap, keyboard (arrows, + −, 0 to fit, F full screen,
 / to search), and smooth flights to a film or to all films of a service or owner.
 Series are rounded squares, films round dots. The **Filters** button holds the rest, so the bar stays
-short on a phone: Films / Series, minimum TMDB rating (6+ to 9+; titles with fewer than 50 votes count
+short on a phone: Films / Series, a minimum TMDB rating slider (titles with fewer than 50 votes count
 as unrated), how many titles to draw, **My services** (tick the services you pay for: everything else
 fades, cards say whether you can watch a title and what adding a service would bring; remembered by
 service key, so Netflix ticked in Spain is ticked in France), and highlight one service.
 Films are drawn with WebGL, each with its own gentle wobble (still when the system asks for reduced
-motion; plain canvas drawing if WebGL is unavailable). Services are shown with their logos, which
+motion; plain canvas drawing if WebGL is unavailable). The fewer titles the filters leave, the bigger
+they are drawn (up to 3x), and they move apart to make room; under the pointer a lens magnifies the
+nearest posters and eases their neighbours aside. Posters never cover one another: where a crowd is
+still too tight, a poster shrinks just enough to clear its neighbours. Services are shown with their logos, which
 the build downloads once from TMDB into `site/logos/`.
 How past predictions did is reported by `python -m smap score`.
 
@@ -81,7 +84,8 @@ Needs Python 3.11+ and Node 18+ (`npm install` once, for the layout).
    that share many films are neighbours. Each film is pulled toward the services it is on, so films on
    exactly the same services form one blob (between those services when there are several). More
    popular films (TMDB votes) get bigger dots and more room. d3-force runs at build time, seeded
-   with last week's positions so films stay put; a new ring order means a fresh layout.
+   with last week's positions so films stay put; a new ring order means a fresh layout. A last pass
+   (`layout/relax.mjs`) moves films apart until their posters are clear of one another.
 6. **Film sheets** (`smap/site.py`): poster, rating, runtime, country, director, cast and genre for
    each film's card, in 64 small files the page fetches on demand. Posters of the 6,000 most-voted
    films are packed 100 to a JPEG in `site/posters/` (the page can only show images it ships).

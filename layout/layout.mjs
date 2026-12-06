@@ -3,6 +3,7 @@
 // Usage: node layout.mjs input.json output.json
 import { readFileSync, writeFileSync } from "node:fs";
 import { forceSimulation, forceLink, forceManyBody, forceCollide } from "d3-force";
+import { relaxRects } from "./relax.mjs";
 
 const [, , inPath, outPath] = process.argv;
 const D = JSON.parse(readFileSync(inPath, "utf8"));
@@ -11,6 +12,10 @@ const S = Math.max(1, Math.sqrt(N / 1300)); // grow the rings with the number of
 const RP = 1000 * S;
 // Each film keeps a personal space of FILM_R (times its popularity size) so dots never overlap.
 const FILM_R = 14;
+// Zoomed in, the page draws a film as a poster (half width PW, half height PH, times its size) centred on the
+// dot. After the simulation a last pass moves films apart until their posters (plus a small margin) are clear,
+// or as nearly as a light pull towards where the simulation left them allows; the page shrinks what is left.
+const PR = 0.42 * FILM_R * 2, MARGIN = 1.06, PW = 0.865 * PR * MARGIN, PH = 1.3 * PR * MARGIN;
 
 // Deterministic jitter so a rebuild gives the same picture.
 const rand = (seed) => { let x = Math.sin(seed * 9301 + 49297) * 233280; return x - Math.floor(x); };
@@ -52,6 +57,11 @@ const sim = forceSimulation([...hubs, ...fnodes])
 const ticks = warm ? 120 : 320;
 for (let i = 0; i < ticks; i++) sim.tick();
 
+const xs = Float64Array.from(fnodes, (n) => n.x), ys = Float64Array.from(fnodes, (n) => n.y);
+const left = relaxRects(xs, ys, Float64Array.from(fnodes, (n) => PW * (n.f.s || 1)),
+  Float64Array.from(fnodes, (n) => PH * (n.f.s || 1)), { iters: 150, pull: 0.02, free: 30 });
+fnodes.forEach((n, i) => { n.x = xs[i]; n.y = ys[i]; });
+
 const films = {};
 for (const n of fnodes) films[n.id] = [Math.round(n.x), Math.round(n.y)];
 writeFileSync(outPath, JSON.stringify({
@@ -59,4 +69,4 @@ writeFileSync(outPath, JSON.stringify({
   hubs: hubs.map((h) => ({ type: h.type, id: h.id, n: h.n, a: +h.a.toFixed(4), x: Math.round(h.fx), y: Math.round(h.fy) })),
   ring: Math.round(RP), spacing: FILM_R * 2,
 }));
-console.log(`layout: ${fnodes.length} films, ${hubs.length} hubs, ${ticks} ticks${warm ? " (seeded)" : ""}`);
+console.log(`layout: ${fnodes.length} films, ${hubs.length} hubs, ${ticks} ticks${warm ? " (seeded)" : ""}, ${left} poster pairs still overlapping`);
