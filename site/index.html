@@ -59,7 +59,10 @@ h1,h3{font-family:"Archivo Narrow",Archivo,sans-serif;font-weight:700;line-heigh
 .fpanel h4{margin:0 0 6px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);display:flex;justify-content:space-between;align-items:center;min-height:24px}
 .fpanel .seg{display:flex;width:100%;box-shadow:none}.fpanel .seg button{flex:1;padding:0 6px}
 .fpanel select{width:100%;box-shadow:none}
-#ratenote{margin:6px 0 0}.fnote{margin:0 0 8px;font-size:13px;color:var(--mute)}.fnote b{color:var(--ink)}
+#ratenote{margin:6px 0 0}
+.fpanel input[type=range]{width:100%;min-height:30px;padding:0;margin:0;border:0;box-shadow:none;background:none;accent-color:var(--hot);cursor:pointer}
+.rval{font-size:15px;font-weight:700;color:var(--ink);text-transform:none;letter-spacing:0;font-variant-numeric:tabular-nums}
+.rticks{position:relative;height:14px;font-size:11px;color:var(--mute)}.rticks span{position:absolute;transform:translateX(-50%)}.rticks span:nth-child(1){left:8px;transform:none}.rticks span:nth-child(2){left:calc(8px + (100% - 16px)*5/9.5)}.rticks span:nth-child(3){left:calc(8px + (100% - 16px)*7/9.5)}.rticks span:nth-child(4){right:0;transform:none}.fnote{margin:0 0 8px;font-size:13px;color:var(--mute)}.fnote b{color:var(--ink)}
 .mine{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .mine button{font:inherit;font-size:13px;display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;text-align:left;line-height:1.15}
 .mine img{width:24px;height:24px;border-radius:6px;flex:0 0 auto;background:var(--ink)}
@@ -145,7 +148,7 @@ a{color:inherit}
       <div class="fsec"><h4>Show</h4>
     <div class="seg" id="kind" role="group" aria-label="Show films, series or both"><button data-k="0" aria-pressed="true" title="Show or hide films">Films</button><button data-k="1" aria-pressed="true" title="Show or hide series (the rounded squares)">Series</button></div>
     </div>
-      <div class="fsec"><h4>TMDB rating</h4><div class="seg" id="rmin" role="group" aria-label="Minimum TMDB rating"><button data-r="0" aria-pressed="true">Any</button><button data-r="6" aria-pressed="false">6+</button><button data-r="7" aria-pressed="false">7+</button><button data-r="8" aria-pressed="false">8+</button><button data-r="9" aria-pressed="false">9+</button></div><p class="fnote" id="ratenote" hidden></p></div>
+      <div class="fsec"><h4>TMDB rating <span class="rval" id="rval">Any</span></h4><input type="range" id="rmin" min="0" max="9.5" step="0.5" value="0" aria-label="Minimum TMDB rating" aria-valuetext="Any"><div class="rticks" aria-hidden="true"><span>Any</span><span>5</span><span>7</span><span>9.5</span></div><p class="fnote" id="ratenote" hidden></p></div>
       <div class="fsec"><h4>How many</h4><div class="seg" id="tier" role="group" aria-label="How many titles to show"><button data-t="0" aria-pressed="true">Top 1,000</button><button data-t="1" aria-pressed="false">Top 5,000</button><button data-t="2" aria-pressed="false">All</button></div></div>
       <div class="fsec"><h4>My services <button class="linkbtn" id="mineclr" hidden>Clear</button></h4><p class="fnote" id="minesum"></p><div class="mine" id="mine" role="group" aria-label="The services you have"></div></div>
       <div class="fsec"><h4>Highlight one service</h4><select id="hp" aria-label="Highlight a service"></select></div>
@@ -191,7 +194,7 @@ let MINE=new Set(),MINEI=new Set();try{MINE=new Set(JSON.parse(localStorage.getI
 const yours=f=>!MINEI.size||f.p.some(p=>MINEI.has(p));
 const TIER_N=[1000,5000,1e9];let TIER=0,SP=1,SPS=[1,1,1];
 let KON=[1,1];   // films, series shown
-let RMIN=0;const MINV=50,RATES=[0,6,7,8,9];
+let RMIN=0;const MINV=50;   // RMIN: minimum TMDB rating, 0 = any, in half points
 const rateOf=f=>f.v>=MINV&&f.r>0?f.r:-1,rateOk=f=>!RMIN||rateOf(f)>=RMIN*10;
 const vis=f=>statusOn[f.b]&&KON[f.tv]&&rateOk(f)&&f.rk<TIER_N[TIER];
 
@@ -237,7 +240,12 @@ function tierCombos(){const med=a=>{a.sort((x,y)=>x-y);return a[a.length>>1]};
 function applyTier(){SP=SPS[TIER];for(const f of films){const p=posIn(f,TIER);f.x=p[0];f.yy=p[1]}
   qt=d3.quadtree(films.filter(f=>f.rk<TIER_N[TIER]&&KON[f.tv]&&rateOk(f)),f=>f.x,f=>f.yy);tierCombos();
   const cnt=[0,0,0,0];films.forEach(f=>{if(f.rk<TIER_N[TIER]&&KON[f.tv]&&rateOk(f))cnt[f.b]++});document.querySelectorAll('.schip small').forEach((el,i)=>el.textContent=fmt(cnt[i]));
-  document.querySelectorAll('#tier button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===TIER));syncBadge()}
+  document.querySelectorAll('#tier button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===TIER));syncBadge();sizeTarget()}
+// the fewer titles a filter leaves, the bigger they are drawn (up to 3x), and back as titles return
+let SZT=1,sizeTO=0;
+function sizeTarget(){const nA=films.filter(f=>f.rk<TIER_N[TIER]).length,nV=films.filter(vis).length;
+  SZT=Math.min(3,Math.max(1,Math.pow(nA/Math.max(1,nV),0.4)));if(!LOOP||RM())AN.szk=SZT;
+  dirty=true;clearTimeout(sizeTO);sizeTO=setTimeout(()=>{drawBase();drawOver()},LOOP&&!RM()?700:0)}   // labels and posters once the size settles
 let MORPH={on:false,t0:0,a:1e9,m:1};
 function setTier(t){if(t===TIER||!films.length||(MORPH.on&&MORPH.c))return;const old=TIER;
   for(const f of films){f.ox=f.x;f.oy=f.yy}
@@ -277,8 +285,8 @@ let C={},W=0,H=0,s0=1,tf=d3.zoomIdentity,qt=null,narrow=false,raf=0,EX={cx:0,cy:
 const readColors=()=>{C={ink:col('--ink'),mute:col('--mute'),bg:col('--soft'),hot:col('--hot'),k:['--s1','--s2','--s3','--s0'].map(col)}};
 const SX=x=>tf.applyX(W/2+s0*(x-EX.cx)),SY=y=>tf.applyY(H/2+s0*(y-EX.cy));
 const hubR=h=>(h.type==='p'?Math.max(13,7+Math.sqrt(h.n)*0.17):4+Math.sqrt(h.n)*0.09)*(narrow?0.8:1);
-const rawR=()=>Math.min(70,0.42*SP*s0*tf.k);   // a film's radius on screen if nothing capped it
-const dotR=()=>Math.min(7,Math.max(1.1,rawR()));
+const rawR=()=>Math.min(70,0.42*SP*s0*tf.k*AN.szk);   // a film's radius on screen if nothing capped it
+const dotR=()=>Math.min(7*Math.min(2,AN.szk),Math.max(1.1*AN.szk,rawR()));
 const shortName=n=>narrow?n.replace(' Plus+','+').replace('Warner Bros. Discovery','Warner').replace('Comcast / NBCUniversal','Universal').replace('Paramount Skydance','Paramount').replace('Independent / other','Indies'):n;
 
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -380,16 +388,17 @@ function paintLabels(t){
 const cg=$('#gl'),cgl=$('#gll');let GLL=null,lineKey='';
 let PS=null,MAXPT=64,PSLOT=[],PFLAG=null,LHUB=null,LPOS=null,LD=null;const PTEX=[],LOADED=new Float32Array(64);
 let GL=null,PT=null,LN=null,GB={},GLn=0,LR={},LFILM=null,FLAG=null,LFLAG=null,ORD=null,LOOP=false,dirty=true,glHl=undefined;
-const glT0=performance.now(),AN={mine:0,kd:[1,1],on:[1,1,1,1],dim:0,line:[1,1],lm:1};
-// HOV: where the hovered title is (map units, eased so the push glides from one title to the next) and how strongly the others step aside
-const HOV={x:0,y:0,s:0};
-const repR=()=>Math.max(70,rawR()*4.5),repP=()=>Math.min(22,Math.max(8,rawR()*0.55));
-function rp(x,y){if(HOV.s<0.001)return [0,0];const dx=x-SX(HOV.x),dy=y-SY(HOV.y),l=Math.hypot(dx,dy),R=repR();if(l<0.5||l>R)return [0,0];const f=1-l/R,a=repP()*HOV.s*f*f/l;return [dx*a,dy*a]}
+const glT0=performance.now(),AN={szk:1,mine:0,kd:[1,1],on:[1,1,1,1],dim:0,line:[1,1],lm:1};
+// The hover lens: titles around the pointer step aside. It follows the pointer itself (screen pixels), not the hovered title,
+// so nothing jumps when the hovered title changes: no push right under the pointer, most at mid-radius, none at the edge.
+const HOV={x:0,y:0,s:0},PTR={x:0,y:0,on:false};
+const repR=()=>Math.max(80,rawR()*5),repP=()=>Math.min(18,Math.max(7,rawR()*0.45));   // repP < repR/4, so titles never swap places
+function rp(x,y){if(HOV.s<0.001)return [0,0];const dx=x-HOV.x,dy=y-HOV.y,l=Math.hypot(dx,dy),R=repR();if(l<0.01||l>=R)return [0,0];const k=l/R,a=repP()*HOV.s*4*k*(1-k)/l;return [dx*a,dy*a]}
 const ampPx=()=>(!LOOP||RM())?0:Math.min(3.4,0.45*dotR()+0.9);
 function wob(f,t){const a=ampPx();if(!a)return [0,0];const ph=f.ph,fq=f.fq;
   return [a*(Math.sin(t*2.0*fq+ph)+0.4*Math.sin(t*3.7*fq+ph*1.7))/1.4,a*(Math.cos(t*1.7*fq+ph*1.3)+0.4*Math.cos(t*3.3*fq+ph*0.6))/1.4]}
 const WOBGL=`vec2 wob(float ph,float fq){return uAmp*vec2(sin(uT*2.0*fq+ph)+0.4*sin(uT*3.7*fq+ph*1.7),cos(uT*1.7*fq+ph*1.3)+0.4*cos(uT*3.3*fq+ph*0.6))/1.4;}
-vec2 rep(vec2 b){vec2 d=b-uHov.xy;float l=length(d);if(uHov.z<0.001||l<0.5||l>uHov.w)return vec2(0.0);float f=1.0-l/uHov.w;return d*(uHovP*uHov.z*f*f/l);}
+vec2 rep(vec2 b){vec2 d=b-uHov.xy;float l=length(d);if(uHov.z<0.001||l<0.01||l>=uHov.w)return vec2(0.0);float k=l/uHov.w;return d*(uHovP*uHov.z*4.0*k*(1.0-k)/l);}
 vec4 clipW(vec2 p,vec2 o,float w){vec2 b=uTf.xy+uTf.z*(0.5*uWH+uMap.z*(p-uMap.xy)),s=b+o+w*rep(b);return vec4(s.x/uWH.x*2.0-1.0,1.0-s.y/uWH.y*2.0,0.0,1.0);}
 vec4 clip(vec2 p,vec2 o){return clipW(p,o,1.0);}`;
 const GHEAD=`uniform vec2 uWH;uniform vec3 uTf;uniform vec3 uMap;uniform float uT,uAmp,uDim,uMix,uTopA,uTopB;uniform vec4 uOn;uniform vec2 uKd;uniform float uMine,uRmin,uHovP;uniform vec4 uHov;
@@ -533,7 +542,7 @@ function glMine(){if(!GL||!GB.mine)return;const y=films.map(f=>yours(f)?1:0);
   GL.bindBuffer(GL.ARRAY_BUFFER,GB.mine);GL.bufferSubData(GL.ARRAY_BUFFER,0,pt);GL.bindBuffer(GL.ARRAY_BUFFER,GB.pmine);GL.bufferSubData(GL.ARRAY_BUFFER,0,ps);
   GLL.bindBuffer(GLL.ARRAY_BUFFER,GB.lmine);GLL.bufferSubData(GLL.ARRAY_BUFFER,0,ln);MINEV++;lineKey='';dirty=true}
 function glUse(g,P,t,amp,attrs,on){g.useProgram(P.p);const U=P.u;
-  g.uniform2f(U.uWH,W,H);g.uniform3f(U.uTf,tf.x,tf.y,tf.k);g.uniform3f(U.uMap,EX.cx,EX.cy,s0);g.uniform1f(U.uT,t);g.uniform1f(U.uAmp,amp);g.uniform1f(U.uDim,AN.dim);g.uniform4f(U.uOn,...AN.on);g.uniform2f(U.uKd,...AN.kd);g.uniform1f(U.uMine,AN.mine);g.uniform1f(U.uRmin,RMIN*10);g.uniform4f(U.uHov,SX(HOV.x),SY(HOV.y),HOV.s,repR());g.uniform1f(U.uHovP,repP());
+  g.uniform2f(U.uWH,W,H);g.uniform3f(U.uTf,tf.x,tf.y,tf.k);g.uniform3f(U.uMap,EX.cx,EX.cy,s0);g.uniform1f(U.uT,t);g.uniform1f(U.uAmp,amp);g.uniform1f(U.uDim,AN.dim);g.uniform4f(U.uOn,...AN.on);g.uniform2f(U.uKd,...AN.kd);g.uniform1f(U.uMine,AN.mine);g.uniform1f(U.uRmin,RMIN*10);g.uniform4f(U.uHov,HOV.x,HOV.y,HOV.s,repR());g.uniform1f(U.uHovP,repP());
   g.uniform1f(U.uMix,MORPH.on?MORPH.m:1);g.uniform1f(U.uTopA,MORPH.on?MORPH.a:TIER_N[TIER]);g.uniform1f(U.uTopB,TIER_N[TIER]);
   for(const [name,b,size] of attrs){const l=P.a[name];if(l==null||l<0)continue;g.bindBuffer(g.ARRAY_BUFFER,b);g.enableVertexAttribArray(l);g.vertexAttribPointer(l,size,g.FLOAT,false,0,0);on.push(l)}}
 function glStart(g,c){g.viewport(0,0,c.width,c.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA)}
@@ -569,10 +578,10 @@ function frame(now){
   const ease=(a,b)=>{const v=a+(b-a)*k;if(Math.abs(b-v)<0.003)return b;moving=true;return v};
   for(let i=0;i<4;i++)AN.on[i]=ease(AN.on[i],statusOn[i]?1:0);
   for(let i=0;i<2;i++)AN.kd[i]=ease(AN.kd[i],KON[i]);
-  AN.mine=ease(AN.mine,MINEI.size?1:0);
-  {const hf=hov&&!hov.type&&!RM()&&!MORPH.on?hov:null;
-   if(hf){const p=at(hf);if(HOV.s<0.02){HOV.x=p[0];HOV.y=p[1]}else{const kk=1-Math.exp(-dt/90);HOV.x+=(p[0]-HOV.x)*kk;HOV.y+=(p[1]-HOV.y)*kk;if(Math.hypot(SX(p[0])-SX(HOV.x),SY(p[1])-SY(HOV.y))>0.2)moving=true}}
-   HOV.s=ease(HOV.s,hf?1:0)}
+  AN.mine=ease(AN.mine,MINEI.size?1:0);AN.szk=ease(AN.szk,SZT);
+  {const on=PTR.on&&hov&&!hov.type&&!RM()&&!MORPH.on;
+   if(HOV.x!==PTR.x||HOV.y!==PTR.y){HOV.x=PTR.x;HOV.y=PTR.y;if(HOV.s>0.001)moving=true}
+   const kk=1-Math.exp(-dt/(on?110:320)),v=HOV.s+((on?1:0)-HOV.s)*kk;HOV.s=Math.abs(v-(on?1:0))<0.003?(on?1:0):v;if(HOV.s!==(on?1:0))moving=true}   // in quickly, out gently: no flicker between titles
   AN.dim=ease(AN.dim,focus?1:0);['now','next'].forEach((key,i)=>AN.line[i]=ease(AN.line[i],lineOn[key]?1:0));
   if(MORPH.on){const p=Math.min(1,(now-MORPH.t0)/(MORPH.d||1000));MORPH.m=d3.easeCubicInOut(p);moving=true;if(p>=1){MORPH.on=false;MORPH.m=1;if(MORPH.c){MORPH.c=false;GLm=GLn;HGHOST=[]}drawBase()}}
   AN.lm=MORPH.on?0:ease(AN.lm,1);
@@ -584,7 +593,7 @@ function frame(now){
   renderGL(t);paintLabels(t);paintOver(t);
 }
 function startLoop(){if(!GL||LOOP)return;LOOP=true;lastF=0;requestAnimationFrame(frame)}
-window.netState=()=>({webgl:!!GL,animating:LOOP,films:GLn,drawn:GLm,country:CUR,morph:MORPH.on,k:tf.k,sel:sel&&!sel.type?[sel.id,Math.round(SX(sel.x)),Math.round(SY(sel.yy))]:null,hubs:hubs.map(h=>[h.id,SX(h.x),SY(h.y)])});
+window.netState=()=>({hov:hov&&!hov.type?(()=>{const x=SX(hov.x),y=SY(hov.yy),q=rp(x,y);return [hov.id,x+q[0],y+q[1]]})():null,lens:[HOV.x,HOV.y,+HOV.s.toFixed(2)],szk:+AN.szk.toFixed(2),webgl:!!GL,animating:LOOP,films:GLn,drawn:GLm,country:CUR,morph:MORPH.on,k:tf.k,sel:sel&&!sel.type?[sel.id,Math.round(SX(sel.x)),Math.round(SY(sel.yy))]:null,hubs:hubs.map(h=>[h.id,SX(h.x),SY(h.y)])});
 
 const LOGOS=new Map();
 function drawHubs(cx,t=0){
@@ -687,16 +696,16 @@ function pick(e){
   for(const h of hubs)if(Math.hypot(SX(h.x)-X,SY(h.y)-Y)<=hubR(h)+(coarse?16:10))return h;
   // generous: at least 16 px (26 on touch), and a whole poster once posters show (a poster is up to 2.6 radii tall)
   const sx=(tf.invertX(X)-W/2)/s0+EX.cx,sy=(tf.invertY(Y)-H/2)/s0+EX.cy,rad=Math.max(coarse?26:16,dotR()+10,rawR()*2.4)/(s0*tf.k);
-  let best=null,bd=Infinity;
-  qt.visit((n,x0,y0,x1,y1)=>{if(!n.length){let d=n;do{const f=d.data,dd=Math.hypot(f.x-sx,f.yy-sy);if(dd<rad&&dd<bd&&vis(f)){best=f;bd=dd}}while(d=d.next)}
-    return x0>sx+rad||x1<sx-rad||y0>sy+rad||y1<sy-rad});
+  let best=null,bd=Infinity;const k=s0*tf.k,R=rad+repP()/k;   // search wider by the lens push, then measure to where each title is drawn
+  qt.visit((n,x0,y0,x1,y1)=>{if(!n.length){let d=n;do{const f=d.data;if(vis(f)){const fx=SX(f.x),fy=SY(f.yy),q=rp(fx,fy),dd=Math.hypot(fx+q[0]-X,fy+q[1]-Y)/k;if(dd<rad&&dd<bd){best=f;bd=dd}}}while(d=d.next)}
+    return x0>sx+R||x1<sx-R||y0>sy+R||y1<sy-R});
   return best;
 }
-cb.addEventListener('mousemove',e=>{if(!films.length)return;const h=pick(e);if(h!==hov){hov=h;hovT0=performance.now();drawOver()}
+cb.addEventListener('mousemove',e=>{{const rc=cb.getBoundingClientRect();PTR.x=e.clientX-rc.left;PTR.y=e.clientY-rc.top;PTR.on=true;dirty=true}if(!films.length)return;const h=pick(e);if(h!==hov){hov=h;hovT0=performance.now();drawOver()}
   if(!h)return hideTip();
   if(h.type)showTip(e,`<b>${esc(h.name)}</b><br>${fmt(h.n)} titles · click for details`);
   else{const c=nextText(h),cb2=COMBOS.get(h.m);showTip(e,`<b>${esc(h.t)}</b> ${esc(h.y)}${h.tv?' · series':''}<br>Now on: ${esc(h.p.map(p=>PN[p]).join(', '))}<br>${esc(c.t)}<br><span style="opacity:.75">Blob: ${esc(cb2.name)} · ${fmt(cb2.list.length)} films</span>`)}});
-cb.addEventListener('mouseleave',()=>{hov=null;hideTip();drawOver()});
+cb.addEventListener('mouseleave',()=>{PTR.on=false;hov=null;hideTip();drawOver()});
 cb.addEventListener('click',e=>{if(!films.length)return;const h=pick(e);if(!h)return;h.type?selectHub(h):selectFilm(h,false)});
 
 const coarse=matchMedia('(pointer: coarse)').matches;
@@ -779,12 +788,13 @@ function setMine(){MINEI=new Set(PK.map((k,i)=>MINE.has(k)?i:-1).filter(i=>i>=0)
 $('#mine').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=PK[+b.dataset.i];MINE.has(k)?MINE.delete(k):MINE.add(k);setMine()});
 $('#mineclr').addEventListener('click',()=>{for(const k of PK)MINE.delete(k);setMine()});
 
-function syncRate(){document.querySelectorAll('#rmin button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===RMIN));
+const rlabel=r=>r?(r%1?r.toFixed(1):r)+'+':'Any';
+function syncRate(){const sl=$('#rmin');if(+sl.value!==RMIN)sl.value=RMIN;$('#rval').textContent=rlabel(RMIN);sl.setAttribute('aria-valuetext',RMIN?`${RMIN} or more`:'Any rating');
   const n=films.filter(f=>rateOk(f)&&KON[f.tv]).length,note=$('#ratenote');note.hidden=!RMIN;
   if(RMIN)note.innerHTML=`<b>${fmt(n)}</b> ${KON[0]&&KON[1]?'titles':KON[0]?'films':'series'} rated ${RMIN} or more. Titles with fewer than ${MINV} votes on TMDB have no reliable score, so they are left out.`;syncBadge()}
 function setRate(r){if(r===RMIN)return;RMIN=r;syncRate();try{localStorage.setItem('smap-rate',r)}catch(e){}
   if(sel&&!sel.type&&!vis(sel)){sel=null;setHash('');renderCard()}hov=null;if(!films.length)return;applyTier();buildMini();crossfade(drawBase);drawOver();lineKey='';dirty=true}
-$('#rmin').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setRate(+b.dataset.r)});
+let rateRaf=0;$('#rmin').addEventListener('input',e=>{const r=+e.target.value;$('#rval').textContent=rlabel(r);cancelAnimationFrame(rateRaf);rateRaf=requestAnimationFrame(()=>setRate(r))});   // live while dragging, at most once a frame
 
 // ---------- card ----------
 function setHash(h){try{history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}}
@@ -883,7 +893,7 @@ for(const [id,key] of [['#tnow','now'],['#tnext','next']])$(id).addEventListener
 function syncChips(){document.querySelectorAll('.schip').forEach(b=>b.setAttribute('aria-pressed',statusOn[+b.dataset.b]))}
 $('#stchips').addEventListener('click',e=>{const b=e.target.closest('.schip');if(!b)return;const i=+b.dataset.b;
   if(statusOn[i]&&statusOn.filter(Boolean).length===1)return; // keep at least one status visible
-  statusOn[i]=!statusOn[i];syncChips();if(sel&&!sel.type&&!vis(sel)){sel=null;setHash('');renderCard()}hov=null;buildMini();crossfade(drawBase);drawOver()});
+  statusOn[i]=!statusOn[i];syncChips();sizeTarget();if(sel&&!sel.type&&!vis(sel)){sel=null;setHash('');renderCard()}hov=null;buildMini();crossfade(drawBase);drawOver()});
 
 async function getData(c,prog){if(DATA[c])return DATA[c];
   const res=await fetch(COUNTRIES[c].base+'data.json');if(!res.ok)throw new Error(res.status);
@@ -951,7 +961,7 @@ async function load(){
   align(D);decode();$('#load').remove();setupCountry();
   {const xs=[...films.map(f=>f.x),...hubs.map(h=>h.x)],ys=[...films.map(f=>f.yy),...hubs.map(h=>h.y)];
    const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);EX={cx:(x0+x1)/2,cy:(y0+y1)/2,w:x1-x0,h:y1-y0}}
-  try{const t=+localStorage.getItem('smap-tier');if(t>=0&&t<=2)TIER=t;const k=+localStorage.getItem('smap-kind');if(k>=1&&k<=2){KON=[k!==2?1:0,k!==1?1:0];AN.kd=[...KON]}const r=+localStorage.getItem('smap-rate');if(RATES.includes(r))RMIN=r}catch(e){}
+  try{const t=+localStorage.getItem('smap-tier');if(t>=0&&t<=2)TIER=t;const k=+localStorage.getItem('smap-kind');if(k>=1&&k<=2){KON=[k!==2?1:0,k!==1?1:0];AN.kd=[...KON]}const r=+localStorage.getItem('smap-rate');if(r>0&&r<=9.5&&r*2===Math.round(r*2))RMIN=r}catch(e){}
   syncKind();syncRate();
   applyTier();
   readColors();
