@@ -50,7 +50,7 @@ def build_site(day, log=print):
                      sum(1 << pi[p] for p in f["platforms"]), STATUSES.index(f["status"]),
                      pi[f["next"]] if f["next"] else -1, CONFS.index(f["conf"]), int(f["lead"]),
                      x, y, f.get("votes", 0), ["studio", "wikidata", "none", "override"].index(f["src"]),
-                     slots.get(f["id"], -1)])
+                     slots.get(f["id"], -1), round((f.get("rating") or 0) * 10)])
 
     moves = history.read_moves()
     hist = defaultdict(list)
@@ -69,7 +69,7 @@ def build_site(day, log=print):
                   for name, n in TIERS if n],
         "statuses": STATUSES, "confs": CONFS, "studios": studios,
         "cols": ["id", "title", "year", "studio", "group", "platforms", "status", "next", "conf", "lead",
-                 "x", "y", "votes", "src", "poster"],
+                 "x", "y", "votes", "src", "poster", "rating"],   # rating: TMDB score x 10
         "films": rows,
         "history": {str(k): v for k, v in hist.items()},
         "score": {k: v for k, v in sc.items() if k != "outcomes"},
