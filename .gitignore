@@ -10,5 +10,8 @@ site-fr/data.json
 site-fr/sheet/
 # local preview only: the published page serves France from fr/
 site/fr
+site/gr
 data-fr/layout-in.json
 data-fr/layout-out.json
+site-gr/data.json
+site-gr/sheet/
