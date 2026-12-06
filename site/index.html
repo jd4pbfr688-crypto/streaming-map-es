@@ -13,11 +13,10 @@
    COLOUR and TYPE: carmine accent, categorical blue/orange/aqua for status; Archivo Narrow + Archivo. */
 :root{color-scheme:light dark;
  --bg:light-dark(#ffffff,#141414);--ink:light-dark(#171717,#efefef);--mute:light-dark(#5f5f5f,#a3a3a3);
- --line:light-dark(#e4e4e4,#2c2c2c);--soft:light-dark(#f5f3f2,#1d1d1d);
+ --line:light-dark(#e4e4e4,#2c2c2c);--soft:light-dark(#f4f1ec,#15171b);
  --red:light-dark(#b3122e,#7d0d22);--onred:#fff;
  --s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s0:light-dark(#b5b5b5,#5a5a5a);
- --es-r:color-mix(in srgb,#c60b1e 13%,var(--soft));--es-y:color-mix(in srgb,#ffc400 24%,var(--soft));
- --fr-b:color-mix(in srgb,#0055a4 12%,var(--soft));--fr-w:light-dark(#fcfcfc,#222);--fr-r:color-mix(in srgb,#ef4135 13%,var(--soft));
+ --st0:light-dark(#f7f5f0,#23262c);--st1:light-dark(#f4f1ec,#15171b);--st2:light-dark(#ede8e0,#0b0c0e);   /* the stage: paper, or a dark cinema */
  --rib:light-dark(rgba(23,23,23,.13),rgba(239,239,239,.14));--hot:light-dark(#b3122e,#ff5a6e);--good:light-dark(#006c10,#0aac23)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -28,10 +27,8 @@ h1,h3{font-family:"Archivo Narrow",Archivo,sans-serif;font-weight:700;line-heigh
 #tip{position:fixed;pointer-events:none;z-index:9;background:var(--ink);color:var(--bg);font-size:14px;padding:8px 10px;border-radius:6px;max-width:300px;opacity:0;transition:opacity .12s}
 .ex{position:fixed;inset:0;background:var(--soft)}
 .netbox{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none}
-/* the country's flag, in soft bands behind the map; it crossfades when the country changes */
-.flag{position:absolute;inset:0;opacity:0;transition:opacity .9s ease;pointer-events:none}.flag.on{opacity:1}
-.flag.es{background:linear-gradient(180deg,var(--es-r) 0 23%,var(--es-y) 27% 73%,var(--es-r) 77% 100%)}
-.flag.fr{background:linear-gradient(90deg,var(--fr-b) 0 31%,var(--fr-w) 35% 65%,var(--fr-r) 69% 100%)}
+/* behind the map: warm paper in light mode, a dark cinema in dark mode, a little darker towards the edges */
+.stage{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 46%,var(--st0) 0%,var(--st1) 60%,var(--st2) 100%)}
 .toast{position:absolute;left:50%;top:80px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:14px;z-index:5;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90%;text-align:center}.toast.on{opacity:1}
 .netbox:active{cursor:grabbing}.netbox>canvas{position:absolute;inset:0;width:100%;height:100%}
 .netbox:focus-visible{outline:3px solid var(--s1);outline-offset:-3px}
@@ -39,7 +36,13 @@ h1,h3{font-family:"Archivo Narrow",Archivo,sans-serif;font-weight:700;line-heigh
 #fade{opacity:0;pointer-events:none}#over{pointer-events:none}
 .ovtop{position:absolute;left:12px;top:12px;right:72px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;z-index:3;pointer-events:none}
 .ovtop>*{pointer-events:auto}
-.brand{font:700 22px/1.05 "Archivo Narrow",Archivo,sans-serif;background:var(--red);color:var(--onred);padding:0 5px 0 14px;min-height:44px;display:flex;align-items:center;gap:10px;border-radius:8px;white-space:nowrap}
+.brand{position:relative;overflow:hidden;font:700 22px/1.05 "Archivo Narrow",Archivo,sans-serif;background:var(--red);color:var(--onred);padding:0 5px 3px 14px;min-height:47px;display:flex;align-items:center;gap:10px;border-radius:8px;white-space:nowrap}
+/* the country's colours, as on a match scoreboard: a chip by each name and a band along the bottom of the title */
+:root{--es:linear-gradient(180deg,#c60b1e 0 28%,#ffc400 28% 72%,#c60b1e 72%);--fr:linear-gradient(90deg,#0055a4 0 33.3%,#fff 33.3% 66.6%,#ef4135 66.6%)}
+.brand::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;box-shadow:0 -1px 0 rgba(0,0,0,.3)}
+.brand[data-c=es]::after{background:linear-gradient(90deg,#c60b1e 0 33.3%,#ffc400 33.3% 66.6%,#c60b1e 66.6%)}.brand[data-c=fr]::after{background:linear-gradient(90deg,#0055a4 0 33.3%,#fff 33.3% 66.6%,#ef4135 66.6%)}
+.cty button::before{content:"";display:inline-block;width:14px;height:10px;margin-right:6px;border-radius:2px;vertical-align:1px;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.cty button[data-c=es]::before{background:var(--es)}.cty button[data-c=fr]::before{background:var(--fr)}
 .brand h1{font:inherit;cursor:help}
 .cty{display:inline-flex;gap:2px;background:rgba(0,0,0,.22);border-radius:6px;padding:3px}
 .cty button{font:inherit;font-size:.82em;color:var(--onred);background:none;border:0;border-radius:4px;padding:0 9px;min-height:32px;cursor:pointer;opacity:.82}
@@ -137,12 +140,12 @@ a{color:inherit}
 </head>
 <body>
  <div class="ex" id="ex">
-  <div class="flag es on" aria-hidden="true"></div><div class="flag fr" aria-hidden="true"></div>
+  <div class="stage" aria-hidden="true"></div>
   <div class="netbox" id="netbox" tabindex="0" aria-label="Network map. Arrow keys pan, plus and minus zoom, 0 shows everything, F toggles full screen, slash jumps to search.">
    <canvas id="gll" aria-hidden="true"></canvas><canvas id="gl" aria-hidden="true"></canvas><canvas id="base" role="img" aria-label="Network of films connected to streaming services and owner groups. Search for a film to open its card."></canvas><canvas id="fade" aria-hidden="true"></canvas><canvas id="over" aria-hidden="true"></canvas>
    <canvas id="mini" title="Overview: click or drag to move the view" aria-label="Overview map: click or drag to move the view"></canvas>
    <div class="ovtop">
-    <div class="brand"><h1 id="brand" title="Every film and series on the main streaming services: where it is, who owns it, and where it is likely to go next. Updated weekly.">What's streaming in</h1><span class="cty" id="ctry" role="group" aria-label="Country"><button data-c="es" aria-pressed="true">Spain</button><button data-c="fr" aria-pressed="false">France</button></span></div>
+    <div class="brand" data-c="es"><h1 id="brand" title="Every film and series on the main streaming services: where it is, who owns it, and where it is likely to go next. Updated weekly.">What's streaming in</h1><span class="cty" id="ctry" role="group" aria-label="Country"><button data-c="es" aria-pressed="true">Spain</button><button data-c="fr" aria-pressed="false">France</button></span></div>
     <div class="search"><input id="q" type="search" placeholder="Find a film or series" aria-label="Find a film or series" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug"><ul class="sug" id="sug" role="listbox"></ul></div>
     <div class="fwrap"><button class="fbtn" id="fbtn" aria-expanded="false" aria-controls="fpanel">Filters<span class="badge" id="fbadge"></span></button>
      <div class="fpanel" id="fpanel" role="dialog" aria-label="Filters" hidden>
@@ -1086,7 +1089,7 @@ function setupCountry(){
   CN=D.country||COUNTRIES[CUR].name;BASE=COUNTRIES[CUR].base;document.title='Streaming Map '+CN;
   $('#brand').title=`Every film and series on ${D.platforms.length} streaming services in ${CN}: where it is, who owns it, and where it is likely to go next. Updated weekly.`;
   document.querySelectorAll('#ctry button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===CUR));
-  document.querySelectorAll('.flag').forEach(el=>el.classList.toggle('on',el.classList.contains(CUR)));
+  document.querySelector('.brand').dataset.c=CUR;
   $('#snap').textContent='updated '+dfmt(D.date);
   $('#hp').innerHTML='<option value="">All services</option>'+PK.map((_,i)=>`<option value="${i}">${esc(PN[i])}</option>`).join('');
   $('#stchips').innerHTML=STLABEL.map((l,i)=>`<button class="schip k${i}" data-b="${i}" aria-pressed="${statusOn[i]}" title="Show or hide these films"><i></i>${esc(l)} <small></small></button>`).join('');
