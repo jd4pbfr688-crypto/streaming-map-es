@@ -126,14 +126,22 @@ Needs Python 3.11+ and Node 18+ (`npm install` once, for the layout).
    parent groups. Wikidata's ownership chain is the fallback. Fix wrong matches in `rules/overrides.json`.
 4. **Prediction** (`smap/model.py`): rules, not contracts (which are confidential):
    - on its owner's own service → stays;
-   - licensed from a group with its own service in Spain → returns there ("Likely" if the group is
-     the lead producer, "Possible" if only a co-producer);
+   - licensed from a group with its own service in Spain → returns there ("Likely"; "Possible" when two
+     studio groups co-produced it, such as Sony and Disney, or the owner only comes from Wikidata). TMDB's order of
+     production companies is not used: a director's or financier's own company (Syncopy, Legendary) is often listed
+     before the studio;
+   - France: TF1+, M6+ and Arte are free-TV catch-up services, so a title there is in a broadcast **window**
+     (the chronologie des médias sets pay TV, then subscription streaming, then free TV), not at home and not on a
+     licence; it leaves when the window ends, possibly for its owner's service. They are also left out when
+     working out where a group's titles usually go (`"windows"` in `rules/owners-fr.json`);
    - for a series, the channels that made it (HBO, AMC, Antena 3, TF1 …) count as studios, so the
      group behind the channel is its owner;
    - group with no service in Spain → most common service for its other films ("Possible");
    - recent film only on Netflix / Prime Video / Apple TV+ → platform original or acquisition, stays;
    - independent or local → no prediction.
-   Predictions are saved weekly in `data/predictions/` and scored against later moves.
+   Predictions are saved weekly in `data/predictions/` and scored against later moves. About a third of the
+   titles get a prediction (most of the rest are independent or local); the page says how many of the titles shown
+   have one, and once moves have been recorded, how often past predictions were right.
 5. **Layout** (`smap/ring.py`, `layout/layout.mjs`): services sit on a ring, ordered so services
    that share many films are neighbours. Each service gets room round the ring for the size of its
    blob, so small services sit close together, and the ring is only as big as the blobs need.

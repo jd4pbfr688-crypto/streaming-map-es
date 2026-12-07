@@ -104,6 +104,7 @@ h1,h3{font-family:"Archivo Narrow",Archivo,sans-serif;font-weight:700;line-heigh
 .schip[aria-pressed=false],.lchip[aria-pressed=false]{opacity:.5;text-decoration:line-through;box-shadow:none}
 .schip i{width:9px;height:13px;border-radius:2px;background:var(--c);box-shadow:0 0 0 1px rgba(0,0,0,.25)}.schip small{color:var(--mute);font-variant-numeric:tabular-nums}
 .ln{width:20px;height:0;border-top:2px solid var(--c)}.ln.l1{border-top-style:dashed}
+.cover{pointer-events:auto;align-self:center;font-size:13px;color:var(--ink);background:var(--paper);padding:2px 6px;border-radius:4px}
 .zhint{align-self:center;font-size:13px;color:var(--mute);pointer-events:none;background:var(--paper);padding:2px 6px;border-radius:4px}
 .credit{position:absolute;left:12px;right:12px;bottom:4px;margin:0;font-size:11px;color:var(--mute);z-index:3;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mini{position:absolute;inset:auto 12px 26px auto;width:200px;height:150px;z-index:3;background:var(--bg);border:1.5px solid var(--line);border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.1);cursor:crosshair;touch-action:none}
@@ -168,7 +169,7 @@ a{color:inherit}
 @media(max-width:600px){.fpanel .seg button{font-size:13px}.ovtop{right:12px}.brand{font-size:16px;padding:0 4px 0 10px;gap:6px}.search{flex:1 1 140px}
  .fpanel{position:fixed;left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:74svh;border-radius:14px}
  #mini{display:none}.zhint{display:none}
- .ovleg{right:0;left:0;padding:0 12px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;pointer-events:auto;gap:6px}.chiprow{flex-wrap:nowrap;flex:0 0 auto}.schip,.lchip{flex:0 0 auto}
+ .cover{flex:0 0 auto;white-space:nowrap}.ovleg{right:0;left:0;padding:0 12px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;pointer-events:auto;gap:6px}.chiprow{flex-wrap:nowrap;flex:0 0 auto}.schip,.lchip{flex:0 0 auto}
  .zb{top:auto;bottom:80px;flex-direction:row}.zb .btn{min-width:40px;min-height:40px}
  .schip,.lchip{font-size:13px;min-height:38px;padding:0 10px;white-space:nowrap}.schip small{display:none}
  .card{left:0;right:0;top:auto;bottom:0;width:auto;max-height:58svh;border-radius:14px 14px 0 0;border-width:1.5px 0 0}
@@ -207,6 +208,7 @@ a{color:inherit}
      <button class="lchip" id="tnow" aria-pressed="true"><i class="ln l0"></i>Now on</button>
      <button class="lchip" id="tnext" aria-pressed="true"><i class="ln l1"></i>Likely next</button>
     </div>
+    <span class="cover" id="cover"></span>
     <span class="zhint" id="zhint">Scroll to zoom · drag to pan</span>
    </div>
    <p class="credit">Streaming data by JustWatch via TMDB (not endorsed by TMDB) · ownership from Wikidata · <span id="snap"></span></p>
@@ -223,8 +225,8 @@ a{color:inherit}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const fmt=n=>Number(n).toLocaleString('en-US');
-const BUCKET={home:0,original:0,licensed:1,exclusive:2,indie:3};
-const STLABEL=['Staying: on its maker\'s service','Licensed: likely to move','Recent exclusive','Independent'];
+const BUCKET={home:0,original:0,licensed:1,exclusive:2,indie:3,window:1};
+const STLABEL=['Staying: on its maker\'s service','Licensed: likely to move','Recent exclusive','Independent: no prediction'];
 const tip=$('#tip');
 const showTip=(e,html)=>{tip.innerHTML=html;tip.style.opacity=1;const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8),y=e.clientY+16+tip.offsetHeight>innerHeight?e.clientY-tip.offsetHeight-10:e.clientY+16;tip.style.left=x+'px';tip.style.top=y+'px'};
 const hideTip=()=>{tip.style.opacity=0};
@@ -292,8 +294,14 @@ function tierCombos(){const med=a=>{a.sort((x,y)=>x-y);return a[a.length>>1]};
     if(l.length){c.x=med(l.map(f=>f.x));c.y=med(l.map(f=>f.yy))}}
   COMBOL=[...COMBOS.values()].filter(c=>c.nT).sort((a,b)=>b.nT-a.nT)}
 function applyTier(){SP=SPS[TIER];for(const h of hubs){h.ox=h.x;h.oy=h.y}sizeTarget();placeFilms();
-  const cnt=[0,0,0,0];films.forEach(f=>{if(f.rk<TIER_N[TIER]&&KON[f.tv]&&rateOk(f)&&svcOk(f))cnt[f.b]++});document.querySelectorAll('.schip small').forEach((el,i)=>el.textContent=fmt(cnt[i]));
+  const cnt=[0,0,0,0];let fc=0;films.forEach(f=>{if(f.rk<TIER_N[TIER]&&KON[f.tv]&&rateOk(f)&&svcOk(f)){cnt[f.b]++;if(f.n>=0||f.st==='window')fc++}});document.querySelectorAll('.schip small').forEach((el,i)=>el.textContent=fmt(cnt[i]));
+  syncCover(fc,cnt[0]+cnt[1]+cnt[2]+cnt[3]);
   document.querySelectorAll('#tier button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===TIER));syncBadge()}
+// how much of what is shown has a prediction, and how past predictions did (D.score, from smap.history.score)
+function syncCover(fc,n){const el=$('#cover');if(!el)return;const S=D&&D.score,pct=n?Math.round(100*fc/n):0;
+  const track=S&&S.scored?`past predictions right ${Math.round(100*S.hits/S.scored)}% of the time (${fmt(S.hits)} of ${fmt(S.scored)} moves)`:`no moves to check predictions against yet (tracking since ${dfmt(D.first)})`;
+  el.textContent=`Predictions for ${pct}% of these titles (${fmt(fc)} of ${fmt(n)}) · ${track}`;
+  el.title='Independent and local titles get no prediction: each licence is negotiated on its own. A prediction is checked when the title arrives on a new service.'}
 // The fewer titles a filter leaves, the bigger they are drawn (up to 3x), and back as titles return.
 // Bigger titles get room: the visible ones are re-spaced around their places (placeFilms). Above RELAX_MAX
 // visible titles that would take too long, so they keep their size.
@@ -519,6 +527,7 @@ const SHORT=i=>({prime:'Prime',movistar:'Movistar+',rtve:'RTVE',appletv:'Apple T
 const comboN=c=>c.cnt.reduce((a,v,i)=>a+(statusOn[i]?v:0),0);
 const hubOf=(type,i)=>hubs.find(h=>h.type===type&&h.i===i);
 const nextText=f=>{
+  if(f.st==='window'&&f.n<0)return {t:'Leaves when its TV window ends',k:1};
   if(f.n<0)return {t:'No prediction',k:3};
   if(f.b===0)return {t:'Stays on '+PN[f.n],k:0};
   if(f.st==='exclusive')return {t:'Likely stays on '+PN[f.n],k:2};
@@ -529,8 +538,11 @@ const why=f=>{const G=GN[f.g],P=f.n>=0?PN[f.n]:'',W=f.tv?'series':'film',Ws=f.tv
   if(f.st==='original')return `Made by ${G} for its own service.`;
   if(f.st==='home')return `On ${P}, the service of its owner (${G}). Owners usually keep their ${Ws} on their own service.`;
   if(f.st==='exclusive')return `A recent ${W} found only on ${P}: usually a platform original or a worldwide acquisition, which tends to stay put for years.`;
-  if(f.st==='licensed'&&f.n>=0&&GH[f.g]===f.n)return `${f.lead?'Made':'Co-produced'} by ${f.s||G}${f.s&&f.s!==G?` (${G})`:''}, which runs ${P}. Licensed ${Ws} usually return to the owner's service when the deal ends.${f.lead?'':` Lower confidence: the group is not the lead producer, so it may not hold the rights in ${CN}.`}`;
-  if(f.st==='licensed'&&f.n>=0)return `${G} has no service in ${CN}; most of its other titles here are on ${P}.`;
+  if(f.st==='window'){const wins=f.p.map(p=>PN[p]).join(' and ');
+    return `On ${wins}, a free TV channel's catch-up service: a broadcast window, not a home. In France the law (chronologie des médias) sets when a ${W} may reach each kind of service: pay TV first, then subscription streaming, then free TV, and catch-up lasts a limited time after the broadcast.${f.n>=0?` Its owner, ${G}, runs ${P}, where it may go next.`:''}`}
+  if(f.st==='licensed'&&f.n>=0&&GH[f.g]===f.n){const co=f.lead>=2?GN[f.lead-2]:'';
+    return `${co?'Co-produced':'Made'} by ${f.s||G}${f.s&&f.s!==G?` (${G})`:''}, which runs ${P}. Licensed ${Ws} usually return to the owner's service when the deal ends.${co?` Lower confidence: ${co} co-produced it, and either may hold the rights in ${CN}.`:f.src===1?` Lower confidence: the owner comes from Wikidata's ownership records, not from a studio credit.`:''}`}
+  if(f.st==='licensed'&&f.n>=0)return `${G} has no service in ${CN}; most of its other titles here are on ${P}. A weak guess: it follows where ${G}'s titles usually end up.`;
   if(f.st==='licensed')return `${G} has no service in ${CN} and its titles here are spread across services.`;
   return `An independent or local ${W}: each licence is negotiated separately, so there is no pattern to predict from.`;
 };
@@ -1171,8 +1183,8 @@ let rateRaf=0;$('#rmin').addEventListener('input',e=>{const r=+e.target.value;$(
 // ---------- card ----------
 function setHash(h){try{history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}}
 // the zoom at which a title's poster is drawn big (about 120px tall), never zooming out from where you are
-const posterK=f=>Math.max(tf.k,Math.min(40,46/(0.42*SP*s0*SZT*Math.max(f.sz||f.sz0,0.35))));
-function selectFilm(f,fly){if(!f)return;ELS=null;if(!CAT&&!RM()&&isCatFilm(f)&&(!navigator.userActivation||navigator.userActivation.isActive)){const ac=catAudio();setTimeout(()=>catEgg(ac),60);fly=false}if(!KON[f.tv])setKind(0);if(!rateOk(f)){setRate(0);setYears(0,0)}if(f.rk>=TIER_N[TIER])setTier(TIER_N.findIndex(n=>f.rk<n));if(!svcOk(f)){$('#hp').value='';PERSON=null;applyFocus()}if(!vis(f)){statusOn[f.b]=true;syncChips();buildMini()}sel=f;setHash('film-'+f.id);renderCard();drawBase();drawOver();animateSel();if(fly)flyTo(f.x,f.yy,posterK(f))}
+const posterK=f=>Math.max(tf.k,Math.min(f.ps<0?10:40,46/(0.42*SP*s0*SZT*Math.max(f.sz||f.sz0,0.35))));
+function selectFilm(f,fly){if(!f)return;ELS=null;if(!CAT&&!RM()&&TOUCHED&&isCatFilm(f)&&(!navigator.userActivation||navigator.userActivation.isActive)){const ac=catAudio();setTimeout(()=>catEgg(ac),60);fly=false}if(!KON[f.tv])setKind(0);if(!rateOk(f)){setRate(0);setYears(0,0)}if(f.rk>=TIER_N[TIER])setTier(TIER_N.findIndex(n=>f.rk<n));if(!svcOk(f)){$('#hp').value='';PERSON=null;applyFocus()}if(!vis(f)){statusOn[f.b]=true;syncChips();buildMini()}sel=f;setHash('film-'+f.id);renderCard();drawBase();drawOver();animateSel();if(fly)flyTo(f.x,f.yy,posterK(f))}
 function clearSel(){const back=PERSON&&sel&&!sel.type;sel=null;ELS=null;if(back)setHash(personHash(PERSON.name));else{setHash('');PERSON=null;$('#hp').value=''}applyFocus();renderCard();drawOver()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(sel||PERSON||ELS)&&document.activeElement!==q){const out=!sel;clearSel();if(out)goTo(d3.zoomIdentity,650)}});
 function selectHub(h){ELS=null;if(sel===h){clearSel();goTo(d3.zoomIdentity,650);return}sel=h;setHash('');
@@ -1298,7 +1310,7 @@ function renderCard(){
       <div><dt>Most popular here</dt><dd>${gallery(top)}</dd></div></dl>`;galArrows(c);return}
   c.classList.remove('svc');c.classList.add('film');
   const f=sel,nt=nextText(f),h=HIST[f.id]||[],sr=sameRoute(f);
-  const to=f.lv?`<span class="to k1"><span class="lab">Leaving</span>Netflix, ${esc(dfmt(D.leaving[f.id]))}</span>`:f.n>=0?`<span class="to k${nt.k}"><span class="lab">${f.b===0||f.st==='exclusive'?'Stays on':f.c==='medium'?'Likely next':'Possibly next'}</span>${esc(PN[f.n])}</span>`:`<span class="to k3"><span class="lab">Next</span>No prediction</span>`;
+  const to=f.lv?`<span class="to k1"><span class="lab">Leaving</span>Netflix, ${esc(dfmt(D.leaving[f.id]))}</span>`:f.n>=0?`<span class="to k${nt.k}"><span class="lab">${f.b===0||f.st==='exclusive'?'Stays on':f.c==='medium'?'Likely next':'Possibly next'}</span>${esc(PN[f.n])}</span>`:f.st==='window'?`<span class="to k1"><span class="lab">Next</span>Leaves when its TV window ends</span>`:`<span class="to k3"><span class="lab">Next</span>No prediction</span>`;
   c.innerHTML=`<button class="x" id="clearsel" aria-label="${PERSON?'Back to '+esc(PERSON.name):'Close'}">×</button>${PERSON?`<button class="pback" id="pback">← ${esc(PERSON.name)}</button>`:''}
    <div class="ficha"><div class="poster" id="poster" aria-hidden="true"><span>${esc(f.t.slice(0,1))}</span></div>
     <div class="fhead"><h3>${esc(f.t)}</h3><p class="sub" id="fsub">${esc(f.y)}</p>${f.t!==f.t0?`<p class="sub own">In ${esc(CN)}: ${esc(f.t0)}</p>`:''}
@@ -1510,6 +1522,7 @@ async function load(){
   const themeMO=new MutationObserver(()=>{readColors();buildMini();drawBase();drawOver()});themeMO.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class','style']});
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readColors();buildMini();drawBase();drawOver()});
   document.fonts?.ready.then(()=>{drawBase();drawOver()});
+  resize();   // size the map now: a link's flight to its film must not run on the default scale (it lands off-screen)
   const hm=/^#film-(\d+)$/.exec(location.hash);if(hm&&byId.get(+hm[1]))requestAnimationFrame(()=>selectFilm(byId.get(+hm[1]),true));
   const xm=/^#title-(\d+)$/.exec(location.hash);if(xm)loadElse().then(ix=>{const x=ix&&ix.find(e=>e.id===+xm[1]),f=byId.get(+xm[1]);if(f)selectFilm(f,true);else if(x)showElse(x)});
   const pm=/^#person-(.+)$/.exec(location.hash);if(pm){let n='';try{n=decodeURIComponent(pm[1])}catch(e){}if(n)selectPerson(n)}
@@ -1552,18 +1565,26 @@ function meow(ac,t){   // a two-formant "mi-aow": a buzzy tone whose pitch rises
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(1,t+.07);g.gain.setValueAtTime(1,t+.5);g.gain.exponentialRampToValueAtTime(.0001,t+.95);
   out.gain.value=.9;g.connect(out).connect(ac.destination);o.start(t);lfo.start(t);o.stop(t+1);lfo.stop(t+1)}
 const catAudio=()=>{try{return new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}};   // made inside the click, so it may play
+// the cat only answers someone who picked the title in this visit: never a link opened on load
+let TOUCHED=false;for(const ev of ['pointerdown','keydown'])addEventListener(ev,()=>{TOUCHED=true},{capture:true,passive:true});
 function catEgg(ac){
   if(CAT||RM()||!films.length){if(ac)ac.close();return}
   const card=$('#card'),cvs=[...box.querySelectorAll('canvas:not(#mini)')],anims=[],timers=[];
   CAT={done:false};
   const end=()=>{if(CAT.done)return;CAT.done=true;timers.forEach(clearTimeout);anims.forEach(a=>{try{a.cancel()}catch(e){}});
     cvs.forEach(c=>{c.style.transform='';c.style.transformOrigin='';c.style.opacity=''});CAT.svgs&&CAT.svgs.forEach(e=>e.remove());CAT.block&&CAT.block.remove();
-    card.style.visibility='';removeEventListener('keydown',key,true);if(ac)setTimeout(()=>ac.close(),1200);CAT=null;dirty=true;drawBase();drawOver()};
-  const key=e=>{if(e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();end()}};addEventListener('keydown',key,true);
+    card.style.visibility='';removeEventListener('keydown',key,true);removeEventListener('pointerdown',skip,true);removeEventListener('wheel',skip,true);
+    if(ac)setTimeout(()=>ac.close(),1200);CAT=null;dirty=true;
+    // put the map back through the usual zoom path (as a press of − does), so it is always redrawn
+    requestAnimationFrame(()=>{try{zsel.interrupt();zsel.call(zoom.transform,tf)}catch(e){}dirty=true;drawBase();drawOver()})};
+  // any key, click, tap or scroll anywhere skips it (Escape goes no further)
+  const key=e=>{if(['Shift','Control','Alt','Meta'].includes(e.key))return;if(e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault()}end()};addEventListener('keydown',key,true);
+  const skip=()=>end();addEventListener('pointerdown',skip,true);addEventListener('wheel',skip,true);
+  timers.push(setTimeout(end,9000));   // whatever happens, the map is back within 9 seconds
   const later=(ms,fn)=>timers.push(setTimeout(()=>{if(!CAT||CAT.done)return;try{fn()}catch(e){end()}},ms));
   goTo(d3.zoomIdentity,900);card.style.visibility='hidden';
-  const block=document.createElement('div');block.style.cssText='position:absolute;inset:0;z-index:3;cursor:pointer';block.title='Click to skip';
-  block.addEventListener('pointerdown',e=>{e.stopPropagation();end()});box.appendChild(block);CAT.block=block;
+  const block=document.createElement('div');block.style.cssText='position:absolute;inset:0;z-index:3;cursor:pointer';block.title='Click, scroll or press a key to skip';
+  block.addEventListener('pointerdown',e=>e.stopPropagation());block.addEventListener('wheel',e=>e.preventDefault(),{passive:false});box.appendChild(block);CAT.block=block;
   later(950,()=>{
     const cx=SX(EX.cx),cy=SY(EX.cy),u0=0.5*Math.max(EX.w,EX.h)*s0*tf.k*1.02/100;   // px per cat unit: the eye's radius is the ring's
     const mk=(front,z)=>{const e=document.createElementNS('http://www.w3.org/2000/svg','svg');e.setAttribute('width',W);e.setAttribute('height',H);e.setAttribute('aria-hidden','true');

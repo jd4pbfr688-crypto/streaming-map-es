@@ -6,7 +6,7 @@ from . import history, motn, ring, store, tmdb
 from .config import COUNTRY, COUNTRY_NAME, DATA, DATA_OF, PLATFORMS, ROOT, SITE, REGION
 from .model import Rules, predict
 
-STATUSES = ["home", "original", "licensed", "exclusive", "indie"]
+STATUSES = ["home", "original", "licensed", "exclusive", "indie", "window"]
 CONFS = ["none", "low", "medium", "high"]
 LAYOUT_CACHE = DATA / "layout.json"
 RING_PLAN = ROOT / "data" / "ring-plan.json"  # shared by the countries: their ring orders and room per service
@@ -57,7 +57,8 @@ def build_site(day, log=print):
         x, y = pos["all"]["films"][str(f["id"])]
         rows.append([f["id"], f["title"], f["year"], si[s], gi[f["group"]],
                      sum(1 << pi[p] for p in f["platforms"]), STATUSES.index(f["status"]),
-                     pi[f["next"]] if f["next"] else -1, CONFS.index(f["conf"]), int(f["lead"]),
+                     pi[f["next"]] if f["next"] else -1, CONFS.index(f["conf"]),
+                     1 if f["lead"] is True else 0 if f["lead"] is False else 2 + gi[f["lead"]],   # 2+: the other group
                      x, y, f.get("votes", 0), ["studio", "wikidata", "none", "override"].index(f["src"]),
                      slots.get(f["id"], -1), round((f.get("rating") or 0) * 10)])
 
@@ -77,7 +78,7 @@ def build_site(day, log=print):
                    "xy": [v for f in ranked(films)[:n] for v in pos[name]["films"][str(f["id"])]]}
                   for name, n in TIERS if n],
         "statuses": STATUSES, "confs": CONFS, "studios": studios,
-        "cols": ["id", "title", "year", "studio", "group", "platforms", "status", "next", "conf", "lead",
+        "cols": ["id", "title", "year", "studio", "group", "platforms", "status", "next", "conf", "lead",   # lead: 1 sole group, 0 owner from Wikidata, 2+g co-produced with group g
                  "x", "y", "votes", "src", "poster", "rating"],   # rating: TMDB score x 10
         "films": rows,
         "history": {str(k): v for k, v in hist.items()},

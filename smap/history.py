@@ -86,7 +86,7 @@ def read_predictions(day):
 
 def score(moves=None):
     """For every arrival of a film on a new service, was it the service we had predicted for it
-    in the last prediction made *before* the move? Only films we called 'licensed' are scored:
+    in the last prediction made *before* the move? Only films we called 'licensed' (or in a free-TV window) are scored:
     those are the ones the prediction is about. Returns totals overall and per confidence."""
     moves = read_moves() if moves is None else moves
     pred_days = sorted(p.stem for p in PRED.glob("*.csv")) if PRED.exists() else []
@@ -102,7 +102,7 @@ def score(moves=None):
         if d not in cache:
             cache[d] = read_predictions(d)
         pr = cache[d].get(m["id"])
-        if not pr or pr["status"] != "licensed":
+        if not pr or pr["status"] not in ("licensed", "window"):
             continue
         hit = pr["next"] == m["platform"]
         out["scored"] += 1

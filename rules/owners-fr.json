@@ -145,5 +145,10 @@
     "netflix",
     "prime",
     "appletv"
+  ],
+  "windows": [
+    "tf1",
+    "m6",
+    "arte"
   ]
 }

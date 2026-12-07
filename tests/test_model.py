@@ -26,9 +26,14 @@ class OwnerTest(unittest.TestCase):
     def test_lead_studio(self):
         self.assertEqual(self.r.owner(film(1, ["Marvel Studios"], []), []), ("disney", "studio", "Marvel Studios", True))
 
-    def test_co_producer_is_not_lead(self):
+    def test_company_order_does_not_decide_the_lead(self):
+        # a director's or financier's own company listed first (Syncopy, Legendary) does not make the studio a co-producer
         g, src, _, lead = self.r.owner(film(2, ["Legendary", "Warner Bros. Pictures"], []), [])
-        self.assertEqual((g, lead), ("wbd", False))
+        self.assertEqual((g, lead), ("wbd", True))
+
+    def test_two_groups_is_a_co_production(self):
+        g, _, _, lead = self.r.owner(film(5, ["Columbia Pictures", "Marvel Studios"], []), [])
+        self.assertEqual((g, lead), ("sony", "disney"))
 
     def test_regional_branch_ignored(self):
         g, *_ = self.r.owner(film(3, ["Studio Ghibli", "The Walt Disney Company (Japan)"], []), [])
@@ -61,8 +66,19 @@ class PredictTest(unittest.TestCase):
         self.assertEqual((f["status"], f["next"], f["conf"]), ("licensed", "hbomax", "medium"))
 
     def test_co_produced_is_low(self):
-        f = self.run_one(film(3, ["Legendary", "Warner Bros. Pictures"], ["prime"]))
-        self.assertEqual(f["conf"], "low")
+        f = self.run_one(film(3, ["Marvel Studios", "Columbia Pictures"], ["prime"]))
+        self.assertEqual((f["next"], f["conf"]), ("disney", "low"))
+
+    def test_financier_first_keeps_confidence(self):
+        f = self.run_one(film(6, ["Legendary", "Warner Bros. Pictures"], ["prime"]))
+        self.assertEqual((f["next"], f["conf"]), ("hbomax", "medium"))
+
+    def test_free_tv_window(self):
+        self.r.windows = {"rtve"}
+        f = self.run_one(film(7, ["Warner Bros. Pictures"], ["rtve"]))
+        self.assertEqual((f["status"], f["next"], f["conf"]), ("window", "hbomax", "low"))
+        g = self.run_one(film(8, ["Warner Bros. Pictures"], ["rtve", "netflix"]))   # the window does not count
+        self.assertEqual((g["status"], g["next"]), ("licensed", "hbomax"))
 
     def test_original(self):
         self.assertEqual(self.run_one(film(4, ["Netflix"], ["netflix"]))["status"], "original")
